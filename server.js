@@ -434,19 +434,14 @@ app.get('/images/products/:file', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=60');
   res.status(404).end();
 });
-// Serve lichtap React app — inject Firebase runtime config from Railway env vars
+// Serve lichtap v2 — inject Google Drive web client ID + migrate old server data to localStorage
 app.get(['/lichtap', '/lichtap/'], (req, res) => {
   const indexPath = path.join(__dirname, 'lichtap', 'index.html');
-  const firebaseCfg = JSON.stringify({
-    apiKey:            process.env.VITE_FIREBASE_API_KEY            || '',
-    authDomain:        process.env.VITE_FIREBASE_AUTH_DOMAIN        || '',
-    projectId:         process.env.VITE_FIREBASE_PROJECT_ID         || '',
-    storageBucket:     process.env.VITE_FIREBASE_STORAGE_BUCKET     || '',
-    messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-    appId:             process.env.VITE_FIREBASE_APP_ID             || '',
-  });
+  const clientId = JSON.stringify(process.env.GDRIVE_WEB_CLIENT_ID || '');
+  const migration = `(async function(){try{const KEY='lichtap.data.v2';if(localStorage.getItem(KEY))return;const r=await fetch('/api/lichtap');if(!r.ok)return;const d=await r.json();if(d&&Array.isArray(d.students)&&d.students.length>0){d.updatedAt=d.updatedAt||Date.now();localStorage.setItem(KEY,JSON.stringify(d));}}catch(e){}})();`;
   let html = fs.readFileSync(indexPath, 'utf8');
-  html = html.replace('<head>', `<head><script>window.__FIREBASE_CONFIG__=${firebaseCfg};</script>`);
+  html = html.replace('<head>', `<head><base href="/lichtap/"><script>window.__GDRIVE_CLIENT_ID__=${clientId};${migration}</script>`);
+  html = html.replace('</body>', `<script src="https://accounts.google.com/gsi/client" async defer></script>\n</body>`);
   res.type('html').send(html);
 });
 app.use('/lichtap', express.static(path.join(__dirname, 'lichtap')));
