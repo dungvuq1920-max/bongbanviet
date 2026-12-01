@@ -7,6 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="/lichtap/favicon.svg">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Google APIs: điền GDRIVE_CLIENT_ID để bật tính năng backup Google Drive -->
+  <script src="https://apis.google.com/js/api.js" onload="_gapiLoaded()" async></script>
+  <script src="https://accounts.google.com/gsi/client" onload="_gisLoaded()" async></script>
   <style>
     :root {
       --bg:#f0f4f8; --surface:#ffffff; --s2:#f1f5f9; --s3:#e2e8f0;
@@ -176,6 +179,25 @@
       .grid{padding:12px;gap:12px}
       .app-header{padding:11px 14px}
     }
+
+    /* ── Google Drive ── */
+    .btn-gdrive{background:#fff;color:#1e293b;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+    .btn-gdrive:hover:not(:disabled){border-color:#4285f4;color:#4285f4}
+    .btn-gdrive:disabled{opacity:.4;cursor:not-allowed}
+    .btn-gdrive.gd-ok{color:#059669;border-color:rgba(5,150,105,.35);background:rgba(5,150,105,.05)}
+    #gdrive-modal{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.7);display:none;align-items:center;justify-content:center;padding:20px}
+    #gdrive-card{background:#fff;border-radius:14px;padding:22px 24px;min-width:300px;max-width:380px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,.35);font-family:'Inter',sans-serif;font-size:13px;color:#1e293b}
+    .gd-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .gd-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+    .gd-xbtn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:20px;line-height:1;padding:0 4px;border-radius:4px;transition:all .12s}
+    .gd-xbtn:hover{background:var(--s2);color:var(--text)}
+    .gd-msg{font-size:12px;margin-top:12px;min-height:14px;display:none}
+    .gd-btn{border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:8px}
+    .gd-btn:hover{opacity:.86}
+    .gd-btn:last-child{margin-bottom:0}
+    .gd-info{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 12px;font-size:12px;color:#166534;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+    .gd-setup{background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:12px;font-size:12px;color:#92400e;line-height:1.6}
+    .gd-setup code{background:rgba(0,0,0,.07);border-radius:3px;padding:1px 4px;font-size:11px}
   </style>
 </head>
 <body>
@@ -184,6 +206,7 @@
   <div class="app-title">🏓 Lịch Tập Bóng Bàn</div>
   <div class="header-right">
     <span id="save-status"></span>
+    <button id="gdrive-btn" class="btn-gdrive" onclick="openGdrivePanel()" disabled title="Đang tải Google API…">☁ Drive</button>
     <button class="btn-primary" onclick="addStudent()">+ Thêm học viên</button>
   </div>
 </header>
@@ -218,9 +241,10 @@ function scheduleSave(){
   ss('saving');
   _saveT=setTimeout(async()=>{
     try{
-      await fetch('/api/lichtap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(D)});
+      const r=await fetch('/api/lichtap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(D)});
+      if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||'HTTP '+r.status);}
       ss('saved');
-    }catch(e){ ss('err'); }
+    }catch(e){ ss('err'); console.error('Lỗi lưu:',e.message); }
   },700);
 }
 
@@ -944,7 +968,223 @@ function render(){
 }
 
 load();
+
+// ── Google Drive Backup ───────────────────────────────────────────────────────
+// HƯỚNG DẪN CẤU HÌNH (xem chi tiết bên dưới):
+//   1. Vào https://console.cloud.google.com → tạo project mới
+//   2. APIs & Services → Enable APIs → tìm "Google Drive API" → Enable
+//   3. OAuth consent screen → External → điền tên app → Save
+//   4. Credentials → Create Credentials → OAuth 2.0 Client ID → Web application
+//   5. Authorized JS origins: thêm https://bongbanviet.com và http://localhost:3000
+//   6. Copy Client ID và điền vào GDRIVE_CLIENT_ID bên dưới
+const GDRIVE_CLIENT_ID = ''; // ← Điền OAuth2 Web Client ID vào đây
+
+const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const GDRIVE_DISCOVERY = 'https://www.googleapis.com/discovery/v1/apis/drive/v3/rest';
+const GDRIVE_FILENAME = 'lichtap-bongbanviet.json';
+
+let _tokenClient = null;
+let _gapiReady = false;
+let _gisReady = false;
+let _gdriveSignedIn = false;
+let _gdriveFileId = null;
+try { _gdriveFileId = localStorage.getItem('lichtap_gdrive_fid') || null; } catch(e){}
+
+function _gapiLoaded(){
+  gapi.load('client', async ()=>{
+    await gapi.client.init({discoveryDocs:[GDRIVE_DISCOVERY]}).catch(()=>{});
+    _gapiReady = true;
+    _checkGdriveReady();
+  });
+}
+
+function _gisLoaded(){
+  if(!GDRIVE_CLIENT_ID){ _gisReady=true; _checkGdriveReady(); return; }
+  _tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GDRIVE_CLIENT_ID,
+    scope: GDRIVE_SCOPE,
+    callback: (resp)=>{
+      if(resp.error){ console.log('Drive auth error:',resp.error); return; }
+      _gdriveSignedIn = true;
+      _updateGdriveBtn();
+    },
+    error_callback: ()=>{}
+  });
+  _gisReady = true;
+  _checkGdriveReady();
+}
+
+function _checkGdriveReady(){
+  if(!_gapiReady || !_gisReady) return;
+  const btn = document.getElementById('gdrive-btn');
+  if(!btn) return;
+  btn.disabled = false;
+  if(!GDRIVE_CLIENT_ID){
+    btn.title = 'Chưa cấu hình Google Drive — xem hướng dẫn trong code';
+    btn.style.opacity = '.55';
+  } else {
+    btn.title = 'Google Drive backup';
+    // Thử kết nối lại tự động nếu từng dùng Drive
+    if(_gdriveFileId && _tokenClient) _tokenClient.requestAccessToken({prompt:''});
+  }
+}
+
+function _updateGdriveBtn(){
+  const btn = document.getElementById('gdrive-btn');
+  if(!btn) return;
+  if(_gdriveSignedIn){ btn.textContent='☁ Drive ✓'; btn.classList.add('gd-ok'); }
+  else { btn.textContent='☁ Drive'; btn.classList.remove('gd-ok'); }
+}
+
+function openGdrivePanel(){
+  if(!GDRIVE_CLIENT_ID){
+    document.getElementById('gdrive-modal').style.display='flex';
+    _renderGdriveSetup();
+    return;
+  }
+  _renderGdriveBody();
+  document.getElementById('gdrive-modal').style.display='flex';
+}
+
+function _renderGdriveSetup(){
+  document.getElementById('gdrive-body').innerHTML=`
+    <div class="gd-setup">
+      <b>Chưa cấu hình GDRIVE_CLIENT_ID</b><br><br>
+      Mở file <code>lichtap/index.html</code> → tìm dòng <code>const GDRIVE_CLIENT_ID = ''</code>
+      → điền OAuth2 Client ID của bạn vào.<br><br>
+      <b>Cách tạo Client ID:</b><br>
+      1. <a href="https://console.cloud.google.com" target="_blank" style="color:#1d4ed8">console.cloud.google.com</a> → Tạo project<br>
+      2. <i>APIs & Services</i> → <i>Enable APIs</i> → bật <b>Google Drive API</b><br>
+      3. <i>OAuth consent screen</i> → External → điền tên → Save<br>
+      4. <i>Credentials</i> → <i>Create Credentials</i> → <b>OAuth 2.0 Client ID</b><br>
+      5. Loại: <b>Web application</b> → thêm vào <i>Authorized JS origins</i>:<br>
+         &nbsp;&nbsp;<code>https://bongbanviet.com</code><br>
+         &nbsp;&nbsp;<code>http://localhost:3000</code><br>
+      6. Copy <b>Client ID</b> → dán vào <code>GDRIVE_CLIENT_ID</code> trong code
+    </div>`;
+  document.getElementById('gdrive-msg').style.display='none';
+}
+
+function _renderGdriveBody(){
+  const body = document.getElementById('gdrive-body');
+  if(!_gdriveSignedIn){
+    body.innerHTML=`
+      <div style="text-align:center;padding:8px 0 18px">
+        <div style="font-size:32px;margin-bottom:10px">☁</div>
+        <p style="color:#475569;margin-bottom:18px;font-size:13px;line-height:1.6">Kết nối Google Drive để tự động backup và khôi phục dữ liệu lịch tập từ bất kỳ thiết bị nào.</p>
+        <button class="gd-btn" style="background:#4285f4;color:#fff" onclick="_gdriveSignIn()">
+          <svg width="16" height="16" viewBox="0 0 48 48" fill="none"><path d="M43.6 20H24v8h11.3c-1 5-5.3 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3L37.3 9C33.7 5.7 29 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5c10.5 0 19.5-7.6 19.5-20.5 0-1.4-.1-2.7-.4-4z" fill="#fff"/></svg>
+          Đăng nhập với Google
+        </button>
+      </div>`;
+  } else {
+    const fid = _gdriveFileId;
+    body.innerHTML=`
+      <div class="gd-info">
+        ✓ Đã kết nối Google Drive
+        ${fid?`<span style="color:#94a3b8;font-size:11px">ID: ${fid.slice(0,10)}…</span>`:''}
+      </div>
+      <button class="gd-btn" style="background:#2563eb;color:#fff" onclick="_gdriveSave()">💾 Lưu lên Google Drive</button>
+      <button class="gd-btn" style="background:#1e293b;color:#fff" onclick="_gdriveRestore()">📂 Khôi phục từ Google Drive</button>
+      <button class="gd-btn" style="background:#f1f5f9;color:#64748b;border:1px solid var(--line);font-size:12px" onclick="_gdriveSignOut()">Đăng xuất</button>`;
+  }
+  const m = document.getElementById('gdrive-msg');
+  m.style.display='none'; m.textContent='';
+}
+
+function _gdriveSignIn(){
+  if(!_tokenClient) return;
+  _tokenClient.requestAccessToken({prompt:'consent'});
+}
+
+function _gdriveSignOut(){
+  const t = gapi.client.getToken();
+  if(t) google.accounts.oauth2.revoke(t.access_token, ()=>{});
+  gapi.client.setToken(null);
+  _gdriveSignedIn = false;
+  _gdriveFileId = null;
+  try{ localStorage.removeItem('lichtap_gdrive_fid'); }catch(e){}
+  _updateGdriveBtn();
+  _renderGdriveBody();
+}
+
+function _gdriveShowMsg(msg, isErr){
+  const el = document.getElementById('gdrive-msg');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.color = isErr ? 'var(--red)' : 'var(--green)';
+  el.style.display = 'block';
+}
+
+async function _gdriveSave(){
+  _gdriveShowMsg('Đang lưu…');
+  try{
+    const token = gapi.client.getToken()?.access_token;
+    if(!token){ _gdriveSignIn(); return; }
+    const json = JSON.stringify(D, null, 2);
+
+    if(_gdriveFileId){
+      const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${_gdriveFileId}?uploadType=media`,{
+        method:'PATCH',
+        headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+        body: json
+      });
+      if(!r.ok) throw new Error('HTTP '+r.status+' — thử đăng nhập lại');
+    } else {
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify({name:GDRIVE_FILENAME,mimeType:'application/json'})],{type:'application/json'}));
+      form.append('file', new Blob([json],{type:'application/json'}));
+      const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{
+        method:'POST',
+        headers:{Authorization:`Bearer ${token}`},
+        body: form
+      });
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d = await r.json();
+      _gdriveFileId = d.id;
+      try{ localStorage.setItem('lichtap_gdrive_fid', _gdriveFileId); }catch(e){}
+    }
+    _gdriveShowMsg('✓ Đã lưu lên Google Drive thành công!');
+    setTimeout(()=>_renderGdriveBody(), 1500);
+  }catch(e){ _gdriveShowMsg('Lỗi: '+e.message, true); }
+}
+
+async function _gdriveRestore(){
+  if(!_gdriveFileId){ _gdriveShowMsg('Chưa có file trên Drive. Hãy lưu trước.', true); return; }
+  if(!confirm('Khôi phục từ Google Drive?\nDữ liệu hiện tại sẽ bị thay thế.')) return;
+  _gdriveShowMsg('Đang tải từ Drive…');
+  try{
+    const token = gapi.client.getToken()?.access_token;
+    if(!token){ _gdriveSignIn(); return; }
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${_gdriveFileId}?alt=media`,{
+      headers:{Authorization:`Bearer ${token}`}
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const data = await r.json();
+    if(!Array.isArray(data.students)) throw new Error('Dữ liệu không hợp lệ');
+    D = data;
+    D.students.forEach(s=>{
+      if(!s.payments) s.payments=[];
+      if(!s.resetHistory) s.resetHistory=[];
+    });
+    render();
+    scheduleSave();
+    document.getElementById('gdrive-modal').style.display='none';
+    ss('saved');
+  }catch(e){ _gdriveShowMsg('Lỗi: '+e.message, true); }
+}
 </script>
+
+<div id="gdrive-modal" onclick="if(event.target===this)this.style.display='none'">
+  <div id="gdrive-card">
+    <div class="gd-hd">
+      <div class="gd-title">☁ Google Drive Backup</div>
+      <button class="gd-xbtn" onclick="document.getElementById('gdrive-modal').style.display='none'">×</button>
+    </div>
+    <div id="gdrive-body"></div>
+    <div id="gdrive-msg" class="gd-msg"></div>
+  </div>
+</div>
 
 <div id="export-modal" onclick="if(event.target===this)this.style.display='none'">
   <div id="export-card"></div>

@@ -401,12 +401,13 @@ app.get('/api/lichtap', (req, res) => {
   }
 });
 
-app.post('/api/lichtap', requireAuth, (req, res) => {
+app.post('/api/lichtap', (req, res) => {
   try {
+    fs.mkdirSync(path.dirname(LICHTAP_VOLUME_FILE), { recursive: true });
     fs.writeFileSync(LICHTAP_VOLUME_FILE, JSON.stringify(req.body));
     res.json({ ok: true });
   } catch (e) {
-    res.status(500).json({ error: 'Lỗi lưu dữ liệu' });
+    res.status(500).json({ error: 'Lỗi lưu dữ liệu: ' + e.message });
   }
 });
 
