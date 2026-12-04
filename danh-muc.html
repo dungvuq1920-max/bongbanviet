@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi" data-bbv-shell>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Danh mục | BÓNG BÀN VIỆT</title>
+  <meta name="description" content="Dụng cụ bóng bàn chính hãng tại BÓNG BÀN VIỆT. Tư Vấn Chuẩn - Hàng Chính Hãng.">
+  <meta name="theme-color" content="#0E2A4F">
+  <link rel="icon" href="/images/optimized/favicon-96.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/vendor/lenis.css">
+  <link rel="stylesheet" href="/css/bbv.css?v=2026c">
+  <link rel="stylesheet" href="/css/catalog.css?v=2026c">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
+  <div id="bbv-header" data-overlay></div>
+
+  <main id="main">
+    <section class="phero cat-hero" aria-labelledby="catTitle">
+      <div class="phero__bg" id="catBg" data-parallax="0.25"></div>
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span id="crumbCat">Danh mục</span></nav>
+        <h1 id="catTitle" data-split>Danh mục</h1>
+        <p class="lede" id="catDesc"></p>
+        <p class="cat-hero__count" id="catCount" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="filterbar" id="filterbar">
+      <div class="wrap filterbar__in">
+        <div class="chips" id="chips" role="group" aria-label="Lọc theo nhóm"></div>
+        <div class="filterbar__tools">
+          <label class="fsearch"><span class="sr-only">Tìm trong danh mục</span><input id="fq" type="search" placeholder="Tìm trong danh mục" autocomplete="off"></label>
+          <label class="fselect"><span class="sr-only">Khoảng giá</span>
+            <select id="fprice">
+              <option value="all">Mọi mức giá</option>
+              <option value="0-500000">Dưới 500.000₫</option>
+              <option value="500000-1500000">500.000₫ – 1.500.000₫</option>
+              <option value="1500000-3000000">1.500.000₫ – 3.000.000₫</option>
+              <option value="3000000-999999999">Trên 3.000.000₫</option>
+            </select>
+          </label>
+          <label class="fselect"><span class="sr-only">Sắp xếp</span>
+            <select id="fsort">
+              <option value="default">Gợi ý của shop</option>
+              <option value="price-asc">Giá thấp đến cao</option>
+              <option value="price-desc">Giá cao đến thấp</option>
+              <option value="name-asc">Tên A – Z</option>
+              <option value="newest">Mới nhất</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <section class="sec cat-body">
+      <div class="wrap">
+        <div class="pgrid" id="grid" aria-live="polite"></div>
+        <div class="empty" id="empty" hidden>
+          <h2>Chưa có sản phẩm khớp bộ lọc</h2>
+          <p>Bỏ bớt điều kiện lọc, hoặc nhắn Zalo cho chúng tôi để được tìm đúng món bạn cần.</p>
+          <div class="empty__act"><button class="btn" type="button" id="resetFilters">Xoá bộ lọc</button><a class="btn btn--red" href="https://zalo.me/0961269386" target="_blank" rel="noopener">Nhắn Zalo</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec cat-help on-dark">
+      <div class="wrap cat-help__in">
+        <h2 data-split>Phân vân giữa vài lựa chọn?</h2>
+        <div>
+          <p>Gửi chúng tôi trình độ, lối đánh và ngân sách. Chúng tôi trả lời bằng hai, ba gợi ý cụ thể kèm lý do, thường trong vài phút giờ làm việc.</p>
+          <a class="btn btn--red" data-magnetic href="https://zalo.me/0961269386" target="_blank" rel="noopener">Nhắn Zalo 096.1269.386</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="bbv-footer"></div>
+
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/vendor/SplitText.min.js" defer></script>
+  <script src="/vendor/Flip.min.js" defer></script>
+  <script src="/vendor/lenis.min.js" defer></script>
+  <script src="/js/bbv.js?v=2026c" defer></script>
+  <script src="/js/catalog.js?v=2026c" defer></script>
+</body>
+</html>

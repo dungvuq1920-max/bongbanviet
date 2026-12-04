@@ -1,5 +1,7 @@
 (function(){
   'use strict';
+  // Giỏ hàng/checkout đang tạm ẩn — giữ nguyên code, bật lại bằng window.BBV_CHECKOUT_ENABLED = true.
+  if (window.BBV_CHECKOUT_ENABLED !== true) { document.documentElement.classList.add('no-checkout'); return; }
   var KEY='bbv_cart_v1';
   var cart=[];
   try{cart=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(cart))cart=[];}catch(_){cart=[];}

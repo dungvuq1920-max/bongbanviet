@@ -1,0 +1,55 @@
+/* Trang danh mục */
+.cat-hero { min-height: 62svh; display: flex; align-items: flex-end; }
+.cat-hero h1 { max-width: 14ch; }
+.cat-hero__count { margin: 1.4rem 0 0; font-weight: 600; color: #fff; display: inline-flex; align-items: center; gap: .6rem; }
+.cat-hero__count::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--rubber); }
+
+.filterbar { position: sticky; top: 0; z-index: 50; background: rgba(238,242,247,.9); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--rule); transition: top .5s var(--ease-out); }
+body:has(.bbv-header:not(.is-hidden).is-scrolled) .filterbar { top: var(--header-h); }
+.filterbar__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; padding-block: .85rem; }
+.chips { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; border: 1.5px solid var(--rule); background: #fff; padding: .5em 1em; border-radius: 999px; font-size: .9rem; font-weight: 600; transition: background-color .25s, color .25s, border-color .25s, transform .3s var(--ease-out); }
+.chip:hover { border-color: var(--ink); }
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip span { opacity: .55; font-size: .8em; margin-left: .35em; }
+.filterbar__tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fsearch input, .fselect select { font: inherit; font-size: .9rem; border: 1.5px solid var(--rule); background: #fff; border-radius: 999px; padding: .55em 1em; color: var(--ink); outline: none; transition: border-color .25s; }
+.fsearch input:focus, .fselect select:focus { border-color: var(--table); }
+.fsearch input { width: 13rem; }
+.fselect select { appearance: none; padding-right: 2.2em; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23142033' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1em center; cursor: pointer; }
+@media (max-width: 760px) {
+  .filterbar__tools { width: 100%; }
+  .fsearch { flex: 1 1 100%; }
+  .fsearch input { width: 100%; }
+  .fselect { flex: 1; }
+  .fselect select { width: 100%; }
+}
+
+.cat-body { padding-top: clamp(2rem, 4vw, 3rem); min-height: 60vh; }
+.pgrid .pcard[hidden] { display: none; }
+.empty { text-align: center; padding: 4rem 1rem; max-width: 34rem; margin: 0 auto; }
+.empty h2 { font-size: var(--step-2); margin-bottom: 1rem; }
+.empty p { color: var(--mute); margin-inline: auto; }
+.empty__act { display: flex; justify-content: center; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
+
+/* combo cards inside grid */
+.ccard { background: #fff; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .6s var(--ease-out), box-shadow .6s var(--ease-out); }
+.ccard:hover { transform: translateY(-6px); box-shadow: 0 22px 40px -24px rgba(14,42,79,.45); }
+.ccard__img { aspect-ratio: 16/10; overflow: hidden; }
+.ccard__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
+.ccard:hover .ccard__img img { transform: scale(1.06); }
+.ccard__body { padding: 1.2rem 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+.ccard__lvl { font-size: .82rem; font-weight: 600; color: var(--table); }
+.ccard h3 { font-size: 1.35rem; }
+.ccard ul { list-style: none; padding: 0; margin: .4rem 0 .6rem; font-size: .9rem; display: grid; gap: .25rem; }
+.ccard ul span { color: var(--mute); }
+.ccard__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.ccard__price { font-family: var(--f-display); font-variation-settings: 'wdth' 112; font-weight: 800; color: var(--rubber); font-size: 1.15rem; }
+.ccard .btn { padding: .75em 1.1em; font-size: .88rem; }
+
+.cat-help { background: var(--table); color: #fff; }
+.cat-help__in { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem 4rem; align-items: end; }
+.cat-help p { color: #DCE8F7; }
+@media (max-width: 820px) { .cat-help__in { grid-template-columns: 1fr; } }

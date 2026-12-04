@@ -13,7 +13,7 @@
 | Instagram | instagram.com/bongbanviet |
 | TikTok | tiktok.com/@bongbanviet |
 
-**Mục đích:** Showcase dụng cụ bóng bàn — không có giỏ hàng hay thanh toán. Khách xem rồi liên hệ Zalo/điện thoại.
+**Mục đích:** Showcase dụng cụ bóng bàn. Giỏ hàng/thanh toán online có code nhưng đang **ẩn** — khách xem rồi liên hệ Zalo/điện thoại.
 
 ---
 
@@ -22,204 +22,89 @@
 | Layer | Công nghệ |
 |-------|-----------|
 | Runtime | Node.js ≥ 20 |
-| Web server | Express 4 |
-| Database | SQLite qua `better-sqlite3` |
-| Frontend | Vanilla HTML + CSS + JS (không dùng framework) |
-| Upload | Multer (ảnh sản phẩm + banner) |
-| Excel import | ExcelJS |
+| Web server | Express 4 (`server.js`) |
+| Database | SQLite qua `better-sqlite3` (`db.js`) |
+| Frontend | Vanilla HTML + CSS + JS, không framework, không build step |
+| Motion | GSAP 3.13 (ScrollTrigger, SplitText, Flip) + Lenis, file local trong `vendor/` |
+| Upload | Multer · Excel import: ExcelJS |
 | Deploy | Railway (nixpacks, `node server.js`) |
-| Port | `process.env.PORT \|\| 3000` |
+| Port | `process.env.PORT \|\| 24680` |
 
-> **Không phải Next.js.** Đây là Express server phục vụ static HTML files. Dữ liệu load qua `fetch()` từ REST API.
+> **Không phải Next.js.** Express phục vụ HTML tĩnh, dữ liệu load qua `fetch()` từ REST API.
 
 ---
 
-## Cấu trúc thư mục
+## Giao diện 2026 (nhánh `redesign-2026`)
+
+Mọi trang storefront mới có `<html data-bbv-shell>`. Khi thấy thuộc tính này, `sendThemedHtml()` chỉ chèn SEO meta,
+**không** chèn `light-theme.css`, `GLOBAL_POLISH_CSS`, `storefront.css/js` cũ.
+
+### Cấu trúc thư mục
 
 ```
 /
-├── server.js               # Express app + tất cả API routes
-├── db.js                   # SQLite init, migrations, seed
-├── db-seed.json            # Dữ liệu seed ban đầu (categories, brands, products...)
-├── db/
-│   └── bongbanviet.db      # SQLite file (tạo tự động khi chạy)
-│
-├── index.html              # Trang chủ — SPA-style, tất cả danh mục trên 1 trang
-├── san-pham.html           # Chi tiết sản phẩm (dùng ?id=slug)
-├── cot-vot.html            # Danh mục riêng: Cốt Vợt (có filter brand, search)
-├── mat-vot.html            # Danh mục riêng: Mặt Vợt
-├── bong.html               # Danh mục riêng: Bóng
-├── ban.html                # Danh mục riêng: Bàn
-├── do-thi-dau.html         # Danh mục riêng: Đồ Thi Đấu
-├── combo-vot.html          # Combo Vợt Khuyên Dùng
-├── do-cu.html              # Đồ Đã Qua Sử Dụng
-├── kien-thuc.html          # Chia Sẻ Kiến Thức — trang riêng đầy đủ (dùng cho footer)
-├── lien-he.html            # Liên Hệ
-├── huong-dan-mua-hang.html # Hướng Dẫn Mua Hàng
-├── chinh-sach-doi-tra.html # Chính Sách Đổi Trả
-├── admin.html              # Admin panel tại /admin.html (quản lý data)
-│
+├── server.js / db.js / db-seed.json
+├── index.html               # Trang chủ mới (hero "pha bóng", danh mục cuộn ngang, nổi bật + Flip, combo xếp chồng…)
+├── danh-muc.html            # MỘT template cho mọi danh mục: /cot-vot.html, /cot-vot/butterfly.html, /combo-vot.html, /do-cu.html
+├── san-pham.html            # Chi tiết sản phẩm: /{danh-muc}/{hang}/{slug} hoặc /san-pham.html?id={slug}
+├── kien-thuc.html           # Thư viện bài viết (tìm kiếm, accordion, deep link #slug)
+├── lien-he.html             # Liên hệ + form soạn sẵn tin nhắn Zalo (không lưu server)
+├── huong-dan-mua-hang.html  # Các bước mua hàng (rail + bóng chạy theo cuộn), FAQ
+├── chinh-sach-doi-tra.html  # Chính sách, mục lục dính + scrollspy
+├── admin.html               # Admin panel (không đổi)
+├── css/
+│   ├── bbv.css              # Design system: tokens, header, footer, product card, reveal, view transitions
+│   ├── home.css / catalog.css / product.css / page.css
 ├── js/
-│   ├── nav-mega.js         # Mega-menu dùng chung mọi trang
-│   ├── products.js         # loadProdGrid() — load product grid cho trang danh mục riêng
-│   └── banners.js          # Load ảnh banner từ /api/settings lên hero
-│
-├── logo_bongbanviet.png    # Logo vuông, nội dung tròn — PHẢI dùng border-radius:50%
-├── images/
-│   ├── products/           # Ảnh sản phẩm (jpg/png/webp)
-│   ├── brand/              # Logo hãng (butterfly-logo.png, tibhar-logo-white.png, yinhe-logo.jpg)
-│   └── banners/            # Banner hero mỗi danh mục (banner-{slug}.jpg)
-│
-├── railway.toml            # Deploy config: nixpacks, startCommand = "node server.js"
-├── package.json
-└── .claude/settings.json   # Stop hook: auto git commit + push mỗi khi session kết thúc
+│   ├── bbv.js               # Shell dùng chung: header/footer/menu/search, Lenis, hiệu ứng, BBV.card(), cờ checkout
+│   ├── home.js / catalog.js / product.js / page.js
+│   └── storefront.js        # Giỏ hàng/checkout CŨ — đang tắt bằng cờ (giữ code)
+├── vendor/                  # gsap.min.js, ScrollTrigger, SplitText, Flip, lenis (không phụ thuộc CDN)
+├── legacy/                  # Bản cũ (index-old-spa.html, các trang danh mục cũ) — KHÔNG được serve
+├── images/ (products, banners, brand, optimized)
+└── lichtap/, vandon/        # App phụ, serve riêng
 ```
+
+### Thêm trang storefront mới
+1. Copy `<head>`/scripts từ một trang có sẵn (fonts Archivo + Be Vietnam Pro, `vendor/*`, `bbv.js`).
+2. Đặt `<div id="bbv-header" data-overlay></div>` (bỏ `data-overlay` nếu đầu trang nền sáng) và `<div id="bbv-footer"></div>`.
+3. Thuộc tính hiệu ứng có sẵn: `data-split` (tiêu đề chữ trồi lên), `data-reveal` / `data-reveal="clip"`,
+   `data-parallax="0.2"`, `data-line` (kẻ vạch theo cuộn), `data-magnetic` (nút hút chuột), `data-marquee`, `data-stagger`.
+4. Render sản phẩm bằng `BBV.card(product)` rồi `BBV.animateCards(container)`.
+5. Đổi CSS/JS → tăng `?v=` trong các trang (production cache 7 ngày).
+
+### API JS dùng chung (`window.BBV`)
+`esc, fmtPrice, priceNum, productUrl, catUrl, zaloLink, brandLabel, firstImage, plainText, meters(specs), card(p),
+cardSkeletons(n), api(path), observe(), animateCards(el), initSplits(el), refresh(), lenis`
+
+`BBV.meters(specs)` đọc "Tốc độ / Kiểm soát / Độ xoáy" từ specs → thanh đo trên thẻ và bảng tỉ số ở trang chi tiết.
+
+### Thanh toán online: ĐANG ẨN
+- Frontend: `window.BBV_CHECKOUT_ENABLED !== true` → `html.no-checkout`, ẩn mọi phần tử `[data-commerce]`, `storefront.js` thoát sớm.
+- Backend: `POST /api/storefront/checkout` trả 503 trừ khi `CHECKOUT_ENABLED=1`.
+- Bật lại: đặt cả hai cờ. Nút "Thêm vào giỏ" ở `san-pham.html` phát sự kiện `bbv:add-to-cart`.
+
+### Quy tắc chuyển động
+- Chỉ animate `transform`/`opacity`/`clip-path`. Tôn trọng `prefers-reduced-motion` (BBV.REDUCED tắt GSAP/Lenis).
+- Cuộn ngang ghim chỉ bật ≥ 900px (`gsap.matchMedia`); mobile dùng scroll-snap.
+- SplitText dùng `type: 'words', mask: 'words'` — chế độ `lines` làm mất dấu cách tiếng Việt.
+- View Transitions xuyên trang: ảnh thẻ sản phẩm có `data-vt`, khi click được gán `view-transition-name: prod-img`
+  trùng với ảnh chính ở `san-pham.html`.
 
 ---
 
-## index.html — Kiến Trúc Trang Chủ
-
-`index.html` hoạt động như một SPA: tất cả danh mục hiển thị trên cùng một trang. Người dùng dùng filter bar để lọc hoặc bấm "Xem Tất Cả" để focus vào một danh mục.
-
-### Cấu trúc section sản phẩm
-
-Mỗi danh mục là một `<div class="cat-block" id="block-{slug}">` với:
-- `.flow-section-head` — tiêu đề + nút "Xem Tất Cả"
-- `.prod-grid` / `.kt-qa-list` — grid sản phẩm hoặc accordion bài viết
-
-```
-block-cot-vot    → gridCotVot
-block-mat-vot    → gridMatVot
-block-bong       → gridBong
-block-ban        → gridBan
-block-do-thi-dau → gridDoThiDau
-block-combo-vot  → gridComboVot
-block-do-cu      → gridDoCu
-block-kien-thuc  → gridKienThuc  (accordion, không phải prod-grid)
-```
-
-### Biến trạng thái và SECTIONS
-
-```javascript
-var SECTIONS = [
-  { cat:'cot-vot',    gridId:'gridCotVot',   isCombo:false },
-  { cat:'mat-vot',    gridId:'gridMatVot',    isCombo:false },
-  { cat:'bong',       gridId:'gridBong',      isCombo:false },
-  { cat:'ban',        gridId:'gridBan',       isCombo:false },
-  { cat:'do-thi-dau', gridId:'gridDoThiDau',  isCombo:false },
-  { cat:'combo-vot',  gridId:'gridComboVot',  isCombo:true  },
-  { cat:'do-cu',      gridId:'gridDoCu',      isCombo:false }
-];
-// block-kien-thuc KHÔNG có trong SECTIONS — xử lý riêng trong applyFilters()
-
-var activeCat   = 'all';   // slug danh mục đang lọc
-var activeBrand = 'all';
-var activePr    = 'all';
-var activeSort  = 'default';
-var activeNameQ = '';
-```
-
-### Filter bar (`#catSearchBar`)
-
-Sticky bar phía trên sections, gồm:
-- `#fltrCat` — dropdown danh mục
-- `#fltrBrand` — dropdown thương hiệu (ẩn khi activeCat không có brand)
-- `#fltrPrice` — dropdown giá tiền
-- `#fltrSort` — dropdown sắp xếp
-- `#fltrNameInput` — search tên sản phẩm
-- `#catSubPills` — row brand pills (hiện khi đang ở 1 danh mục cụ thể)
-
-### `applyFilters()` — logic hiển thị
-
-- `activeCat === 'all'`: hiển thị tất cả sections, mỗi section chỉ hiện 5 sản phẩm đầu
-- `activeCat === 'slug'`: ẩn tất cả section khác, hiện tất cả sản phẩm của slug đó
-- `block-kien-thuc` được ẩn khi `activeCat !== 'all'` và `activeCat !== 'kien-thuc'`
-
-### Nút "Xem Tất Cả" (`data-see-all`)
-
-Tất cả nút "Xem Tất Cả" dùng thuộc tính `data-see-all="slug"`:
-```html
-<button class="feat-see-all" data-see-all="cot-vot">Xem Tất Cả ›</button>
-<button class="feat-see-all" id="btnKienThucAll" data-see-all="kien-thuc">Xem Tất Cả ›</button>
-```
-Handler chung: set `activeCat = slug` → `applyFilters()` → scroll đến `#block-{slug}`.
-Riêng `kien-thuc`: handler còn gọi thêm `expandArtGrid()` để hiện tất cả bài viết.
-
-Tiêu đề section tự thay đổi:
-- `activeCat === 'all'`: "Cốt Vợt **Tiêu Biểu**"
-- `activeCat === 'cot-vot'`: "**Tất Cả** Cốt Vợt"
-
----
-
-## Kiến Thức — Q&A Accordion
-
-Section `#block-kien-thuc` dùng accordion thay vì product grid.
-
-### HTML pattern
-```html
-<div class="kt-qa-list" id="gridKienThuc">
-  <div class="kt-qa-item" id="ktqa-0">
-    <div class="kt-qa-header" onclick="toggleKtItem(0)">
-      <span class="kt-qa-toggle">+</span>
-      <span class="kt-qa-hd-title">Tiêu đề bài viết</span>
-    </div>
-    <div class="kt-qa-body"><!-- HTML content --></div>
-  </div>
-</div>
-```
-
-### CSS states
-- Đóng: `.kt-qa-toggle` → `+`, border xám
-- Mở: `.kt-qa-item.open` → toggle đỏ `−`, title đỏ, body `display:block`
-
-### JS functions (IIFE scope, một số export ra window)
-| Hàm | Mô tả |
-|-----|-------|
-| `loadArtGrid()` | Fetch `/api/articles?limit=200`, render 8 bài đầu (`PREVIEW=8`) |
-| `expandArtGrid()` | Render tất cả `artItems`, ẩn `btnKienThucAll` |
-| `toggleKtItem(idx)` | Single-open accordion: đóng item đang mở, mở item được click |
-| `renderQAItem(item, i)` | Render một `.kt-qa-item` từ article object |
-
-`artItems` được cache trong memory — `expandArtGrid()` không fetch lại.
-
-### Art Drawer (`#artDrawer`)
-Còn trong HTML nhưng hiện **không được dùng** (hàm `openArtDrawer`/`closeArtDrawer` chưa implement). Có thể dùng lại sau nếu cần slide-in panel đọc bài đầy đủ.
+## Bảo mật (đã áp dụng)
+- Static chỉ serve `css/ js/ vendor/ images/` + ảnh ở gốc + HTML qua route. **Không** `express.static(__dirname)`.
+- `facebook-config.json`, `shopee-ai-config.json`, `lichtap-data.json` nằm trong `.gitignore` — cấu hình thật để ở `DATA_DIR`.
+- Các API sau cần `x-admin-token`: lichtap, proxy-audio, tiktok (auth-url/upload/disconnect), douyin-login cookies,
+  tracker (ghi), fb-posts (ghi/xoá), generate-fb-posts. Local dev (`IS_LOCAL_DEV`) được miễn khi gọi từ localhost.
 
 ---
 
 ## Logo
 
-`logo_bongbanviet.png` là file PNG **vuông** với logo hình tròn nền trắng và góc đen. Phải luôn dùng `border-radius: 50%` trên mọi `<img>` hiển thị logo này để clip bỏ góc đen:
-
-```css
-/* Desktop nav */
-.nav-logo-img { border-radius: 50%; }
-
-/* Inline (mobile nav header, footer) */
-<img src="logo_bongbanviet.png" style="border-radius:50%;">
-```
-
----
-
-## Navigation — index.html vs trang riêng
-
-| Link | Đến đâu | Ghi chú |
-|------|---------|---------|
-| Nav desktop/mobile | `#block-{slug}` (scroll) | Reset về overview (`activeCat='all'`) rồi scroll |
-| Nút "Xem Tất Cả" trong section | `#block-{slug}` (filter + scroll) | Chuyển sang chế độ filter 1 danh mục |
-| Footer links | `cot-vot.html`, `kien-thuc.html`... | Trang riêng đầy đủ |
-| Mega menu brands | `#block-cot-vot` / `#block-mat-vot` | Scroll về section, không filter brand |
-
-Nav click `#block-*` gọi `applyFilters()` ở trạng thái `'all'` — hiển thị overview toàn bộ.
-
----
-
-## Floating Popups (Quick-view sản phẩm)
-
-Khi hover product card trên index.html, hiện dual popups:
-- `#popupSpecs` — tên sản phẩm + giá + thông số kỹ thuật
-- `#popupDesc` — mô tả ngắn + nút "Xem Chi Tiết ↗"
-- SVG arrow line nối card với popup (`#fp-svg`, `#fp-lh`, `#fp-lv`)
+`logo_bongbanviet.png` là PNG vuông, logo tròn nền trắng — luôn dùng `border-radius: 50%`.
+Bản nhỏ: `/images/optimized/logo-bongbanviet-160.webp`.
 
 ---
 
@@ -325,69 +210,38 @@ Dùng để lưu URL ảnh banner: key = `banner_{category_slug}`.
 
 ---
 
-## Shared JavaScript
+## Design System 2026
 
-### `js/nav-mega.js`
-Mega-menu dùng chung. Include vào mỗi trang HTML. Tự detect trang hiện tại để highlight active link. Menu có dropdown brand cho Cốt Vợt và Mặt Vợt.
+### Ý tưởng
+Mặt bàn xanh + vạch trắng + đỏ mặt vợt. Điểm nhấn duy nhất: "pha bóng" ở hero (bóng bay vòng cung qua lưới, chữ trồi lên khi bóng chạm bàn).
+Vạch trắng giữa bàn là motif nối các section (khối "Bốn điều chúng tôi giữ" = 4 ô mặt bàn).
 
-### `js/products.js`
-Export hàm `loadProdGrid(params, options)`. Dùng cho các **trang danh mục riêng** (cot-vot.html, mat-vot.html...) để load và render product grid từ API. **Không dùng cho index.html** (index.html có logic riêng).
-
-### `js/banners.js`
-Auto-apply banner từ `/api/settings` lên hero section. Dùng bằng:
-```html
-<script src="/js/banners.js" data-banner-key="banner_cot_vot"></script>
-```
-Hoặc gọi: `applyBanner('banner_cot_vot', '#hero-el')`
-
----
-
-## Design System
-
-### Triết lý
-Tối giản, hiện đại, editorial — ảnh sản phẩm làm trung tâm. Bold typography, generous whitespace. Tham khảo style Fable & Mane.
-
-### Màu sắc (CSS variables)
+### Màu (CSS variables trong `css/bbv.css`)
 ```css
---red:    #D62B2B   /* primary — đỏ bóng bàn */
---navy:   #1E2B3C   /* giá, CTA buttons */
---dark:   #1A1A1A   /* text chính */
---mid:    #6B6B6B   /* text phụ, label */
---bg:     #FAFAF8   /* background off-white */
---white:  #FFFFFF
---line:   #E5E5E3   /* border, divider */
---blue:   #2563EB   /* score/rating */
+--table: #1D5FA8   /* xanh mặt bàn */
+--deep:  #0E2A4F   /* navy sâu, section tối, footer */
+--ink:   #142033   /* chữ chính */
+--mute:  #5B6779   /* chữ phụ */
+--paper: #EEF2F7   /* nền sáng lạnh */
+--rubber:#D62B2B   /* đỏ thương hiệu — CTA, giá */
+--rule:  #D5DCE6
 ```
 
-### Typography
-- **Hero / Display:** bold, lớn, serif hoặc Inter ExtraBold
-- **Section title:** uppercase, letter-spacing rộng
-- **Body:** Inter 15–16px, line-height 1.7
-- **Label / badge:** uppercase, font-size 11px, letter-spacing .14em
+### Chữ
+- Display: **Archivo** giãn rộng (`font-variation-settings: 'wdth' 125`), 800–900 — kiểu bảng tỉ số.
+- Body: **Be Vietnam Pro** 400–700.
+- Không viết hoa toàn bộ cho nhãn; câu viết hoa chữ đầu (sentence case).
 
 ### Quy tắc UI
-- Góc vuông hoặc rất nhỏ (`border-radius` ≤ 4px) cho block lớn
-- Không dùng shadow lớn — flat design
-- Hover: `scale(1.02)` nhẹ hoặc overlay mờ
-- Button: solid fill hoặc outline, không gradient
-- Giá hiển thị định dạng `toLocaleString('vi-VN')` → 66.000, 1.200.000
+- Thẻ bo 14–22px, nút dạng pill. Giá: `BBV.fmtPrice()` → "1.700.000₫", "Từ 950.000₫", không có giá → "Liên hệ báo giá".
+- Không thêm hiệu ứng trang trí lặp lại cho mọi section; hiệu ứng phải gắn với hành động hoặc nội dung.
 
 ---
 
-## Trang Chi Tiết Sản Phẩm (`san-pham.html`)
-
-URL: `/san-pham.html?id={slug}`
-
-Cấu trúc:
-- Gallery ảnh (main + thumbnails)
-- Tên sản phẩm
-- **Giá** (label "Giá" + pill navy) — định dạng `fmtPrice()`, "Liên hệ để biết giá" nếu không có giá
-- Badge tình trạng (Hàng Mới / Đã Qua Sử Dụng)
-- **Lựa Chọn** (variants) — nút hiển thị tên variant, click cập nhật giá phía trên (không hiện giá trong nút)
-- Thông Số Kỹ Thuật (bảng specs)
-- CTA: Tư Vấn Ngay Qua Zalo (link Zalo kèm tên sản phẩm)
-- Section chi tiết mô tả + lời khuyên chuyên gia
-- Sản phẩm liên quan
+## Trang Chi Tiết Sản Phẩm (`san-pham.html` + `js/product.js`)
+Gallery dính (zoom theo chuột, đổi ảnh crossfade), tên + giá, biến thể (đổi giá/ảnh/specs), bảng tỉ số
+Tốc độ/Kiểm soát/Độ xoáy, CTA Zalo kèm tên sản phẩm, bảng thông số, mô tả (tự chuyển dòng emoji/•/ALLCAPS thành h3/ul),
+sản phẩm liên quan (cùng hãng, giá gần), JSON-LD Product.
 
 ---
 
@@ -413,6 +267,7 @@ Tabs:
 - Nếu Railway stuck QUEUED: tạo empty commit để retrigger (`git commit --allow-empty -m "retrigger"`)
 
 ### Auto push GitHub
+Lưu ý: hook đẩy `origin main` — khi đang ở nhánh khác (vd. `redesign-2026`) commit vẫn tạo trên nhánh đó nhưng **không** lên production.
 `.claude/settings.json` có Stop hook: mỗi khi session Claude kết thúc, tự động:
 1. `git add -A`
 2. Nếu có thay đổi: `git commit -m "Auto-save: {timestamp}"` + `git push origin main`
@@ -425,13 +280,13 @@ Tabs:
 ## Development Commands
 
 ```bash
-npm start       # Chạy server tại localhost:3000
+npm start       # Chạy server tại localhost:24680
 npm run dev     # Như trên
 ```
 
 Sau khi chạy:
-- Website: http://localhost:3000/index.html
-- Admin: http://localhost:3000/admin.html
+- Website: http://localhost:24680/
+- Admin: http://localhost:24680/admin.html
 
 ---
 

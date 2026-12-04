@@ -392,7 +392,7 @@ app.post('/api/admin/logout', (req, res) => {
 const LICHTAP_VOLUME_FILE = path.join(DATA_DIR, 'lichtap-data.json');
 const LICHTAP_DEFAULT_FILE = path.join(__dirname, 'lichtap-data.json');
 
-app.get('/api/lichtap', (req, res) => {
+app.get('/api/lichtap', requireAuth, (req, res) => {
   const file = fs.existsSync(LICHTAP_VOLUME_FILE) ? LICHTAP_VOLUME_FILE : LICHTAP_DEFAULT_FILE;
   try {
     res.json(JSON.parse(fs.readFileSync(file, 'utf8')));
@@ -401,7 +401,7 @@ app.get('/api/lichtap', (req, res) => {
   }
 });
 
-app.post('/api/lichtap', (req, res) => {
+app.post('/api/lichtap', requireAuth, (req, res) => {
   try {
     fs.mkdirSync(path.dirname(LICHTAP_VOLUME_FILE), { recursive: true });
     fs.writeFileSync(LICHTAP_VOLUME_FILE, JSON.stringify(req.body));
@@ -438,7 +438,7 @@ app.get('/images/products/:file', (_req, res) => {
 app.get(['/lichtap', '/lichtap/'], (req, res) => {
   const indexPath = path.join(__dirname, 'lichtap', 'index.html');
   const clientId = JSON.stringify(process.env.GDRIVE_WEB_CLIENT_ID || '');
-  const migration = `(async function(){try{const KEY='lichtap.data.v2';if(localStorage.getItem(KEY))return;const r=await fetch('/api/lichtap');if(!r.ok)return;const d=await r.json();if(d&&Array.isArray(d.students)&&d.students.length>0){d.updatedAt=d.updatedAt||Date.now();localStorage.setItem(KEY,JSON.stringify(d));}}catch(e){}})();`;
+  const migration = `(async function(){try{const KEY='lichtap.data.v2';if(localStorage.getItem(KEY))return;const t=sessionStorage.getItem('adminToken')||localStorage.getItem('adminToken')||'';const r=await fetch('/api/lichtap',{headers:t?{'x-admin-token':t}:{}});if(!r.ok)return;const d=await r.json();if(d&&Array.isArray(d.students)&&d.students.length>0){d.updatedAt=d.updatedAt||Date.now();localStorage.setItem(KEY,JSON.stringify(d));}}catch(e){}})();`;
   let html = fs.readFileSync(indexPath, 'utf8');
   html = html.replace('<head>', `<head><base href="/lichtap/"><script>window.__GDRIVE_CLIENT_ID__=${clientId};${migration}</script>`);
   html = html.replace('</body>', `<script src="https://accounts.google.com/gsi/client" async defer></script>\n</body>`);
@@ -476,7 +476,7 @@ app.get('/ffmpeg-proxy/:file', async (req, res) => {
 });
 
 // ─── Audio Proxy (fixes CORS for external music URLs) ────────────────────
-app.get('/api/proxy-audio', async (req, res) => {
+app.get('/api/proxy-audio', requireAuth, async (req, res) => {
   const url = req.query.url;
   if (!url || !/^https?:\/\//i.test(url)) return res.status(400).json({ error: 'Invalid URL' });
   try {
@@ -499,7 +499,7 @@ app.get('/api/tiktok/status', (req, res) => {
   res.json({ connected: true, username: cfg.tiktokUsername || '', avatar: cfg.tiktokAvatar || '', configured });
 });
 
-app.get('/api/tiktok/auth-url', (req, res) => {
+app.get('/api/tiktok/auth-url', requireAuth, (req, res) => {
   const clientKey = process.env.TIKTOK_CLIENT_KEY || '';
   if (!clientKey) return res.status(400).json({ error: 'TIKTOK_CLIENT_KEY chưa được cấu hình' });
   const redirectUri = process.env.TIKTOK_REDIRECT_URI || `${req.protocol}://${req.get('host')}/api/tiktok/callback`;
@@ -536,7 +536,7 @@ app.get('/api/tiktok/callback', async (req, res) => {
   }
 });
 
-app.delete('/api/tiktok/disconnect', (req, res) => {
+app.delete('/api/tiktok/disconnect', requireAuth, (req, res) => {
   const cfg = readShopeeAiConfig();
   ['tiktokAccessToken','tiktokRefreshToken','tiktokOpenId','tiktokUsername','tiktokAvatar'].forEach(k => delete cfg[k]);
   writeShopeeAiConfig(cfg);
@@ -546,7 +546,7 @@ app.delete('/api/tiktok/disconnect', (req, res) => {
 // TikTok video upload — client POSTs processed blob, server uploads to TikTok API
 try { fs.mkdirSync(path.join(DATA_DIR, 'temp'), { recursive: true }); } catch {}
 const ttMulter = multer({ dest: path.join(DATA_DIR, 'temp'), limits: { fileSize: 500 * 1024 * 1024 } });
-app.post('/api/tiktok/upload', ttMulter.single('video'), async (req, res) => {
+app.post('/api/tiktok/upload', requireAuth, ttMulter.single('video'), async (req, res) => {
   const cfg = readShopeeAiConfig();
   if (!cfg.tiktokAccessToken) return res.status(401).json({ error: 'Chưa kết nối TikTok' });
   if (!req.file) return res.status(400).json({ error: 'Không có file video' });
@@ -763,8 +763,8 @@ function metaForProductRequest(req) {
   return null;
 }
 
-function injectSeoMeta(html, req, filePath) {
-  const fileName = path.basename(filePath);
+function injectSeoMeta(html, req, filePath, metaName) {
+  const fileName = metaName || path.basename(filePath);
   const baseMeta = PUBLIC_PAGE_META[fileName] || {};
   const productMeta = fileName === 'san-pham.html' ? metaForProductRequest(req) : null;
   const meta = { ...baseMeta, ...productMeta };
@@ -829,9 +829,15 @@ function injectSeoMeta(html, req, filePath) {
   return html;
 }
 
-function sendThemedHtml(req, res, filePath) {
+function sendThemedHtml(req, res, filePath, metaName) {
   let html = fs.readFileSync(filePath, 'utf8');
   const fileName = path.basename(filePath);
+  if (html.includes('data-bbv-shell')) {
+    // Giao diện 2026: tự quản CSS/JS, không chèn theme cũ hay giỏ hàng.
+    html = injectSeoMeta(html, req, filePath, metaName);
+    res.setHeader('Cache-Control', IS_LOCAL_DEV ? 'no-store' : 'public, max-age=60, stale-while-revalidate=600');
+    return res.type('html').send(html);
+  }
   if (!RAW_HTML_PAGES.has(fileName)) {
     html = injectSeoMeta(html, req, filePath);
     if (!html.includes(LIGHT_THEME_HREF)) {
@@ -924,18 +930,19 @@ app.get(['/', '/index.html', '/local'], (req, res, next) => {
     return sendThemedHtml(req, res, path.join(__dirname, 'local.html'));
   }
   if (req.path === '/' || req.path === '/index.html') {
-    return sendThemedHtml(req, res, path.join(__dirname, 'index-old-spa.html'));
+    return sendThemedHtml(req, res, path.join(__dirname, 'index.html'));
   }
   return next();
 });
 
+// Trang chi tiết sản phẩm: /{danh-muc}/{hang}/{slug}
 app.get(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu)\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)(?:\.html)?$/, (req, res) => {
-  sendThemedHtml(req, res, path.join(__dirname, 'index-old-spa.html'));
+  sendThemedHtml(req, res, path.join(__dirname, 'san-pham.html'));
 });
 
-app.get(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu)\/([A-Za-z0-9_-]+)(?:\.html)?$/, (req, res) => {
-  const category = req.params[0];
-  sendThemedHtml(req, res, path.join(__dirname, `${category}.html`));
+// Trang danh mục (một template cho mọi danh mục): /cot-vot.html, /cot-vot/butterfly.html
+app.get(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu|combo-vot)(?:\/([A-Za-z0-9_-]+))?(?:\.html)?$/, (req, res) => {
+  sendThemedHtml(req, res, path.join(__dirname, 'danh-muc.html'), `${req.params[0]}.html`);
 });
 
 app.get(/^\/[A-Za-z0-9_-]+(?:\.html)?$/, (req, res, next) => {
@@ -946,14 +953,27 @@ app.get(/^\/[A-Za-z0-9_-]+(?:\.html)?$/, (req, res, next) => {
   sendThemedHtml(req, res, filePath);
 });
 
-app.use(express.static(__dirname, {
-  extensions: ['html'],
+// Chỉ phục vụ thư mục tài nguyên công khai. KHÔNG serve cả thư mục gốc
+// (tránh lộ server.js, *.json chứa API key, dữ liệu học viên, log…).
+const staticOptions = {
   setHeaders(res, filePath) {
-    if (/\.(?:css|js|webp|png|jpe?g|svg|ico|woff2?)$/i.test(filePath)) {
+    if (IS_LOCAL_DEV && /\.(?:css|js|html)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-store');
+    } else if (/\.(?:css|js|webp|png|jpe?g|svg|ico|woff2?)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
     }
   },
-}));
+};
+for (const dir of ['css', 'js', 'vendor', 'images']) {
+  app.use(`/${dir}`, express.static(path.join(__dirname, dir), staticOptions));
+}
+// Ảnh/icon nằm ở thư mục gốc (logo, favicon)
+app.get(/^\/[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|ico|svg)$/i, (req, res, next) => {
+  const filePath = path.join(__dirname, path.basename(req.path));
+  if (!fs.existsSync(filePath)) return next();
+  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.sendFile(filePath);
+});
 
 // ─── Douyin Downloader (native Node.js, no Python dependency) ────────────────
 const dy = require('./douyin');
@@ -1478,7 +1498,7 @@ app.get('/api/douyin-login/status', (_req, res) => {
   }
 });
 
-app.post('/api/douyin-login/cookies', (req, res) => {
+app.post('/api/douyin-login/cookies', requireAuth, (req, res) => {
   try {
     const raw = (req.body.cookies || '').trim();
     if (!raw) return res.status(400).json({ error: 'cookies required' });
@@ -1515,7 +1535,7 @@ app.post('/api/douyin-login/cookies', (req, res) => {
   }
 });
 
-app.delete('/api/douyin-login', (_req, res) => {
+app.delete('/api/douyin-login', requireAuth, (_req, res) => {
   db.prepare("DELETE FROM settings WHERE key = 'douyin_cookies'").run();
   res.json({ ok: true });
 });
@@ -4119,7 +4139,13 @@ function checkoutRateLimit(req, res, next) {
 }
 
 // Public COD checkout: prices and availability are always resolved from the old DB.
+// Thanh toán online đang tạm ẩn. Bật lại: đặt CHECKOUT_ENABLED=1 trong Railway Variables
+// và window.BBV_CHECKOUT_ENABLED = true ở frontend.
+const CHECKOUT_ENABLED = process.env.CHECKOUT_ENABLED === '1';
 app.post('/api/storefront/checkout', checkoutRateLimit, (req, res) => {
+  if (!CHECKOUT_ENABLED) {
+    return res.status(503).json({ error: 'Đặt hàng online đang tạm dừng. Vui lòng nhắn Zalo 096.1269.386 để đặt hàng.' });
+  }
   const body = req.body || {};
   const customerName = String(body.customer_name || '').trim().slice(0, 120);
   const customerPhone = String(body.customer_phone || '').replace(/\s+/g, '').trim().slice(0, 20);
@@ -5586,7 +5612,7 @@ app.get('/api/tracker/coins', (req, res) => {
   res.json(db.prepare('SELECT * FROM tracked_coins ORDER BY last_status, added_at').all());
 });
 
-app.post('/api/tracker/coins', async (req, res) => {
+app.post('/api/tracker/coins', requireAuth, async (req, res) => {
   const { address } = req.body || {};
   if (!address || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address))
     return res.status(400).json({ error: 'Invalid Solana address' });
@@ -5604,7 +5630,7 @@ app.post('/api/tracker/coins', async (req, res) => {
   res.json({ address, symbol: pair.baseToken.symbol, name: pair.baseToken.name });
 });
 
-app.delete('/api/tracker/coins/:address', (req, res) => {
+app.delete('/api/tracker/coins/:address', requireAuth, (req, res) => {
   db.prepare('DELETE FROM tracked_coins WHERE address = ?').run(req.params.address);
   lastAlertMap.delete(req.params.address);
   res.json({ success: true });
@@ -5612,7 +5638,7 @@ app.delete('/api/tracker/coins/:address', (req, res) => {
 
 app.get('/api/tracker/config', (req, res) => res.json(getTrackerCfg()));
 
-app.put('/api/tracker/config', (req, res) => {
+app.put('/api/tracker/config', requireAuth, (req, res) => {
   const MAP = { drop:'tracker_drop', maxDrop:'tracker_max_drop', lp:'tracker_lp', vol1h:'tracker_vol1h', reboundM5:'tracker_rebound_m5', cooldownMin:'tracker_cooldown', paused:'tracker_paused' };
   for (const [k, v] of Object.entries(req.body || {}))
     if (MAP[k] !== undefined) setTrackerKey(MAP[k], v);
@@ -6825,7 +6851,7 @@ app.post('/api/fb-posts/:id/image', requireLocalOrAdmin, (req, res) => {
   });
 });
 
-app.post('/api/fb-posts', (req, res) => {
+app.post('/api/fb-posts', requireAuth, (req, res) => {
   const p = req.body || {};
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2,5);
   db.prepare(`INSERT INTO fb_posts (id,source_id,topic,pillar,status,brand_voice,source_type,source_urls,source_notes,fact_summary,caption,hashtags,cta,website_link,image_path,image_prompt,image_source,scheduled_time,error_message) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
@@ -6833,19 +6859,19 @@ app.post('/api/fb-posts', (req, res) => {
   res.json({ ok: true, id });
 });
 
-app.put('/api/fb-posts/:id', (req, res) => {
+app.put('/api/fb-posts/:id', requireAuth, (req, res) => {
   const p = req.body;
   db.prepare(`UPDATE fb_posts SET topic=?,pillar=?,status=?,brand_voice=?,source_notes=?,fact_summary=?,caption=?,hashtags=?,cta=?,website_link=?,image_path=?,image_prompt=?,image_source=?,scheduled_time=?,error_message=?,updated_at=datetime('now') WHERE id=?`)
     .run(p.topic||'', p.pillar||'knowledge', p.status||'draft', p.brand_voice||'', p.source_notes||'', p.fact_summary||'', p.caption||'', p.hashtags||'', p.cta||'', p.website_link||'https://bongbanviet.com', p.image_path||'', withFacebookLogoImagePrompt(p.image_prompt||''), p.image_source||'', p.scheduled_time||'', p.error_message||'', req.params.id);
   res.json({ ok: true, post: legacyFbPostRow(db.prepare('SELECT * FROM fb_posts WHERE id=?').get(req.params.id)) });
 });
 
-app.delete('/api/fb-posts/:id', (req, res) => {
+app.delete('/api/fb-posts/:id', requireAuth, (req, res) => {
   db.prepare('DELETE FROM fb_posts WHERE id=?').run(req.params.id);
   res.json({ ok: true });
 });
 
-app.post('/api/generate-fb-posts', async (req, res) => {
+app.post('/api/generate-fb-posts', requireAuth, async (req, res) => {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return res.status(400).json({ error: 'ANTHROPIC_API_KEY chưa được cấu hình trong Railway env' });
 

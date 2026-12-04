@@ -8,3 +8,11 @@ build_temp/
 .claude/
 GiaVangBac/
 **/desktop.ini
+
+# Cấu hình chứa API key / token và dữ liệu cá nhân — KHÔNG commit
+facebook-config.json
+shopee-ai-config.json
+lichtap-data.json
+*.secret.json
+temp/
+*.log

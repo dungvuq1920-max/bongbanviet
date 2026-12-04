@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<script>
+/* Gửi kèm token admin cho các API cần đăng nhập (TikTok, Douyin cookies, proxy audio). */
+(function(){var f=window.fetch;window.fetch=function(u,o){try{var url=typeof u==='string'?u:u.url;if(/^\/api\//.test(url)){var t=sessionStorage.getItem('adminToken')||localStorage.getItem('adminToken');if(t){o=o||{};o.headers=Object.assign({},o.headers||{},{'x-admin-token':t});}}}catch(e){}return f.call(this,u,o).then(function(r){if(r.status===401&&!window.__bbvWarned){window.__bbvWarned=1;console.warn('Cần đăng nhập /admin.html trong cùng trình duyệt để dùng tính năng này.');}return r;});};})();
+</script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Douyin Downloader</title>

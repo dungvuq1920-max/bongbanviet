@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chia Sẻ Kiến Thức | BÓNG BÀN VIỆT</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <meta name="description" content="Tổng hợp kiến thức, kỹ thuật và kinh nghiệm thực chiến bóng bàn từ đội ngũ chuyên gia BÓNG BÀN VIỆT. Tư Vấn Chuẩn - Hàng Chính Hãng.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--red:#D62B2B;--coral:#E8503A;--bg:#FAFAF8;--white:#FFFFFF;--dark:#1A1A1A;--mid:#6B6B6B;--line:#E5E5E3;--warm:#F2EDE7}
+    body{font-family:'Lexend',sans-serif;background:#ECEAE7;color:var(--dark);overflow-x:hidden}
+    a{text-decoration:none;color:inherit}
+    .site-container{max-width:1200px;margin:0 auto;background:var(--bg);box-shadow:0 0 60px rgba(0,0,0,.12);min-height:100vh;overflow-x:hidden}
+
+    /* ── Announcement ── */
+    .ann{background:#111;color:rgba(255,255,255,.85);text-align:center;padding:11px 24px;font-size:12.5px;font-weight:500;letter-spacing:.03em;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}.ann a{color:var(--coral);font-weight:600}.ann-item{display:inline-flex;align-items:center;gap:7px}.ann-dot{width:3px;height:3px;background:rgba(255,255,255,.22);flex-shrink:0}
+
+
+    /* ── Nav ── */
+    nav{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:90;transition:box-shadow .3s}
+    nav.scrolled{box-shadow:0 8px 32px rgba(0,0,0,.1)}
+    .nav-inner{padding:0 40px;height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .nav-logo{font-family:'Lexend',sans-serif;font-size:18px;font-weight:900;letter-spacing:.04em}
+    .nav-logo span{color:var(--red)}
+    .nav-links{display:flex;align-items:center;gap:26px}
+    .nav-links a{font-size:12px;font-weight:700;color:var(--dark);letter-spacing:.1em;text-transform:uppercase;transition:color .15s;white-space:nowrap;display:block;position:relative}
+    .nav-links a::after{content:'';position:absolute;bottom:-5px;left:0;width:0;height:2px;background:var(--red);transition:width .25s}
+    .nav-links a:hover{color:var(--red)}
+    .nav-links a:hover::after,.nav-links a.active::after{width:100%}
+    .nav-links a.active{color:var(--red)}
+    .nav-cta{background:var(--red);color:#fff!important;padding:10px 22px;font-weight:700!important;letter-spacing:.1em!important}
+    .nav-cta:hover{background:var(--dark)!important}
+    .nav-cta::after{display:none!important}
+    .nav-ham{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+    .nav-ham span{display:block;width:22px;height:2px;background:var(--dark);transition:all .3s}
+    .nav-ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .nav-ham.open span:nth-child(2){opacity:0}
+    .nav-ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+    /* ── Mobile Nav ── */
+    .mobile-nav{display:none;position:fixed;inset:0;z-index:199;pointer-events:none}
+    .mobile-nav.open{display:block;pointer-events:all}
+    .mobile-nav-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);animation:mfadeIn .25s ease}
+    .mobile-nav-panel{position:absolute;top:0;right:0;width:min(320px,85vw);height:100%;background:var(--white);animation:mslideIn .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;display:flex;flex-direction:column}
+    .mobile-nav-header{padding:20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+    .mobile-nav-header .logo{font-family:'Lexend',sans-serif;font-size:16px;font-weight:900}
+    .mobile-nav-header .logo span{color:var(--red)}
+    .mobile-nav-close{background:none;border:none;cursor:pointer;font-size:22px;color:var(--mid)}
+    .mobile-nav-links a{display:block;padding:13px 24px;font-size:14px;font-weight:500;color:var(--dark);border-bottom:1px solid var(--line)}
+    .mobile-nav-links a:hover{background:var(--warm)}
+    .mobile-nav-links a.m-cta{background:var(--red);color:#fff;margin:16px;text-align:center;border:none}
+    .mobile-nav-footer{padding:16px 24px;font-size:12px;color:var(--mid);border-top:1px solid var(--line)}
+    @keyframes mfadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes mslideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+
+    /* ════════════════ HERO ════════════════ */
+    .kt-hero{padding:64px 48px 48px;background:var(--white);border-bottom:1px solid var(--line)}
+    .kt-hero-label{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--red);margin-bottom:16px}
+    .kt-hero-title{font-family:'Lexend',sans-serif;font-size:clamp(40px,7vw,80px);font-weight:800;line-height:.95;letter-spacing:-.03em;text-transform:uppercase;margin-bottom:16px;color:var(--dark)}
+    .kt-hero-sub{font-size:15px;color:var(--mid);font-style:italic;line-height:1.6;max-width:520px}
+
+    /* ════════════════ SEARCH ════════════════ */
+    .kt-search-wrap{padding:32px 48px;background:var(--white);border-bottom:1px solid var(--line)}
+    .kt-search-box{position:relative;max-width:100%}
+    .kt-search-icon{position:absolute;left:20px;top:50%;transform:translateY(-50%);color:var(--mid);pointer-events:none}
+    .kt-search-input{width:100%;padding:16px 20px 16px 52px;border:1.5px solid var(--line);border-radius:100px;font-size:15px;font-family:'Lexend',sans-serif;color:var(--dark);background:var(--bg);outline:none;transition:border-color .2s,box-shadow .2s}
+    .kt-search-input:focus{border-color:var(--dark);box-shadow:0 0 0 3px rgba(26,26,26,.06)}
+    .kt-search-input::placeholder{color:#ABABAB}
+
+    /* ════════════════ ACCORDION LIST ════════════════ */
+    .kt-body{padding:32px 48px 64px}
+    .kt-count{font-size:13px;color:var(--mid);margin-bottom:24px}
+    .kt-count strong{color:var(--dark)}
+    .kt-list{display:flex;flex-direction:column;gap:10px}
+
+    .kt-item{background:var(--white);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .2s}
+    .kt-item:hover{border-color:#D0CEC9}
+    .kt-item.open{border-color:var(--dark)}
+
+    .kt-item-header{display:flex;align-items:center;gap:16px;padding:20px 24px;cursor:pointer;user-select:none}
+    .kt-num{flex-shrink:0;width:36px;height:36px;background:#F0EFEC;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mid);letter-spacing:.04em;transition:background .2s,color .2s}
+    .kt-item.open .kt-num{background:var(--dark);color:#fff}
+    .kt-item-q{flex:1;font-size:15px;font-weight:600;color:var(--dark);line-height:1.45}
+    .kt-toggle{flex-shrink:0;width:32px;height:32px;background:#F0EFEC;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:300;color:var(--mid);transition:all .25s;line-height:1}
+    .kt-item.open .kt-toggle{background:var(--dark);color:#fff;transform:rotate(45deg)}
+
+    .kt-item-body{display:none;padding:0 24px 22px 76px}
+    .kt-item.open .kt-item-body{display:block}
+    .kt-item-body p{font-size:14px;line-height:1.82;color:#444}
+    .kt-item-body p + p{margin-top:10px}
+
+    /* ════════════════ PAGINATION ════════════════ */
+    .kt-pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:40px}
+    .kt-page-btn{width:40px;height:40px;border:1.5px solid var(--line);background:var(--white);font-size:14px;font-weight:600;color:var(--mid);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .kt-page-btn:hover{border-color:var(--dark);color:var(--dark)}
+    .kt-page-btn.active{background:var(--dark);border-color:var(--dark);color:#fff}
+    .kt-page-btn.arrow{font-size:16px}
+    .kt-page-btn:disabled{opacity:.3;cursor:default}
+
+    /* No results */
+    .kt-empty{text-align:center;padding:48px 0;color:var(--mid);font-size:15px;display:none}
+
+    /* ════════════════ ASK QUESTION ════════════════ */
+    .kt-ask{background:var(--dark);padding:80px 48px}
+    .kt-ask-inner{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+    .kt-ask-label{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--red);margin-bottom:14px}
+    .kt-ask-title{font-size:clamp(30px,4vw,46px);font-weight:800;line-height:1.05;letter-spacing:-.02em;color:#fff;margin-bottom:16px;text-transform:uppercase}
+    .kt-ask-sub{font-size:14px;color:rgba(255,255,255,.42);line-height:1.75;margin-bottom:28px;max-width:340px}
+    .kt-ask-badges{display:flex;flex-wrap:wrap;gap:8px}
+    .kt-ask-badge{font-size:11.5px;font-weight:600;color:rgba(255,255,255,.5);background:rgba(255,255,255,.07);padding:6px 14px;border-radius:100px;letter-spacing:.03em}
+    .kt-ask-form{display:flex;flex-direction:column;gap:16px}
+    .kt-ask-field{display:flex;flex-direction:column;gap:8px}
+    .kt-ask-field label{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.32)}
+    .kt-ask-field input,.kt-ask-field textarea{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);color:#fff;font-family:'Lexend',sans-serif;font-size:14px;line-height:1.6;padding:14px 18px;outline:none;resize:none;transition:border-color .2s;border-radius:0}
+    .kt-ask-field input::placeholder,.kt-ask-field textarea::placeholder{color:rgba(255,255,255,.18)}
+    .kt-ask-field input:focus,.kt-ask-field textarea:focus{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.06)}
+    .kt-ask-btn{background:var(--red);color:#fff;border:none;padding:17px 28px;font-family:'Lexend',sans-serif;font-size:13.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s,transform .15s;margin-top:4px}
+    .kt-ask-btn:hover{background:#b81c1c}
+    .kt-ask-btn:active{transform:scale(.98)}
+    .kt-ask-success{display:none;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);padding:28px 24px;text-align:center}
+    .kt-ask-success p:first-child{font-size:22px;margin-bottom:8px}
+    .kt-ask-success p:last-child{font-size:13px;color:rgba(255,255,255,.45);line-height:1.6}
+    @media(max-width:960px){
+      .kt-ask{padding:56px 24px}
+      .kt-ask-inner{grid-template-columns:1fr;gap:40px}
+      .kt-ask-sub{max-width:100%}
+    }
+
+    /* ════════════════ FOOTER ════════════════ */
+    footer{background:var(--dark);color:#fff;padding:48px 48px 28px}
+    .ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:40px}
+    .ft-logo{font-family:'Lexend',sans-serif;font-size:18px;font-weight:900;letter-spacing:.04em}
+    .ft-logo span{color:var(--red)}
+    .ft-sl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-top:4px}
+    .ft-desc{font-size:13px;color:rgba(255,255,255,.4);line-height:1.7;margin-top:16px;max-width:240px}
+    .ft-col h4{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:18px}
+    .ft-col a{display:block;font-size:13px;color:rgba(255,255,255,.48);margin-bottom:10px;transition:color .2s}
+    .ft-col a:hover{color:#fff}
+    .ft-bottom{border-top:1px solid rgba(255,255,255,.07);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+    .ft-bottom p{font-size:12px;color:rgba(255,255,255,.2)}
+
+    /* ── Responsive ── */
+    @media(max-width:960px){
+      .nav-links{display:none}.nav-ham{display:flex}
+      .nav-inner{padding:0 24px}
+      .kt-hero,.kt-search-wrap,.kt-body{padding-left:24px;padding-right:24px}
+      .kt-hero{padding-top:40px;padding-bottom:36px}
+      .kt-item-body{padding-left:24px}
+      .ft-grid{grid-template-columns:1fr 1fr;gap:28px;padding:40px 24px 24px}
+      footer{padding:0 0 0}
+      .ft-bottom{padding:16px 24px;flex-direction:column;text-align:center}
+    }
+    @media(max-width:640px){
+      .kt-hero-title{font-size:clamp(32px,10vw,56px)}
+      .kt-item-header{gap:12px;padding:16px 18px}
+      .kt-item-body{padding-left:18px;padding-right:18px}
+      .ft-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<div class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-overlay" id="navOverlay"></div>
+  <div class="mobile-nav-panel">
+    <div class="mobile-nav-header">
+      <img src="logo_bongbanviet.png" alt="Bóng Bàn Việt" style="height:44px;width:auto;">
+      <button class="mobile-nav-close" id="navClose">✕</button>
+    </div>
+    <div class="mobile-nav-links">
+      <a href="cot-vot.html">Cốt Vợt</a><a href="mat-vot.html">Mặt Vợt</a>
+      <a href="bong.html">Bóng</a><a href="ban.html">Bàn</a>
+      <a href="do-thi-dau.html">Đồ Thi Đấu</a><a href="combo-vot.html">Combo Vợt</a>
+      <a href="do-cu.html">Đồ Cũ</a><a href="kien-thuc.html">Kiến Thức</a>
+      <a href="lien-he.html" class="m-cta">Liên Hệ Tư Vấn</a>
+    </div>
+    <div class="mobile-nav-footer">Hotline / Zalo: <strong>096.1269.386</strong></div>
+  </div>
+</div>
+
+<div class="site-container">
+
+<div class="ann"><span class="ann-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.4;flex-shrink:0"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.09 1.22 2 2 0 012.07 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.18 6.18l1.27-.89a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>Tư vấn miễn phí — <a href="tel:0961269386">096.1269.386</a></span><span class="ann-dot"></span><span class="ann-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.4;flex-shrink:0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>286 Nguyễn Xiển, Hà Nội</span><span class="ann-dot"></span><span class="ann-item">Zalo: <a href="https://zalo.me/0961269386">Nhắn tin ngay →</a></span></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><img src="logo_bongbanviet.png" alt="Bóng Bàn Việt" style="height:62px;width:auto;"></a>
+    <div class="nav-links">
+      <a href="cot-vot.html">Cốt Vợt</a><a href="mat-vot.html">Mặt Vợt</a>
+      <a href="bong.html">Bóng</a><a href="ban.html">Bàn</a>
+      <a href="do-thi-dau.html">Đồ Thi Đấu</a><a href="combo-vot.html">Combo Vợt</a>
+      <a href="do-cu.html">Đồ Cũ</a>
+      <a href="kien-thuc.html" class="active">Kiến Thức</a>
+      <a href="lien-he.html" class="nav-cta">Liên Hệ</a>
+    </div>
+    <button class="nav-ham" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="kt-hero">
+  <p class="kt-hero-label">Bóng Bàn Việt · Cộng Đồng</p>
+  <h1 class="kt-hero-title">Chia Sẻ<br>Kiến Thức</h1>
+  <p class="kt-hero-sub">Tổng hợp kiến thức, kỹ thuật và kinh nghiệm thực chiến từ đội ngũ chuyên gia bóng bàn.</p>
+</div>
+
+<!-- Search -->
+<div class="kt-search-wrap">
+  <div class="kt-search-box">
+    <svg class="kt-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="kt-search-input" type="text" id="searchInput" placeholder="Tìm kiếm kiến thức hoặc từ khóa (ví dụ: giật bóng, chọn vợt...)" oninput="onSearch()">
+  </div>
+</div>
+
+<!-- Body -->
+<div class="kt-body">
+  <p class="kt-count" id="ktCount"><strong id="ktCountNum">—</strong> bài kiến thức</p>
+  <div class="kt-list" id="ktList"></div>
+  <div class="kt-empty" id="ktEmpty">Không tìm thấy kết quả phù hợp. Thử từ khóa khác.</div>
+  <div class="kt-pagination" id="ktPagination"></div>
+</div>
+
+<!-- Ask Question -->
+<section class="kt-ask">
+  <div class="kt-ask-inner">
+    <div class="kt-ask-left">
+      <p class="kt-ask-label">Góc Hỏi Đáp</p>
+      <h2 class="kt-ask-title">Hỏi Chuyên Gia<br>Bóng Bàn Việt</h2>
+      <p class="kt-ask-sub">Gửi câu hỏi của bạn — chúng tôi sẽ phản hồi trong vòng 24h qua Zalo hoặc điện thoại.</p>
+      <div class="kt-ask-badges">
+        <span class="kt-ask-badge">✓ Hoàn toàn miễn phí</span>
+        <span class="kt-ask-badge">✓ Phản hồi trong 24h</span>
+        <span class="kt-ask-badge">✓ Tư vấn thực tế</span>
+      </div>
+    </div>
+    <div class="kt-ask-right">
+      <form class="kt-ask-form" id="askForm" onsubmit="submitQuestion(event)">
+        <div class="kt-ask-field">
+          <label for="askName">Họ tên của bạn</label>
+          <input type="text" id="askName" placeholder="Nguyễn Văn A" required autocomplete="off">
+        </div>
+        <div class="kt-ask-field">
+          <label for="askContact">Số điện thoại / Zalo</label>
+          <input type="text" id="askContact" placeholder="096.xxx.xxxx" required autocomplete="off">
+        </div>
+        <div class="kt-ask-field">
+          <label for="askQuestion">Câu hỏi của bạn</label>
+          <textarea id="askQuestion" rows="4" placeholder="Ví dụ: Tôi đang chọn giữa Tenergy 05 và Evolution MX-P, nên chọn cái nào phù hợp với lối chơi tấn công?" required></textarea>
+        </div>
+        <button type="submit" class="kt-ask-btn">
+          Gửi Câu Hỏi Qua Zalo
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+      <div class="kt-ask-success" id="askSuccess">
+        <p>Đã gửi!</p>
+        <p>Cửa sổ Zalo vừa được mở. Nếu không thấy,<br>liên hệ trực tiếp: <strong style="color:#fff">096.1269.386</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="ft-grid">
+    <div>
+      <img src="/logo_bongbanviet.png" alt="Bóng Bàn Việt" style="height:48px;width:auto;display:block;margin-bottom:8px;">
+      <div class="ft-sl">Tư Vấn Chuẩn · Hàng Chính Hãng</div>
+      <p class="ft-desc">Thiết bị bóng bàn chuyên nghiệp tại 286 Nguyễn Xiển, Thanh Liệt, Hà Nội.</p>
+    </div>
+    <div class="ft-col">
+      <h4>Sản Phẩm</h4>
+      <a href="cot-vot.html">Cốt Vợt</a><a href="mat-vot.html">Mặt Vợt</a>
+      <a href="bong.html">Bóng</a><a href="ban.html">Bàn</a>
+      <a href="do-thi-dau.html">Đồ Thi Đấu</a>
+    </div>
+    <div class="ft-col">
+      <h4>Hỗ Trợ</h4>
+      <a href="combo-vot.html">Combo Vợt</a><a href="do-cu.html">Đồ Cũ</a>
+      <a href="huong-dan-mua-hang.html">Hướng Dẫn Mua Hàng</a>
+      <a href="chinh-sach-doi-tra.html">Chính Sách Đổi Trả</a>
+    </div>
+    <div class="ft-col">
+      <h4>Liên Hệ</h4>
+      <a href="tel:0961269386">096.1269.386</a>
+      <a href="https://facebook.com/bongbanviet.official" target="_blank">Facebook</a>
+      <a href="https://instagram.com/bongbanviet" target="_blank">Instagram</a>
+      <a href="https://tiktok.com/@bongbanviet" target="_blank">TikTok</a>
+    </div>
+  </div>
+  <div class="ft-bottom">
+    <p>© 2025 BongBanViet.com · Tư Vấn Chuẩn - Hàng Chính Hãng</p>
+    <p><a href="admin.html" style="color:rgba(255,255,255,.15)">Admin</a></p>
+  </div>
+</footer>
+
+</div><!-- /site-container -->
+
+<script>
+window.addEventListener('scroll', function(){ document.querySelector('nav').classList.toggle('scrolled', window.scrollY > 10); }, {passive:true});
+// ── Mobile nav ────────────────────────────────────────────────────────────────
+const mobileNav = document.getElementById('mobileNav');
+const ham = document.getElementById('hamburger');
+const navClose = document.getElementById('navClose');
+const navOverlay = document.getElementById('navOverlay');
+function openNav(){ mobileNav.classList.add('open'); ham.classList.add('open'); document.body.style.overflow='hidden'; }
+function closeNav(){ mobileNav.classList.remove('open'); ham.classList.remove('open'); document.body.style.overflow=''; }
+ham.addEventListener('click', () => mobileNav.classList.contains('open') ? closeNav() : openNav());
+navClose.addEventListener('click', closeNav);
+navOverlay.addEventListener('click', closeNav);
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeNav(); });
+
+// ── Data ──────────────────────────────────────────────────────────────────────
+let allItems = [];
+let filteredItems = [];
+
+async function loadArticles() {
+  try {
+    const res = await fetch('/api/articles?limit=200');
+    allItems = await res.json();
+    filteredItems = [...allItems];
+    renderList();
+  } catch(e) {
+    document.getElementById('ktList').innerHTML = '<p style="color:#999;padding:24px 0">Không tải được nội dung.</p>';
+  }
+}
+
+const ITEMS_PER_PAGE = 10;
+let currentPage = 1;
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function renderList() {
+  const list = document.getElementById('ktList');
+  const empty = document.getElementById('ktEmpty');
+  const countEl = document.getElementById('ktCountNum');
+
+  countEl.textContent = filteredItems.length;
+
+  if (!filteredItems.length) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    document.getElementById('ktPagination').innerHTML = '';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const start = (currentPage - 1) * ITEMS_PER_PAGE;
+  const pageItems = filteredItems.slice(start, start + ITEMS_PER_PAGE);
+
+  list.innerHTML = pageItems.map((item, i) => {
+    const num = String(start + i + 1).padStart(2, '0');
+    return `<div class="kt-item" id="item-${start + i}">
+      <div class="kt-item-header" onclick="toggleItem(${start + i})">
+        <span class="kt-num">${num}</span>
+        <span class="kt-item-q">${item.title}</span>
+        <button class="kt-toggle" aria-label="Mở rộng">+</button>
+      </div>
+      <div class="kt-item-body">
+        ${item.content || '<p>' + (item.excerpt || '') + '</p>'}
+      </div>
+    </div>`;
+  }).join('');
+
+  renderPagination();
+}
+
+function toggleItem(idx) {
+  const el = document.getElementById(`item-${idx}`);
+  if (!el) return;
+  const isOpen = el.classList.contains('open');
+  document.querySelectorAll('.kt-item.open').forEach(e => e.classList.remove('open'));
+  if (!isOpen) el.classList.add('open');
+}
+
+// ── Pagination ────────────────────────────────────────────────────────────────
+function renderPagination() {
+  const total = Math.ceil(filteredItems.length / ITEMS_PER_PAGE);
+  if (total <= 1) { document.getElementById('ktPagination').innerHTML = ''; return; }
+
+  let html = `<button class="kt-page-btn arrow" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`;
+  for (let i = 1; i <= total; i++) {
+    html += `<button class="kt-page-btn${i === currentPage ? ' active' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  html += `<button class="kt-page-btn arrow" onclick="goPage(${currentPage + 1})" ${currentPage === total ? 'disabled' : ''}>›</button>`;
+  document.getElementById('ktPagination').innerHTML = html;
+}
+
+function goPage(page) {
+  const total = Math.ceil(filteredItems.length / ITEMS_PER_PAGE);
+  if (page < 1 || page > total) return;
+  currentPage = page;
+  renderList();
+  document.getElementById('ktList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── Search ────────────────────────────────────────────────────────────────────
+function onSearch() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  filteredItems = q ? allItems.filter(item =>
+    item.title.toLowerCase().includes(q) ||
+    (item.excerpt || '').toLowerCase().includes(q)
+  ) : [...allItems];
+  currentPage = 1;
+  renderList();
+}
+
+// ── Ask Question ──────────────────────────────────────────────────────────────
+function submitQuestion(e) {
+  e.preventDefault();
+  const name = document.getElementById('askName').value.trim();
+  const contact = document.getElementById('askContact').value.trim();
+  const question = document.getElementById('askQuestion').value.trim();
+  const msg = encodeURIComponent(
+    `Xin chào Bóng Bàn Việt!\n\nHọ tên: ${name}\nLiên hệ: ${contact}\n\nCâu hỏi:\n${question}`
+  );
+  window.open(`https://zalo.me/0961269386?text=${msg}`, '_blank');
+  document.getElementById('askForm').style.display = 'none';
+  document.getElementById('askSuccess').style.display = 'block';
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadArticles();
+</script>
+<script src="/js/banners.js"></script>
+<script src="/js/nav-mega.js"></script>
+</body>
+</html>
