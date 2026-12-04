@@ -56,6 +56,10 @@ app.use(cors({
   },
 }));
 app.use(express.json({ limit: process.env.JSON_BODY_LIMIT || '5mb' }));
+app.use((req, _res, next) => {
+  if (req.body && ['POST', 'PUT'].includes(req.method) && /^\/api\/(products|combos|articles)(\/|$)/.test(req.path)) normalizeImageInput(req.body);
+  next();
+});
 app.use((req, res, next) => {
   if (isAllowedRequestOrigin(req)) return next();
   res.status(403).json({ error: 'Origin không được phép' });
@@ -140,8 +144,7 @@ app.post('/api/admin/login', (req, res) => {
 });
 
 app.get('/api/admin/verify', (req, res) => {
-  const token = req.headers['x-admin-token'];
-  if (validAdminToken(token)) {
+  if (hasAdminAccess(req)) {
     res.json({ ok: true, firstLogin: isDefaultPassword() });
   } else {
     res.status(401).json({ ok: false });
@@ -423,6 +426,7 @@ app.get('/robots.txt', (_req, res) => {
     'Allow: /',
     'Disallow: /admin.html',
     'Disallow: /vandon/',
+    'Disallow: /admin-don-hang.html',
     `Sitemap: ${absolutePublicUrl('/sitemap.xml')}`,
     '',
   ].join('\n'));
@@ -518,6 +522,12 @@ app.get(/^\/[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|ico|svg)$/i, (req, res, next) => 
   res.sendFile(filePath);
 });
 
+// ─── Chatbot (kho tri thức + API chat) ───────────────────────────────────────
+require('./chatbot')(app, db, { requireAuth, publicProductPath, PUBLIC_SITE_URL, ROOT_DIR: __dirname, resolveImage: resolveProductImage });
+
+// ─── Chuẩn hoá ảnh sản phẩm ─────────────────────────────────────────────────
+require('./image-tools')(app, db, { requireAuth, DATA_DIR, ROOT_DIR: __dirname, PUBLIC_SITE_URL, IS_MANAGED_DEPLOY, resolveImage: resolveProductImage });
+
 // ─── Image Upload Setup ──────────────────────────────────────────────────────
 
 const imgDir = path.join(DATA_DIR, 'images', 'products');
@@ -555,7 +565,7 @@ function publicImageExists(src) {
   const value = String(src).trim();
   if (/^https?:\/\//i.test(value)) return true;
   if (!value.startsWith('/images/')) return true;
-  const normalized = value.replace(/^\/+/, '').replace(/[\\/]+/g, path.sep);
+  const normalized = value.replace(/[?#].*$/, '').replace(/^\/+/, '').replace(/[\\/]+/g, path.sep);
   const candidates = [
     path.join(DATA_DIR, normalized),
     path.join(__dirname, normalized),
@@ -578,6 +588,18 @@ function resolveProductImage(src) {
     return `${PUBLIC_SITE_URL}${value}`;
   }
   return '';
+}
+
+function localImagePath(src) {
+  const v = String(src || '').trim();
+  return v.startsWith(PUBLIC_SITE_URL + '/images/') ? v.slice(PUBLIC_SITE_URL.length) : v;
+}
+function normalizeImageInput(body) {
+  if (!body || typeof body !== 'object') return body;
+  if (Array.isArray(body.images)) body.images = body.images.map(localImagePath).filter(Boolean);
+  if (Array.isArray(body.variants)) body.variants = body.variants.map(v => (v && v.image ? { ...v, image: localImagePath(v.image) } : v));
+  if (typeof body.cover_image === 'string') body.cover_image = localImagePath(body.cover_image);
+  return body;
 }
 
 function productRow(row) {
@@ -1236,7 +1258,13 @@ app.get('/api/stats', (req, res) => {
 
 // ─── Price List (bang_gia_dai_ly.xlsx) ──────────────────────────────────────
 
-const PRICE_LIST_FILE = path.join(__dirname, 'bang_gia_dai_ly.xlsx');
+// Bảng giá đại lý: bản đang dùng nằm trong DATA_DIR (Railway volume) để không mất khi deploy.
+// Lần đầu chạy sẽ chép bản gốc trong repo sang.
+const PRICE_LIST_SEED = path.join(__dirname, 'bang_gia_dai_ly.xlsx');
+const PRICE_LIST_FILE = path.join(DATA_DIR, 'bang_gia_dai_ly.xlsx');
+if (!fs.existsSync(PRICE_LIST_FILE) && fs.existsSync(PRICE_LIST_SEED) && PRICE_LIST_FILE !== PRICE_LIST_SEED) {
+  try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.copyFileSync(PRICE_LIST_SEED, PRICE_LIST_FILE); } catch (e) { console.error('[price-list]', e.message); }
+}
 
 function cellNum(cell) {
   const v = cell.value;
@@ -1253,7 +1281,7 @@ function copyExcelRowStyle(srcRow, destRow, maxCol = 6) {
   }
 }
 
-app.get('/api/price-list', async (req, res) => {
+app.get('/api/price-list', requireAuth, async (req, res) => {
   try {
     if (!fs.existsSync(PRICE_LIST_FILE)) {
       return res.status(404).json({ error: 'File bang_gia_dai_ly.xlsx không tìm thấy' });
@@ -1364,7 +1392,7 @@ app.post('/api/price-list', requireAuth, async (req, res) => {
   }
 });
 
-app.get('/api/product-catalog', async (req, res) => {
+app.get('/api/product-catalog', requireAuth, async (req, res) => {
   try {
     const now = Date.now();
     if (_catalogCache && now - _catalogCacheTime < CATALOG_TTL) {
@@ -1489,7 +1517,7 @@ const bannerUpload = multer({
 
 app.post('/api/settings/:key/upload', requireAuth, bannerUpload.single('image'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Không có file' });
-  const imgPath = '/images/banners/' + req.file.filename;
+  const imgPath = '/images/banners/' + req.file.filename + '?v=' + Date.now().toString(36);
   db.prepare(`INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now'))
     ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at`)
     .run(req.params.key, imgPath);

@@ -51,18 +51,23 @@ Mọi trang storefront mới có `<html data-bbv-shell>`. Khi thấy thuộc tí
 ├── lien-he.html             # Liên hệ + form soạn sẵn tin nhắn Zalo (không lưu server)
 ├── huong-dan-mua-hang.html  # Các bước mua hàng (rail + bóng chạy theo cuộn), FAQ
 ├── chinh-sach-doi-tra.html  # Chính sách, mục lục dính + scrollspy
-├── admin.html               # Admin panel (không đổi)
+├── admin.html               # Admin mới (shell) — logic ở js/admin.js + js/admin-tools.js, CSS ở css/admin.css
+├── admin-don-hang.html      # Module Đơn hàng + Kho + Vận đơn (tách từ admin cũ, nhúng iframe trong admin)
+├── chatbot.js               # Chatbot: kho tri thức (SQLite FTS5) + Claude/OpenAI + API /api/chat, /api/admin/chatbot/*
+├── image-tools.js           # Chuẩn hoá ảnh sản phẩm (sharp): /api/admin/images/*
+├── scripts/pull-production.js # Kéo dữ liệu công khai từ bongbanviet.com về DB local (--apply, có sao lưu)
 ├── css/
 │   ├── bbv.css              # Design system: tokens, header, footer, product card, reveal, view transitions
 │   ├── home.css / catalog.css / product.css / page.css
 ├── js/
 │   ├── bbv.js               # Shell dùng chung: header/footer/menu/search, Lenis, hiệu ứng, BBV.card(), cờ checkout
 │   ├── home.js / catalog.js / product.js / page.js
+│   ├── chat.js              # Khung chat trên web (bbv.js tự tải; chỉ hiện khi admin bật chatbot) + css/chat.css
+│   ├── admin.js / admin-tools.js
 │   └── storefront.js        # Giỏ hàng/checkout CŨ — đang tắt bằng cờ (giữ code)
 ├── vendor/                  # gsap.min.js, ScrollTrigger, SplitText, Flip, lenis (không phụ thuộc CDN)
-├── legacy/                  # Bản cũ (index-old-spa.html, các trang danh mục cũ) — KHÔNG được serve
 ├── images/ (products, banners, brand, optimized)
-└── lichtap/, vandon/        # App phụ, serve riêng
+└── vandon/                  # Bản vận đơn độc lập cũ (localStorage), serve tại /vandon/
 ```
 
 ### Thêm trang storefront mới
@@ -95,9 +100,11 @@ cardSkeletons(n), api(path), observe(), animateCards(el), initSplits(el), refres
 
 ## Bảo mật (đã áp dụng)
 - Static chỉ serve `css/ js/ vendor/ images/` + ảnh ở gốc + HTML qua route. **Không** `express.static(__dirname)`.
-- `facebook-config.json`, `shopee-ai-config.json`, `lichtap-data.json` nằm trong `.gitignore` — cấu hình thật để ở `DATA_DIR`.
-- Các API sau cần `x-admin-token`: lichtap, proxy-audio, tiktok (auth-url/upload/disconnect), douyin-login cookies,
-  tracker (ghi), fb-posts (ghi/xoá), generate-fb-posts. Local dev (`IS_LOCAL_DEV`) được miễn khi gọi từ localhost.
+- Đã gỡ toàn bộ tính năng thử nghiệm (Douyin, Facebook, TikTok, Telegram tracker, Shopee AI, subtitle, lịch tập…) và API key cũ.
+  Repo public: key cũ từng commit phải được thu hồi ở nhà cung cấp.
+- Mọi API ghi dữ liệu + `/api/orders`, `/api/price-list`, `/api/admin/*` cần `x-admin-token`. Local dev (`IS_LOCAL_DEV`) được miễn khi gọi từ localhost.
+- API key chatbot lưu trong bảng `chatbot_config` (hoặc env `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`), không bao giờ trả về client (chỉ 4 ký tự cuối).
+- Bảng giá đại lý: file gốc trong repo là seed, bản ghi thật ở `DATA_DIR/bang_gia_dai_ly.xlsx`.
 
 ---
 
@@ -179,9 +186,12 @@ Dùng để lưu URL ảnh banner: key = `banner_{category_slug}`.
 | GET | `/api/download-template` | Tải file Excel template import |
 | POST | `/api/import-excel` | Import sản phẩm từ file Excel |
 | GET | `/api/stats` | Thống kê (số lượng sản phẩm, combo, bài viết) |
-| GET | `/lichtap` | Redirect tới lichtap/index.html |
-| GET | `/api/lichtap` | Đọc dữ liệu lịch tập |
-| POST | `/api/lichtap` | Ghi dữ liệu lịch tập |
+| GET/POST/PUT/DELETE | `/api/orders…`, `/api/inventory…` | Đơn hàng, kho (admin) |
+| GET/PUT/POST | `/api/price-list` | Bảng giá đại lý (admin) |
+| GET | `/api/chat/config` | Chatbot bật/tắt + lời chào (public) |
+| POST | `/api/chat` | Hỏi chatbot `{message, history, session}` — 20 câu/10 phút/IP |
+| * | `/api/admin/chatbot/{config,test,stats,sync,knowledge,import-url,logs}` | Quản lý chatbot (admin) |
+| * | `/api/admin/images/{preview,normalize/:id,revert/:id,status}` | Chuẩn hoá ảnh (admin) |
 
 ---
 
@@ -247,14 +257,22 @@ sản phẩm liên quan (cùng hãng, giá gần), JSON-LD Product.
 
 ## Admin Panel (`admin.html`)
 
-URL: `/admin.html`
+URL: `/admin.html` — router hash `#/products`, `#/chatbot/knowledge`… Trình sửa mở dạng ngăn kéo (Ctrl+S lưu, Esc đóng).
 
-Tabs:
-- **Sản phẩm** — CRUD từng danh mục, upload ảnh, quản lý variants
-- **Combo Vợt** — CRUD combo (blade + rubber)
-- **Kiến Thức** — CRUD bài viết
-- **Banner** — Upload ảnh banner hero cho từng danh mục (lưu vào `settings`)
-- **Import Excel** — Tải template, import hàng loạt sản phẩm
+Màn hình: Tổng quan (việc cần làm) · Sản phẩm (lọc theo danh mục/hãng/thiếu dữ liệu, ảnh kéo thả, phiên bản, thông số)
+· Combo · Kiến thức · Banner & ảnh bìa · Đơn hàng & kho (iframe `admin-don-hang.html`) · Bảng giá đại lý
+· Chatbot (cài đặt, thử trò chuyện, kho tri thức, câu hỏi chưa trả lời) · Chuẩn hoá ảnh · Nhập Excel · Tài khoản.
+
+## Chatbot (`chatbot.js`)
+- Chỉ trả lời từ dữ liệu cửa hàng. Kho tri thức tự đồng bộ từ products/combos/articles + 3 trang chính sách
+  (lúc khởi động và 3 giây sau mỗi lần sửa). Admin thêm "Hỏi đáp", nhập nguồn từ URL (nhập ở trạng thái tắt, duyệt rồi bật).
+- Tìm kiếm FTS5 bỏ dấu, lọc theo giá ("dưới 2 triệu"), danh mục, hãng; không có hàng trong ngân sách → gợi ý giá gần nhất.
+- Chưa có API key / quá giới hạn ngày → chế độ tìm kiếm (liệt kê kết quả). Có key → Claude (mặc định `claude-opus-5-5`) hoặc OpenAI.
+- Câu bot không trả lời được nằm ở "Câu hỏi của khách" để admin thêm câu trả lời.
+
+## Chuẩn hoá ảnh (`image-tools.js`)
+Cắt viền trắng → đặt sản phẩm giữa khung vuông (800–1500px) → logo tròn chìm → WebP. Ảnh mới ở `DATA_DIR/images/products/std/`,
+ảnh gốc giữ nguyên, bảng `image_jobs` cho phép hoàn tác từng sản phẩm.
 
 ---
 
@@ -283,6 +301,8 @@ Lưu ý: hook đẩy `origin main` — khi đang ở nhánh khác (vd. `redesign
 npm start       # Chạy server tại localhost:24680
 npm run dev     # Như trên
 ```
+
+Đồng bộ dữ liệu thật từ production về local: `node scripts/pull-production.js` (xem trước) → `--apply`.
 
 Sau khi chạy:
 - Website: http://localhost:24680/

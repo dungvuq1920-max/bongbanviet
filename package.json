@@ -11,11 +11,13 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "better-sqlite3": "^12.9.0",
     "cors": "^2.8.5",
     "exceljs": "^4.4.0",
     "express": "^4.18.3",
     "multer": "^1.4.5-lts.1",
+    "openai": "^7.69.0",
     "sharp": "^0.34.5"
   }
 }

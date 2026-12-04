@@ -476,7 +476,14 @@
     initMarquees();
     initLines();
     window.addEventListener('load', function () { BBV.refresh(); });
+    initChat();
     document.dispatchEvent(new CustomEvent('bbv:ready'));
+  }
+
+  /* Khung chat tư vấn: tải sau, chỉ hiện khi admin bật chatbot */
+  function initChat() {
+    var run = function () { var s = document.createElement('script'); s.src = '/js/chat.js?v=2026a'; s.async = true; document.body.appendChild(s); };
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 3000 }); else setTimeout(run, 1200);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
