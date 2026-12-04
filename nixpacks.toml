@@ -1,2 +1,1 @@
-# Python server removed — now runs as native Node.js (see douyin.js)
-# Railway auto-detects Node from package.json
+# Railway tự nhận Node.js từ package.json (start: node server.js)

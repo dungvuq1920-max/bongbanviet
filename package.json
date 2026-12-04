@@ -1,29 +1,21 @@
 {
   "name": "bongbanviet",
   "version": "1.0.0",
-  "description": "BongBanViet.com - Static site with admin backend",
+  "description": "BongBanViet.com — website dụng cụ bóng bàn (Express + SQLite)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js",
-    "bot": "node telegram-ai-bot.js",
-    "facebook:import-json": "node scripts/import-facebook-json.js",
-    "facebook:watch-json": "node scripts/import-facebook-json.js --watch"
+    "dev": "node server.js"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "axios": "^1.7.0",
     "better-sqlite3": "^12.9.0",
     "cors": "^2.8.5",
     "exceljs": "^4.4.0",
     "express": "^4.18.3",
-    "form-data": "^4.0.0",
     "multer": "^1.4.5-lts.1",
     "sharp": "^0.34.5"
-  },
-  "devDependencies": {
-    "puppeteer": "^24.42.0"
   }
 }

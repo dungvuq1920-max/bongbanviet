@@ -85,74 +85,14 @@ db.exec(`
     created_at TEXT DEFAULT (datetime('now'))
   );
 
-  CREATE TABLE IF NOT EXISTS tracked_coins (
-    address TEXT PRIMARY KEY,
-    symbol TEXT,
-    name TEXT,
-    pair_address TEXT,
-    base_price REAL DEFAULT 0,
-    base_liq REAL DEFAULT 0,
-    last_price REAL DEFAULT 0,
-    last_status TEXT DEFAULT 'watch',
-    alerted_at TEXT,
-    alert_st TEXT,
-    paused INTEGER DEFAULT 0,
-    added_at TEXT DEFAULT (datetime('now'))
-  );
-
-  CREATE TABLE IF NOT EXISTS facebook_posts (
-    id TEXT PRIMARY KEY,
-    topic TEXT NOT NULL,
-    pillar TEXT DEFAULT 'knowledge',
-    status TEXT DEFAULT 'idea',
-    brand_voice TEXT DEFAULT '',
-    source_type TEXT DEFAULT '',
-    source_urls TEXT DEFAULT '[]',
-    source_notes TEXT DEFAULT '',
-    fact_summary TEXT DEFAULT '',
-    caption TEXT DEFAULT '',
-    hashtags TEXT DEFAULT '',
-    cta TEXT DEFAULT '',
-    website_link TEXT DEFAULT '',
-    image_path TEXT DEFAULT '',
-    image_prompt TEXT DEFAULT '',
-    image_source TEXT DEFAULT '',
-    dedupe_key TEXT DEFAULT '',
-    scheduled_time TEXT DEFAULT '',
-    facebook_post_id TEXT DEFAULT '',
-    posted_at TEXT DEFAULT '',
-    error_message TEXT DEFAULT '',
-    metrics TEXT DEFAULT '{}',
-    created_at TEXT DEFAULT (datetime('now')),
-    updated_at TEXT DEFAULT (datetime('now'))
-  );
-
-  CREATE TABLE IF NOT EXISTS facebook_post_history (
-    dedupe_key TEXT PRIMARY KEY,
-    post_id TEXT DEFAULT '',
-    topic TEXT DEFAULT '',
-    pillar TEXT DEFAULT '',
-    website_link TEXT DEFAULT '',
-    facebook_post_id TEXT DEFAULT '',
-    source_status TEXT DEFAULT '',
-    posted_at TEXT DEFAULT (datetime('now')),
-    created_at TEXT DEFAULT (datetime('now')),
-    updated_at TEXT DEFAULT (datetime('now'))
-  );
-
-  CREATE TABLE IF NOT EXISTS facebook_prompt_runs (
-    id TEXT PRIMARY KEY,
-    provider TEXT DEFAULT '',
-    prompt TEXT NOT NULL,
-    raw_output TEXT DEFAULT '',
-    parsed_output TEXT DEFAULT '{}',
-    status TEXT DEFAULT 'success',
-    error_message TEXT DEFAULT '',
-    created_posts TEXT DEFAULT '[]',
-    duration_ms INTEGER DEFAULT 0,
-    created_at TEXT DEFAULT (datetime('now'))
-  );
 `);
+
+// Dọn cấu hình của các tính năng thử nghiệm đã gỡ (cookie Douyin, token mạng xã hội…).
+// Bảng dữ liệu cũ (fb_posts, prompts…) KHÔNG bị xoá để tránh mất dữ liệu ngoài ý muốn.
+try {
+  db.prepare(`DELETE FROM settings WHERE key LIKE 'douyin%' OR key LIKE 'facebook%' OR key LIKE 'tiktok%'
+    OR key LIKE 'tracker%' OR key LIKE 'telegram%' OR key LIKE 'shopee%'`).run();
+} catch {}
 
 // Migrations: add columns if not yet present (must run BEFORE seed)
 [
@@ -161,78 +101,8 @@ db.exec(`
   "ALTER TABLE products ADD COLUMN variants TEXT DEFAULT '[]'",
   "ALTER TABLE combos ADD COLUMN price TEXT DEFAULT ''",
   "ALTER TABLE combos ADD COLUMN in_stock INTEGER DEFAULT 1",
-  "ALTER TABLE facebook_posts ADD COLUMN brand_voice TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN source_type TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN source_urls TEXT DEFAULT '[]'",
-  "ALTER TABLE facebook_posts ADD COLUMN source_notes TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN fact_summary TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN cta TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN website_link TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN image_path TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN image_prompt TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN image_source TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN dedupe_key TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN posted_at TEXT DEFAULT ''",
-  "ALTER TABLE facebook_posts ADD COLUMN metrics TEXT DEFAULT '{}'",
-  "ALTER TABLE facebook_post_history ADD COLUMN post_id TEXT DEFAULT ''",
-  "ALTER TABLE facebook_post_history ADD COLUMN topic TEXT DEFAULT ''",
-  "ALTER TABLE facebook_post_history ADD COLUMN pillar TEXT DEFAULT ''",
-  "ALTER TABLE facebook_post_history ADD COLUMN website_link TEXT DEFAULT ''",
-  "ALTER TABLE facebook_post_history ADD COLUMN facebook_post_id TEXT DEFAULT ''",
-  "ALTER TABLE facebook_post_history ADD COLUMN source_status TEXT DEFAULT ''",
-  "ALTER TABLE facebook_post_history ADD COLUMN posted_at TEXT DEFAULT (datetime('now'))",
-  "ALTER TABLE facebook_post_history ADD COLUMN updated_at TEXT DEFAULT (datetime('now'))",
 ].forEach(sql => { try { db.exec(sql); } catch {} });
 
-// Prompts library
-db.exec(`
-  CREATE TABLE IF NOT EXISTS prompts (
-    id TEXT PRIMARY KEY,
-    title TEXT NOT NULL,
-    content TEXT NOT NULL,
-    tags TEXT DEFAULT '[]',
-    use_count INTEGER DEFAULT 0,
-    created_at TEXT DEFAULT (datetime('now')),
-    updated_at TEXT DEFAULT (datetime('now'))
-  )
-`);
-
-// Facebook posts table
-db.exec(`
-  CREATE TABLE IF NOT EXISTS fb_posts (
-    id TEXT PRIMARY KEY,
-    source_id TEXT DEFAULT '',
-    topic TEXT DEFAULT '',
-    pillar TEXT DEFAULT 'knowledge',
-    status TEXT DEFAULT 'draft',
-    brand_voice TEXT DEFAULT '',
-    source_type TEXT DEFAULT 'direct-prompt',
-    source_urls TEXT DEFAULT '[]',
-    source_notes TEXT DEFAULT '',
-    fact_summary TEXT DEFAULT '',
-    caption TEXT DEFAULT '',
-    hashtags TEXT DEFAULT '',
-    cta TEXT DEFAULT '',
-    website_link TEXT DEFAULT 'https://bongbanviet.com',
-    image_path TEXT DEFAULT '',
-    image_prompt TEXT DEFAULT '',
-    image_source TEXT DEFAULT '',
-    scheduled_time TEXT DEFAULT '',
-    facebook_post_id TEXT DEFAULT '',
-    posted_at TEXT DEFAULT '',
-    error_message TEXT DEFAULT '',
-    created_at TEXT DEFAULT (datetime('now')),
-    updated_at TEXT DEFAULT (datetime('now'))
-  )
-`);
-
-try { db.exec("ALTER TABLE fb_posts ADD COLUMN source_id TEXT DEFAULT ''"); } catch {}
-try { db.exec("ALTER TABLE fb_posts ADD COLUMN image_path TEXT DEFAULT ''"); } catch {}
-try { db.exec("ALTER TABLE fb_posts ADD COLUMN image_source TEXT DEFAULT ''"); } catch {}
-try { db.exec("ALTER TABLE fb_posts ADD COLUMN facebook_post_id TEXT DEFAULT ''"); } catch {}
-try { db.exec("ALTER TABLE fb_posts ADD COLUMN posted_at TEXT DEFAULT ''"); } catch {}
-try { db.exec("ALTER TABLE fb_posts ADD COLUMN error_message TEXT DEFAULT ''"); } catch {}
-try { db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_fb_posts_source_id ON fb_posts(source_id) WHERE source_id <> ''"); } catch {}
 try { db.exec("ALTER TABLE orders ADD COLUMN order_date TEXT DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE orders ADD COLUMN total_qty INTEGER DEFAULT 0"); } catch {}
 
