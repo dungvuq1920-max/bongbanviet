@@ -1,0 +1,294 @@
+// Lên kế hoạch bài (chọn chủ đề theo tỷ lệ) và viết nội dung bằng Claude — chỉ dựa trên dữ liệu thật của cửa hàng
+const { db, get, log } = require('./db');
+const catalog = require('./catalog');
+
+const PILLARS = {
+  'kien-thuc': { label: 'Kiến thức & tư vấn', key: 'mix_kien_thuc' },
+  review: { label: 'Review sản phẩm', key: 'mix_review' },
+  'cong-dong': { label: 'Cộng đồng', key: 'mix_cong_dong' },
+  'khuyen-mai': { label: 'Khuyến mãi', key: 'mix_khuyen_mai' },
+};
+
+const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString();
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function recentPosts(n = 20) {
+  return db.prepare(`SELECT * FROM posts WHERE status NOT IN ('rejected','failed')
+    ORDER BY COALESCE(scheduled_at, created_at) DESC LIMIT ?`).all(n);
+}
+function usedSince(field, value, days) {
+  return !!db.prepare(`SELECT 1 FROM posts WHERE ${field} = ? AND status != 'rejected' AND COALESCE(scheduled_at, created_at) >= ? LIMIT 1`).get(value, daysAgo(days));
+}
+function unusedMedia(where, params = []) {
+  return db.prepare(`SELECT * FROM media WHERE ${where} AND id NOT IN (
+      SELECT CAST(j.value ->> '$.id' AS INTEGER) FROM posts, json_each(posts.media) j WHERE posts.status != 'rejected' AND j.value ->> '$.type' = 'media'
+    ) ORDER BY created_at`).all(...params);
+}
+function weekStart(d) {
+  const x = new Date(d); const day = (x.getDay() + 6) % 7; x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - day); return x;
+}
+
+function mixStatus() {
+  const rec = recentPosts(20);
+  const total = rec.length || 1;
+  const out = {};
+  let sum = 0;
+  for (const [k, p] of Object.entries(PILLARS)) sum += Math.max(0, Number(get(p.key)) || 0);
+  for (const [k, p] of Object.entries(PILLARS)) {
+    const target = (Math.max(0, Number(get(p.key)) || 0) / (sum || 1)) * 100;
+    const actual = (rec.filter(r => r.pillar === k).length / total) * 100;
+    out[k] = { label: p.label, target: Math.round(target), actual: Math.round(actual), count: rec.filter(r => r.pillar === k).length };
+  }
+  return { sample: rec.length, pillars: out };
+}
+
+// Chọn nguồn cho từng chủ đề; trả null nếu chưa đủ dữ liệu thật
+function candidateFor(pillar) {
+  if (pillar === 'review') {
+    const prods = db.prepare(`SELECT * FROM catalog WHERE kind IN ('product','combo') AND in_stock = 1 AND image != ''`).all()
+      .filter(p => !usedSince('product_slug', p.kind + ':' + p.slug, 30));
+    if (!prods.length) return null;
+    // Ưu tiên sản phẩm đã có ảnh/video thật trong kho
+    const withReal = prods.filter(p => db.prepare(`SELECT 1 FROM media WHERE product_slug = ? AND source = 'real' LIMIT 1`).get(p.kind + ':' + p.slug));
+    const pool = withReal.length && Math.random() < 0.75 ? withReal : prods.filter(p => p.price);
+    const p = pick(pool.length ? pool : prods);
+    const ref = p.kind + ':' + p.slug;
+    const real = db.prepare(`SELECT * FROM media WHERE product_slug = ? AND kind = 'image' ORDER BY used_count, created_at LIMIT 4`).all(ref);
+    const media = real.length ? real.map(m => ({ type: 'media', id: m.id })) : [{ type: 'web', url: catalog.absUrl(p.image) }];
+    return { pillar, product_slug: ref, media, link: p.url };
+  }
+  if (pillar === 'kien-thuc') {
+    const arts = db.prepare(`SELECT * FROM catalog WHERE kind = 'article'`).all().filter(a => !usedSince('article_slug', a.slug, 120));
+    if (!arts.length) return null;
+    const a = pick(arts);
+    const m = unusedMedia(`kind = 'image' AND topic = 'kien-thuc'`)[0];
+    const media = m ? [{ type: 'media', id: m.id }] : a.image ? [{ type: 'web', url: catalog.absUrl(a.image) }] : [];
+    return { pillar, article_slug: a.slug, media, link: a.url };
+  }
+  if (pillar === 'cong-dong') {
+    const ms = unusedMedia(`kind = 'image' AND source = 'real' AND topic IN ('cong-dong','cua-hang')`);
+    if (!ms.length) return null;
+    // Gom ảnh cùng ghi chú thành 1 album (tối đa 4)
+    const first = ms[0];
+    const group = ms.filter(m => m.note && m.note === first.note).slice(0, 4);
+    const chosen = group.length ? group : [first];
+    return { pillar, media: chosen.map(m => ({ type: 'media', id: m.id })), product_slug: first.product_slug || '', link: '' };
+  }
+  if (pillar === 'khuyen-mai') {
+    if (!get('promo_text').trim()) return null;
+    if (recentPosts(7).some(p => p.pillar === 'khuyen-mai')) return null; // không quá 1 bài khuyến mãi / 7 bài
+    const m = unusedMedia(`kind = 'image' AND topic = 'khuyen-mai'`)[0] || db.prepare(`SELECT * FROM media WHERE kind='image' AND topic='khuyen-mai' ORDER BY used_count LIMIT 1`).get();
+    return { pillar, media: m ? [{ type: 'media', id: m.id }] : [], link: '/' };
+  }
+  return null;
+}
+
+function videoCandidate(slotDate) {
+  const target = Number(get('reels_per_week')) || 0;
+  if (!target) return null;
+  const ws = weekStart(slotDate), we = new Date(ws.getTime() + 7 * 864e5);
+  const n = db.prepare(`SELECT COUNT(*) n FROM posts WHERE format = 'reel' AND status != 'rejected' AND scheduled_at >= ? AND scheduled_at < ?`)
+    .get(ws.toISOString(), we.toISOString()).n;
+  if (n >= target) return null;
+  const v = unusedMedia(`kind = 'video' AND source = 'real'`)[0];
+  if (!v) return null;
+  let pillar = v.topic === 'kien-thuc' ? 'kien-thuc' : v.product_slug ? 'review' : 'cong-dong';
+  const link = v.product_slug ? (catalog.item(...v.product_slug.split(':')) || {}).url || '' : '';
+  return { pillar, format: 'reel', media: [{ type: 'media', id: v.id }], product_slug: v.product_slug || '', link };
+}
+
+function plan(slotDate = new Date(), force = {}) {
+  if (force.pillar || force.product_slug || force.article_slug || (force.media && force.media.length)) {
+    const c = force.pillar ? (candidateFor(force.pillar) || { pillar: force.pillar, media: [] }) : { pillar: 'review', media: [] };
+    if (force.product_slug) {
+      const [kind, slug] = force.product_slug.split(':');
+      const it = catalog.item(kind, slug);
+      if (it) { c.product_slug = force.product_slug; c.link = it.url; c.article_slug = ''; c.media = it.image ? [{ type: 'web', url: catalog.absUrl(it.image) }] : []; }
+      const real = db.prepare(`SELECT id FROM media WHERE product_slug = ? AND kind='image' ORDER BY used_count LIMIT 4`).all(force.product_slug);
+      if (real.length) c.media = real.map(m => ({ type: 'media', id: m.id }));
+    }
+    if (force.article_slug) {
+      const it = catalog.item('article', force.article_slug);
+      if (it) { c.article_slug = force.article_slug; c.link = it.url; c.product_slug = ''; c.media = it.image ? [{ type: 'web', url: catalog.absUrl(it.image) }] : []; }
+    }
+    if (force.media && force.media.length) c.media = force.media;
+    return finalizeFormat(c);
+  }
+  const v = videoCandidate(slotDate);
+  if (v) return v;
+  const mix = mixStatus().pillars;
+  const order = Object.keys(PILLARS).sort((a, b) => (mix[b].target - mix[b].actual) - (mix[a].target - mix[a].actual));
+  for (const p of order) {
+    if (!mix[p].target) continue;
+    const c = candidateFor(p);
+    if (c) return finalizeFormat(c);
+  }
+  return null;
+}
+
+function finalizeFormat(c) {
+  if (c.format) return c;
+  const media = c.media || [];
+  const hasVideo = media.some(m => m.type === 'media' && (db.prepare('SELECT kind FROM media WHERE id = ?').get(m.id) || {}).kind === 'video');
+  c.format = hasVideo ? 'reel' : media.length > 1 ? 'album' : media.length === 1 ? 'photo' : 'text';
+  return c;
+}
+
+// ---------- Viết nội dung ----------
+const SYSTEM = `Bạn là người viết bài cho fanpage Facebook của BÓNG BÀN VIỆT — cửa hàng dụng cụ bóng bàn chính hãng tại 286 Nguyễn Xiển, Thanh Liệt, Hà Nội. Hotline/Zalo 096.1269.386. Website bongbanviet.com. Slogan: "Tư vấn chuẩn - Hàng chính hãng".
+
+Giọng văn: như một người bán hàng am hiểu bóng bàn đang tư vấn cho bạn chơi, chuyên nghiệp nhưng gần gũi. Xưng "chúng tôi", gọi người đọc là "bạn". Toàn bộ bằng tiếng Việt có dấu.
+
+Quy tắc bắt buộc:
+- Câu đầu là một câu hỏi hoặc một vấn đề người chơi hay gặp, đủ hấp dẫn để dừng lướt. Không mở đầu bằng tên cửa hàng.
+- Thân bài 5–8 dòng ngắn. Được dùng tối đa 3 emoji, không trang trí bằng ký tự gạch ngang hay khung.
+- Không dùng nhãn trong ngoặc vuông như [Promo], [Combo], [Tương tác]. Không viết hoa toàn bộ câu.
+- Câu cuối là một câu hỏi mở để người đọc bình luận (ví dụ hỏi họ đang dùng mặt gì, lối chơi thế nào).
+- Chỉ dùng dữ kiện có trong phần DỮ LIỆU. Không bịa thông số, giá, khuyến mãi, quà tặng, số lượng, tên khách hàng, câu chuyện hay lời chứng thực. Thiếu dữ kiện thì nói chung chung hoặc mời nhắn tin để được tư vấn.
+- Giá viết đúng như dữ liệu (ví dụ 1.700.000₫). Không có giá thì ghi "liên hệ để được báo giá".
+- Không chèn đường link trong nội dung (hệ thống tự thêm). Không viết hashtag trong nội dung, đưa riêng vào trường hashtags (2–3 hashtag tiếng Việt không dấu, liên quan trực tiếp).
+- Không hứa hẹn tuyệt đối ("tốt nhất", "số 1", "rẻ nhất") và không so sánh hạ thấp cửa hàng khác.`;
+
+const PILLAR_BRIEF = {
+  review: 'Bài review/giới thiệu một sản phẩm thật đang bán. Nêu nó hợp với ai, lối chơi nào, 2–3 điểm đáng chú ý lấy từ dữ liệu, giá, và mời nhắn Zalo/inbox để được tư vấn chọn đúng.',
+  'kien-thuc': 'Bài kiến thức/tư vấn dựa trên bài viết trên website. Rút ra 1 ý chính hữu ích, giải thích ngắn gọn dễ áp dụng, mời đọc bài đầy đủ trên web.',
+  'cong-dong': 'Bài cộng đồng dựa trên ảnh/video thật tại cửa hàng hoặc sân chơi. Chỉ kể đúng những gì có trong ghi chú ảnh; không có ghi chú thì viết về không khí chơi bóng/cửa hàng một cách chung chung, không bịa người hay sự kiện.',
+  'khuyen-mai': 'Bài khuyến mãi thẳng. Chỉ nói đúng nội dung khuyến mãi được cung cấp, rõ điều kiện và thời hạn nếu có, kêu gọi nhắn tin.',
+};
+
+const SCHEMA = {
+  type: 'object',
+  properties: {
+    title: { type: 'string', description: 'Tiêu đề nội bộ ngắn để quản lý, tối đa 60 ký tự' },
+    message: { type: 'string', description: 'Nội dung bài đăng, không có hashtag và link' },
+    hashtags: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['title', 'message', 'hashtags'],
+  additionalProperties: false,
+};
+
+function mediaNotes(media) {
+  const notes = [];
+  for (const m of media || []) {
+    if (m.type !== 'media') continue;
+    const r = db.prepare('SELECT * FROM media WHERE id = ?').get(m.id);
+    if (!r) continue;
+    notes.push(`- ${r.kind === 'video' ? 'Video' : 'Ảnh'} ${r.source === 'real' ? 'chụp/quay thật' : 'infographic'}${r.note ? ': ' + r.note : ''}`);
+  }
+  return notes.join('\n');
+}
+
+function buildBrief(c) {
+  const parts = [`LOẠI BÀI: ${PILLARS[c.pillar].label}. ${PILLAR_BRIEF[c.pillar]}`];
+  parts.push(`ĐỊNH DẠNG: ${c.format === 'reel' ? 'Caption cho Reel (video ngắn) — ngắn hơn, 3–5 dòng' : c.format === 'album' ? 'Bài nhiều ảnh' : c.format === 'photo' ? 'Bài 1 ảnh' : 'Bài chữ có link xem trước'}`);
+  let facts = '';
+  if (c.product_slug) { const [k, s] = c.product_slug.split(':'); const f = catalog.factSheet(k, s); if (f) facts += f.text + '\n'; }
+  if (c.article_slug) { const f = catalog.factSheet('article', c.article_slug); if (f) facts += f.text + '\n'; }
+  if (c.pillar === 'khuyen-mai') facts += `Khuyến mãi đang chạy: ${get('promo_text')}\n`;
+  const mn = mediaNotes(c.media);
+  if (mn) facts += `Ảnh/video đi kèm:\n${mn}\n`;
+  parts.push(`DỮ LIỆU:\n${facts || '(không có dữ liệu cụ thể — viết chung, không bịa)'}`);
+  const recent = recentPosts(10).map(p => (p.message || '').split('\n')[0]).filter(Boolean);
+  if (recent.length) parts.push(`Các câu mở đầu gần đây (đừng lặp lại kiểu mở bài này):\n${recent.map(r => '- ' + r.slice(0, 120)).join('\n')}`);
+  const extra = get('extra_rules').trim();
+  if (extra) parts.push(`YÊU CẦU THÊM CỦA CỬA HÀNG:\n${extra}`);
+  return parts.join('\n\n');
+}
+
+function parseJsonLoose(text) {
+  const m = String(text || '').match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('Claude không trả về JSON');
+  return JSON.parse(m[0]);
+}
+
+async function callClaude(brief) {
+  const Anthropic = require('@anthropic-ai/sdk');
+  const Client = Anthropic.default || Anthropic;
+  const client = new Client({ apiKey: get('anthropic_key'), timeout: 90000, maxRetries: 2 });
+  const params = {
+    model: get('claude_model') || 'claude-opus-5-5',
+    max_tokens: 4000,
+    system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: brief }],
+  };
+  let res;
+  try {
+    res = await client.messages.create({ ...params, output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } } });
+  } catch (e) {
+    if (e && e.status === 400) {
+      // Model/API không hỗ trợ structured output → yêu cầu JSON bằng lời
+      res = await client.messages.create({ ...params, messages: [{ role: 'user', content: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags"}.' }] });
+    } else throw e;
+  }
+  if (res.stop_reason === 'refusal') throw new Error('Claude từ chối viết bài này');
+  const text = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const out = parseJsonLoose(text);
+  return { ...out, writer: res.model };
+}
+
+// Viết theo mẫu khi chưa có API key — để thử luồng, nên thay bằng Claude khi đăng thật
+function templateWrite(c) {
+  let title = PILLARS[c.pillar].label, message = '', tags = [];
+  if (c.product_slug) {
+    const [k, s] = c.product_slug.split(':');
+    const it = catalog.item(k, s);
+    if (it) {
+      const d = it.data;
+      title = it.name;
+      const cat = catalog.CAT_LABEL[it.category] || 'dụng cụ';
+      const desc = catalog.plain(d.description || (d.variants || []).map(v => v.desc || '').join('\n'))
+        .split('\n').map(l => l.replace(/^[•\-\s]+/, '').trim()).filter(l => l.length > 25 && l.length < 220 && !/:\s*$/.test(l)).slice(0, 3);
+      message = [`Bạn đang tìm một ${cat.toLowerCase()} ${k === 'combo' ? 'phối sẵn' : ''} dễ làm quen mà vẫn đủ chất lượng?`.replace(/\s+/g, ' '),
+        '', `${it.name}${catalog.BRAND_LABEL[it.brand] ? ' của ' + catalog.BRAND_LABEL[it.brand] : ''} là lựa chọn chúng tôi hay tư vấn cho khách.`,
+        ...desc.map(l => '• ' + l), '', `Giá: ${it.price || 'liên hệ để được báo giá'}.`,
+        'Nhắn Zalo 096.1269.386 để chúng tôi tư vấn đúng lối chơi của bạn.', '', 'Bạn đang dùng cốt/mặt vợt nào? Chia sẻ ở bình luận nhé!'].join('\n');
+      tags = [cat.toLowerCase().replace(/\s+/g, ''), it.brand].filter(Boolean);
+    }
+  } else if (c.article_slug) {
+    const it = catalog.item('article', c.article_slug);
+    if (it) {
+      title = it.name;
+      const ex = catalog.plain(it.data.excerpt || '') || catalog.plain(it.data.content).split('\n')[0];
+      message = [`${it.name.charAt(0)}${it.name.slice(1).toLowerCase()}`, '', ex.slice(0, 400), '', 'Chúng tôi đã viết bài chi tiết trên website, link ở bình luận.', '', 'Bạn từng gặp tình huống này chưa?'].join('\n');
+      tags = ['kienthucbongban'];
+    }
+  } else if (c.pillar === 'khuyen-mai') {
+    message = ['Đang tính sắm đồ mới?', '', get('promo_text'), '', 'Nhắn Zalo 096.1269.386 để được giữ suất.', '', 'Bạn đang cần món gì nhất?'].join('\n');
+    tags = ['khuyenmai'];
+  } else {
+    const n = [...new Set((c.media || []).filter(m => m.type === 'media')
+      .map(m => (db.prepare('SELECT note FROM media WHERE id = ?').get(m.id) || {}).note).filter(Boolean))].join('\n');
+    message = ['Một góc ở Bóng Bàn Việt hôm nay.', '', n || 'Cửa hàng ở 286 Nguyễn Xiển luôn sẵn sàng để bạn ghé thử cốt, thử mặt.', '', 'Cuối tuần này bạn có lịch đánh bóng không?'].join('\n');
+    tags = ['bongbanhanoi'];
+  }
+  return { title, message, hashtags: tags, writer: 'mau' };
+}
+
+function finalHashtags(list) {
+  const base = get('base_hashtags').split(/\s+/).filter(Boolean);
+  const all = [...base, ...(list || [])].map(t => '#' + String(t).replace(/^#+/, '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[đĐ]/g, 'd').replace(/[^\p{L}\p{N}_]/gu, '').toLowerCase())
+    .filter(t => t.length > 1);
+  return [...new Set(all)].slice(0, 5);
+}
+
+function composeMessage(body, hashtags, link) {
+  let msg = String(body || '').trim().replace(/\[[^\]\n]{1,20}\]\s*/g, '');
+  if (link && get('link_in_comment') !== '1') msg += `\n\nXem chi tiết: ${link}`;
+  const tags = finalHashtags(hashtags);
+  if (tags.length) msg += '\n\n' + tags.join(' ');
+  return msg;
+}
+
+async function write(c) {
+  const link = c.link ? catalog.trackedLink(c.link, c.pillar) : '';
+  let out;
+  if (get('anthropic_key')) {
+    out = await callClaude(buildBrief(c));
+  } else {
+    out = templateWrite(c);
+  }
+  return { title: String(out.title || '').slice(0, 80), message: composeMessage(out.message, out.hashtags, link), link, writer: out.writer };
+}
+
+module.exports = { PILLARS, plan, write, mixStatus, buildBrief, composeMessage };

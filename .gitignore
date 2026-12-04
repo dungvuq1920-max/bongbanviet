@@ -20,3 +20,6 @@ temp/
 # Ảnh chuẩn hoá sinh ra lúc chạy (nằm trên volume ở production)
 images/products/std/
 lichtap-backups/
+
+# App fanpage chạy local: DB, token, media — KHÔNG commit
+fanpage/data/

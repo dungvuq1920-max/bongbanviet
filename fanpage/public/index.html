@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Fanpage tự động | BÓNG BÀN VIỆT</title>
+  <link rel="icon" href="/site-images/optimized/favicon-96.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script>window.APP_TOKEN = '__APP_TOKEN__';</script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sb">
+      <div class="sb__brand"><img src="/site-images/optimized/logo-bongbanviet-160.webp" alt=""><span><b>BÓNG BÀN VIỆT</b><small>Fanpage tự động</small></span></div>
+      <nav id="nav">
+        <a href="#/" data-v="home">Tổng quan</a>
+        <a href="#/queue" data-v="queue">Hàng chờ <i id="badgeQueue"></i></a>
+        <a href="#/published" data-v="published">Đã đăng & số liệu</a>
+        <a href="#/media" data-v="media">Kho ảnh/video</a>
+        <a href="#/settings" data-v="settings">Cài đặt</a>
+      </nav>
+      <div class="sb__run" id="runState"></div>
+    </aside>
+    <main class="main">
+      <header class="top">
+        <div><h1 class="display" id="title">Tổng quan</h1><p class="top__sub" id="subtitle"></p></div>
+        <div class="top__act" id="actions"></div>
+      </header>
+      <section id="view" class="view"></section>
+    </main>
+  </div>
+
+  <dialog class="dlg" id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="filePick" accept="image/*,video/*" multiple hidden>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
