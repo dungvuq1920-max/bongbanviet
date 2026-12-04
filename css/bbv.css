@@ -14,6 +14,7 @@
   --rubber: #D62B2B;     /* đỏ mặt vợt — CTA, giá */
   --rubber-d: #B21F1F;
   --rule: #D5DCE6;
+  --imgbg: #F1F4F8;      /* nền chung của mọi ảnh sản phẩm: ảnh nền trắng hoà vào bằng multiply */
   --rule-dark: rgba(255,255,255,.18);
 
   --f-display: 'Archivo', 'Be Vietnam Pro', system-ui, sans-serif;
@@ -165,8 +166,8 @@ p { margin: 0 0 1em; max-width: 68ch; }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 238px), 1fr)); gap: clamp(.8rem, 1.6vw, 1.4rem); }
 .pcard { position: relative; display: flex; flex-direction: column; background: #fff; border-radius: 14px; overflow: hidden; transition: transform .6s var(--ease-out), box-shadow .6s var(--ease-out); }
 .pcard:hover { transform: translateY(-6px); box-shadow: 0 22px 40px -24px rgba(14,42,79,.45); }
-.pcard__media { position: relative; aspect-ratio: 1; background: linear-gradient(160deg, #F6F8FB, #E6ECF4); overflow: hidden; }
-.pcard__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 9%; transition: transform .9s var(--ease-out), opacity .5s; }
+.pcard__media { position: relative; aspect-ratio: 1; background: var(--imgbg); overflow: hidden; isolation: isolate; }
+.pcard__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 5%; mix-blend-mode: multiply; transition: transform .9s var(--ease-out), opacity .5s; }
 .pcard__media img.alt { opacity: 0; }
 .pcard:hover .pcard__media img { transform: scale(1.07) rotate(-1.5deg); }
 .pcard:hover .pcard__media img.alt { opacity: 1; }
@@ -253,3 +254,8 @@ html.no-checkout [data-commerce] { display: none !important; }
   html.js [data-reveal] { opacity: 1; transform: none; clip-path: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Logo Đã thông báo Bộ Công Thương (footer) */
+.bct { display: inline-block; margin-top: 1.1rem; background: #fff; border-radius: 12px; padding: 6px 10px; line-height: 0; transition: transform .3s var(--ease-out); }
+.bct:hover { transform: translateY(-2px); }
+.bct img { width: 150px; height: auto; }

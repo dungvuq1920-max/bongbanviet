@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   if (window.__bbvChat) return; window.__bbvChat = true;
-  var V = '2026a';
+  var V = '2026c';
   var KEY = 'bbvChat';
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
 

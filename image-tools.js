@@ -25,7 +25,7 @@ module.exports = function setupImageTools(app, db, opts) {
     created_at TEXT DEFAULT (datetime('now'))
   )`);
 
-  const DEFAULTS = { size: 1200, padding: 8, logo: 'corner', opacity: 14, logoSize: 16, background: '#ffffff', trim: true };
+  const DEFAULTS = { size: 1200, padding: 8, logo: 'corner', opacity: 14, logoSize: 16, background: '#ffffff', trim: true, whiten: true };
   function cleanOptions(o = {}) {
     const n = (v, min, max, d) => { const x = Number(v); return Number.isFinite(x) ? Math.max(min, Math.min(max, x)) : d; };
     return {
@@ -36,6 +36,7 @@ module.exports = function setupImageTools(app, db, opts) {
       logoSize: n(o.logoSize, 8, 45, DEFAULTS.logoSize),
       background: /^#[0-9a-f]{6}$/i.test(o.background || '') ? o.background : DEFAULTS.background,
       trim: o.trim !== false,
+      whiten: o.whiten !== false,
     };
   }
 
@@ -78,6 +79,33 @@ module.exports = function setupImageTools(app, db, opts) {
     return buf;
   }
 
+  /* Làm phẳng nền: loang từ mép ảnh qua các điểm gần trắng/xám nhạt (nền chụp, bóng đổ mờ)
+   * và đưa chúng về đúng màu nền. Vùng trắng nằm BÊN TRONG sản phẩm (logo, chữ trên mặt vợt) không bị đụng tới
+   * vì không nối liền với mép ảnh. */
+  async function whitenBackground(buf, bgHex) {
+    const { data, info } = await sharp(buf).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { width: w, height: h } = info; const n = w * h;
+    const bg = [1, 3, 5].map(i => parseInt(bgHex.slice(i, i + 2), 16));
+    const nearWhite = (p) => { const r = data[p * 3], g = data[p * 3 + 1], b = data[p * 3 + 2]; const mn = Math.min(r, g, b); return mn >= 200 && Math.max(r, g, b) - mn <= 24; };
+    const seen = new Uint8Array(n); const queue = new Int32Array(n); let head = 0, tail = 0;
+    const push = (p) => { if (!seen[p] && nearWhite(p)) { seen[p] = 1; queue[tail++] = p; } };
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+    while (head < tail) {
+      const p = queue[head++]; const x = p % w;
+      if (x > 0) push(p - 1); if (x < w - 1) push(p + 1);
+      if (p >= w) push(p - w); if (p < n - w) push(p + w);
+    }
+    for (let p = 0; p < n; p++) {
+      if (!seen[p]) continue;
+      const i = p * 3; const mn = Math.min(data[i], data[i + 1], data[i + 2]);
+      // Chuyển mềm: rất sáng → nền hẳn; hơi xám → hoà một phần, tránh viền răng cưa quanh sản phẩm.
+      const t = mn >= 236 ? 1 : (mn - 200) / 36;
+      for (let c = 0; c < 3; c++) data[i + c] = Math.round(data[i + c] + (bg[c] - data[i + c]) * t);
+    }
+    return sharp(data, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer();
+  }
+
   async function render(src, options) {
     const o = cleanOptions(options);
     const input = await loadSource(src);
@@ -90,7 +118,8 @@ module.exports = function setupImageTools(app, db, opts) {
       } catch { /* ảnh không trim được thì dùng nguyên bản */ }
     }
     const box = Math.round(o.size * (1 - 2 * o.padding / 100));
-    const product = await img.resize(box, box, { fit: 'inside', withoutEnlargement: false, background: o.background }).toBuffer();
+    let product = await img.resize(box, box, { fit: 'inside', withoutEnlargement: false, background: o.background }).toBuffer();
+    if (o.whiten) product = await whitenBackground(product, o.background);
     const meta = await sharp(product).metadata();
     const layers = [{ input: product, left: Math.round((o.size - meta.width) / 2), top: Math.round((o.size - meta.height) / 2) }];
     const logo = await logoLayer(o, o.size);
@@ -119,17 +148,17 @@ module.exports = function setupImageTools(app, db, opts) {
     } catch (e) { res.status(400).json({ error: e.message }); }
   });
 
-  /* Áp dụng cho 1 sản phẩm: ảnh chính + ảnh biến thể */
-  app.post('/api/admin/images/normalize/:id', requireAuth, async (req, res) => {
-    const row = db.prepare('SELECT * FROM products WHERE id=?').get(req.params.id);
-    if (!row) return res.status(404).json({ error: 'Không tìm thấy sản phẩm' });
-    const o = cleanOptions(req.body?.options);
+  /* Chuẩn hoá 1 sản phẩm: ảnh chính + ảnh biến thể. Ảnh đã chuẩn hoá (/std/) được giữ nguyên. */
+  async function normalizeProduct(id, options) {
+    const row = db.prepare('SELECT * FROM products WHERE id=?').get(id);
+    if (!row) { const e = new Error('Không tìm thấy sản phẩm'); e.status = 404; throw e; }
+    const o = cleanOptions(options);
     const images = parse(row.images, []);
     const variants = parse(row.variants, []);
     const done = new Map(); const errors = [];
     async function convert(src) {
       if (!src) return src;
-      if (String(src).includes('/images/products/std/')) return src; // đã chuẩn hoá
+      if (String(src).includes('/images/products/std/')) return src;
       if (done.has(src)) return done.get(src);
       try {
         const buf = await render(src, o);
@@ -150,8 +179,55 @@ module.exports = function setupImageTools(app, db, opts) {
           .run(JSON.stringify(newImages), JSON.stringify(newVariants), row.id);
       })();
     }
-    res.json({ ok: errors.length === 0, changed, converted: [...done.values()].filter(v => v.includes('/std/')).length, errors });
+    return { ok: errors.length === 0, changed, converted: [...done.values()].filter(v => v.includes('/std/')).length, errors };
+  }
+
+  /* Đưa ảnh của sản phẩm về ảnh gốc (trước mọi lần chuẩn hoá) nhưng giữ nguyên các thay đổi khác,
+   * ví dụ giá biến thể sửa sau khi chuẩn hoá. Dùng khi chuẩn hoá lại bằng thuật toán mới. */
+  function restoreOriginals(id) {
+    const jobs = db.prepare('SELECT * FROM image_jobs WHERE product_id=? AND reverted=0 ORDER BY id ASC').all(id);
+    if (!jobs.length) return false;
+    const row = db.prepare('SELECT images, variants FROM products WHERE id=?').get(id);
+    const origImages = parse(jobs[0].before_images, []);
+    const origVariants = parse(jobs[0].before_variants, []);
+    const cur = parse(row.images, []);
+    const images = cur.every(x => String(x).includes('/std/')) && cur.length === origImages.length ? origImages : cur.map((x, i) => (String(x).includes('/std/') && origImages[i]) ? origImages[i] : x);
+    const variants = parse(row.variants, []).map((v, i) => (v && v.image && String(v.image).includes('/std/') && origVariants[i] && origVariants[i].image) ? { ...v, image: origVariants[i].image } : v);
+    db.transaction(() => {
+      db.prepare('UPDATE products SET images=?, variants=? WHERE id=?').run(JSON.stringify(images), JSON.stringify(variants), id);
+      db.prepare('UPDATE image_jobs SET reverted=1 WHERE product_id=? AND reverted=0').run(id);
+    })();
+    return true;
+  }
+
+  app.post('/api/admin/images/normalize/:id', requireAuth, async (req, res) => {
+    try { res.json(await normalizeProduct(req.params.id, req.body?.options)); }
+    catch (e) { res.status(e.status || 500).json({ error: e.message }); }
   });
+
+  /* Chuẩn hoá đồng loạt một lần (chạy nền sau khi khởi động). Đánh dấu trong bảng settings để không chạy lại.
+   * Đổi BATCH_KEY khi muốn chạy lại toàn bộ với thuật toán mới. */
+  const BATCH_KEY = 'image_batch_2026_12_whiten';
+  const batch = { running: false, done: 0, total: 0, errors: 0, finishedAt: null };
+  async function runBatch() {
+    if (batch.running) return;
+    const flag = db.prepare('SELECT value FROM settings WHERE key=?').get(BATCH_KEY);
+    if (flag && flag.value === 'done') return;
+    const ids = db.prepare("SELECT id FROM products WHERE images IS NOT NULL AND TRIM(images) NOT IN ('', '[]') ORDER BY category_slug, sort_order").all().map(r => r.id);
+    Object.assign(batch, { running: true, done: 0, total: ids.length, errors: 0 });
+    console.log(`[ảnh] Bắt đầu chuẩn hoá ${ids.length} sản phẩm`);
+    for (const id of ids) {
+      try { restoreOriginals(id); const r = await normalizeProduct(id, DEFAULTS); if (!r.ok) batch.errors++; }
+      catch (e) { batch.errors++; console.warn('[ảnh]', id, e.message); }
+      batch.done++;
+    }
+    db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, 'done', datetime('now')) ON CONFLICT(key) DO UPDATE SET value='done', updated_at=excluded.updated_at").run(BATCH_KEY);
+    Object.assign(batch, { running: false, finishedAt: new Date().toISOString() });
+    console.log(`[ảnh] Xong: ${batch.done} sản phẩm, ${batch.errors} có lỗi (giữ ảnh gốc)`);
+    if (typeof opts.onBatchDone === 'function') { try { opts.onBatchDone(); } catch { /* bỏ qua */ } }
+  }
+  if (opts.autoBatch) setTimeout(() => runBatch().catch(e => { batch.running = false; console.error('[ảnh] batch lỗi', e.message); }), 15000);
+  app.get('/api/admin/images/batch', requireAuth, (_req, res) => res.json(batch));
 
   /* Hoàn tác lần chuẩn hoá gần nhất của sản phẩm */
   app.post('/api/admin/images/revert/:id', requireAuth, (req, res) => {
@@ -175,5 +251,5 @@ module.exports = function setupImageTools(app, db, opts) {
     }));
   });
 
-  return { render };
+  return { render, normalizeProduct, runBatch };
 };

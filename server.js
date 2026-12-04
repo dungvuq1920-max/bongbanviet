@@ -87,9 +87,9 @@ function passwordMatches(password, stored) {
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
 
-function createAdminSession() {
+function createAdminSession(hours = ADMIN_SESSION_HOURS) {
   const token = crypto.randomUUID() + crypto.randomBytes(24).toString('base64url');
-  const expiresAt = new Date(Date.now() + ADMIN_SESSION_HOURS * 3600000).toISOString();
+  const expiresAt = new Date(Date.now() + hours * 3600000).toISOString();
   db.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?').run(new Date().toISOString());
   db.prepare('INSERT INTO admin_sessions (token_hash,expires_at) VALUES (?,?)').run(tokenHash(token), expiresAt);
   return token;
@@ -134,7 +134,8 @@ app.post('/api/admin/login', (req, res) => {
     if (!String(stored).startsWith('scrypt$') && !isDefaultPassword()) {
       db.prepare("UPDATE settings SET value=?,updated_at=datetime('now') WHERE key='admin_password'").run(`scrypt$${passwordHash(password)}`);
     }
-    const token = createAdminSession();
+    // "remember": app lịch tập trên điện thoại của chủ shop giữ đăng nhập 30 ngày.
+    const token = createAdminSession(req.body?.remember === true ? 24 * 30 : ADMIN_SESSION_HOURS);
     res.json({ token, firstLogin: isDefaultPassword() });
   } else {
     recent.push(now);
@@ -197,6 +198,52 @@ app.get(['/vandon', '/vandon/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'vandon', 'index.html'));
 });
 app.use('/vandon', express.static(path.join(__dirname, 'vandon')));
+
+// ─── Lịch tập (app quản lý học viên) ─────────────────────────────────────────
+// Dữ liệu học viên chỉ đọc/ghi khi đăng nhập admin. Mỗi lần ghi giữ lại bản cũ (tối đa 30 bản).
+const LICHTAP_FILE = path.join(DATA_DIR, 'lichtap-data.json');
+const LICHTAP_BACKUP_DIR = path.join(DATA_DIR, 'lichtap-backups');
+function readLichtap() {
+  try {
+    const data = JSON.parse(fs.readFileSync(LICHTAP_FILE, 'utf8'));
+    if (data && !data.updatedAt) data.updatedAt = Math.floor(fs.statSync(LICHTAP_FILE).mtimeMs);
+    return data;
+  } catch { return null; }
+}
+app.get('/api/lichtap', requireAuth, (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ data: readLichtap() });
+});
+app.post('/api/lichtap', requireAuth, (req, res) => {
+  const data = req.body && req.body.data;
+  if (!data || !Array.isArray(data.students)) return res.status(400).json({ error: 'Dữ liệu không hợp lệ' });
+  const current = readLichtap();
+  if (current && (+current.updatedAt || 0) > (+data.updatedAt || 0)) return res.status(409).json({ error: 'Đã có bản mới hơn', data: current });
+  try {
+    fs.mkdirSync(LICHTAP_BACKUP_DIR, { recursive: true });
+    if (fs.existsSync(LICHTAP_FILE)) {
+      fs.copyFileSync(LICHTAP_FILE, path.join(LICHTAP_BACKUP_DIR, `lichtap-${new Date().toISOString().replace(/[:.]/g, '-')}.json`));
+      const old = fs.readdirSync(LICHTAP_BACKUP_DIR).filter(f => f.endsWith('.json')).sort();
+      old.slice(0, Math.max(0, old.length - 30)).forEach(f => fs.unlinkSync(path.join(LICHTAP_BACKUP_DIR, f)));
+    }
+    const tmp = LICHTAP_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(data));
+    fs.renameSync(tmp, LICHTAP_FILE);
+    res.json({ ok: true, updatedAt: data.updatedAt });
+  } catch (e) {
+    res.status(500).json({ error: 'Lỗi lưu dữ liệu: ' + e.message });
+  }
+});
+app.get(['/lichtap', '/lichtap/', '/lichtap/index.html'], (_req, res) => {
+  let html = fs.readFileSync(path.join(__dirname, 'lichtap', 'index.html'), 'utf8');
+  const clientId = JSON.stringify(process.env.GDRIVE_WEB_CLIENT_ID || '');
+  html = html.replace('<head>', `<head><base href="/lichtap/"><meta name="robots" content="noindex, nofollow"><script>window.__GDRIVE_CLIENT_ID__=${clientId};</script>`);
+  const gis = process.env.GDRIVE_WEB_CLIENT_ID ? '<script src="https://accounts.google.com/gsi/client" async defer></script>' : '';
+  html = html.replace('</body>', `<script src="js/server-sync.js?v=1"></script>${gis}</body>`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('html').send(html);
+});
+app.use('/lichtap', express.static(path.join(__dirname, 'lichtap')));
 
 function isLocalRequest(req) {
   const host = String(req.hostname || req.get('host') || '').split(':')[0].toLowerCase();
@@ -426,6 +473,7 @@ app.get('/robots.txt', (_req, res) => {
     'Allow: /',
     'Disallow: /admin.html',
     'Disallow: /vandon/',
+    'Disallow: /lichtap/',
     'Disallow: /admin-don-hang.html',
     `Sitemap: ${absolutePublicUrl('/sitemap.xml')}`,
     '',
@@ -523,10 +571,11 @@ app.get(/^\/[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|ico|svg)$/i, (req, res, next) => 
 });
 
 // ─── Chatbot (kho tri thức + API chat) ───────────────────────────────────────
-require('./chatbot')(app, db, { requireAuth, publicProductPath, PUBLIC_SITE_URL, ROOT_DIR: __dirname, resolveImage: resolveProductImage });
+const chatbot = require('./chatbot')(app, db, { requireAuth, publicProductPath, PUBLIC_SITE_URL, ROOT_DIR: __dirname, resolveImage: resolveProductImage });
 
 // ─── Chuẩn hoá ảnh sản phẩm ─────────────────────────────────────────────────
-require('./image-tools')(app, db, { requireAuth, DATA_DIR, ROOT_DIR: __dirname, PUBLIC_SITE_URL, IS_MANAGED_DEPLOY, resolveImage: resolveProductImage });
+require('./image-tools')(app, db, { requireAuth, DATA_DIR, ROOT_DIR: __dirname, PUBLIC_SITE_URL, IS_MANAGED_DEPLOY, resolveImage: resolveProductImage,
+  autoBatch: process.env.IMAGE_AUTO_BATCH !== '0', onBatchDone: () => chatbot.syncFromDb() });
 
 // ─── Image Upload Setup ──────────────────────────────────────────────────────
 

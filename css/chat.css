@@ -24,6 +24,9 @@
   transition: transform .38s var(--ease-out, ease), opacity .25s;
 }
 .chat.is-on { transform: none; opacity: 1; }
+/* Khi đóng phải gỡ hẳn khỏi bố cục: nếu chỉ trong suốt, khung vẫn chặn chuột và chặn cuộn trang. */
+.chat[hidden] { display: none; }
+.chat:not(.is-on) { pointer-events: none; }
 
 .chat__head { display: flex; align-items: center; gap: 11px; padding: 14px 14px 14px 16px; background: var(--deep, #0E2A4F); color: #fff; position: relative; }
 /* Vạch trắng giữa bàn: motif của thương hiệu */
@@ -44,7 +47,8 @@
 .chat__cards { display: grid; gap: 6px; width: 100%; }
 .chat__card { display: flex; align-items: center; gap: 10px; padding: 7px; background: #fff; border-radius: 14px; color: inherit; text-decoration: none; border: 1px solid transparent; transition: border-color .2s; }
 .chat__card:hover { border-color: var(--table, #1D5FA8); }
-.chat__card img, .chat__noimg { width: 48px; height: 48px; flex: none; border-radius: 10px; object-fit: contain; background: var(--paper, #EEF2F7); }
+.chat__card img, .chat__noimg { width: 48px; height: 48px; flex: none; border-radius: 10px; object-fit: contain; background: var(--imgbg, #F1F4F8); }
+.chat__card img { mix-blend-mode: multiply; }
 .chat__card span { min-width: 0; }
 .chat__card b { display: block; font-size: .86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat__card em { font-style: normal; color: var(--rubber, #D62B2B); font-weight: 700; font-size: .84rem; }

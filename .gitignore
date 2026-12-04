@@ -16,3 +16,7 @@ lichtap-data.json
 *.secret.json
 temp/
 *.log
+
+# Ảnh chuẩn hoá sinh ra lúc chạy (nằm trên volume ở production)
+images/products/std/
+lichtap-backups/

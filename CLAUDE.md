@@ -67,6 +67,7 @@ Mọi trang storefront mới có `<html data-bbv-shell>`. Khi thấy thuộc tí
 │   └── storefront.js        # Giỏ hàng/checkout CŨ — đang tắt bằng cờ (giữ code)
 ├── vendor/                  # gsap.min.js, ScrollTrigger, SplitText, Flip, lenis (không phụ thuộc CDN)
 ├── images/ (products, banners, brand, optimized)
+├── lichtap/                 # App lịch tập học viên (/lichtap) — dữ liệu lưu máy chủ qua /api/lichtap (cần đăng nhập admin)
 └── vandon/                  # Bản vận đơn độc lập cũ (localStorage), serve tại /vandon/
 ```
 
@@ -272,7 +273,17 @@ Màn hình: Tổng quan (việc cần làm) · Sản phẩm (lọc theo danh m�
 
 ## Chuẩn hoá ảnh (`image-tools.js`)
 Cắt viền trắng → đặt sản phẩm giữa khung vuông (800–1500px) → logo tròn chìm → WebP. Ảnh mới ở `DATA_DIR/images/products/std/`,
-ảnh gốc giữ nguyên, bảng `image_jobs` cho phép hoàn tác từng sản phẩm.
+ảnh gốc giữ nguyên, bảng `image_jobs` cho phép hoàn tác từng sản phẩm. Nền ảnh được làm phẳng (loang từ mép qua điểm gần trắng).
+- Chạy đồng loạt 1 lần lúc khởi động, đánh dấu bằng key `BATCH_KEY` trong `settings` (đổi key để chạy lại; tắt bằng `IMAGE_AUTO_BATCH=0`).
+- Web hiển thị ảnh trên nền phẳng `--imgbg` + `mix-blend-mode: multiply` để nền trắng của ảnh hoà vào nền thẻ.
+
+## Lịch tập (`/lichtap`)
+App quản lý học viên/lịch tập/học phí (khôi phục từ bản v2). Dữ liệu vẫn có trong máy (localStorage) nhưng được đồng bộ lên
+`DATA_DIR/lichtap-data.json` qua `lichtap/js/server-sync.js`: đăng nhập bằng mật khẩu admin (phiên 30 ngày), bản mới hơn thắng (409 khi ghi bản cũ),
+máy chủ giữ 30 bản sao lưu ở `DATA_DIR/lichtap-backups/`. Đồng bộ Google Drive chỉ bật khi có env `GDRIVE_WEB_CLIENT_ID`.
+
+## Pháp lý
+Footer có logo "Đã thông báo Bộ Công Thương" (`images/brand/da-thong-bao-bct.webp`) link tới online.gov.vn — bắt buộc khi niêm yết giá.
 
 ---
 

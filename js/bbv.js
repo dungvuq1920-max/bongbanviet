@@ -253,7 +253,8 @@
         '<div class="foot-cta"><h2 data-split>Chưa biết chọn gì? Nhắn cho chúng tôi.</h2>' +
         '<div class="foot-cta__act"><a class="btn btn--red" data-magnetic href="' + ZALO + '" target="_blank" rel="noopener">' + I.chat + 'Nhắn Zalo ' + PHONE_LABEL + '</a><a class="btn btn--ghost" data-magnetic href="tel:' + PHONE + '">' + I.phone + 'Gọi điện</a></div></div>' +
         '<div class="foot-grid">' +
-          '<div><a class="brand" href="/" style="color:#fff;margin-bottom:1rem"><img src="/images/optimized/logo-bongbanviet-160.webp" alt="" width="42" height="42"><span><b>BÓNG BÀN VIỆT</b><small>Tư vấn chuẩn, hàng chính hãng</small></span></a><p>286 Nguyễn Xiển, Thanh Liệt, Hà Nội<br>Mở cửa 8:00 – 20:00, thứ 2 – chủ nhật</p></div>' +
+          '<div><a class="brand" href="/" style="color:#fff;margin-bottom:1rem"><img src="/images/optimized/logo-bongbanviet-160.webp" alt="" width="42" height="42"><span><b>BÓNG BÀN VIỆT</b><small>Tư vấn chuẩn, hàng chính hãng</small></span></a><p>286 Nguyễn Xiển, Thanh Liệt, Hà Nội<br>Mở cửa 8:00 – 20:00, thứ 2 – chủ nhật</p>' +
+          '<a class="bct" href="https://online.gov.vn/nen-tang/aa1ca302-39da-4df3-81b6-beb960a26930" target="_blank" rel="noopener nofollow" title="Đã thông báo với Bộ Công Thương"><img src="/images/brand/da-thong-bao-bct.webp" alt="Đã thông báo Bộ Công Thương" width="216" height="70" loading="lazy"></a></div>' +
           '<div><h3>Sản phẩm</h3>' + CATS.map(function (c) { return '<a href="' + catUrl(c.slug) + '">' + c.label + '</a>'; }).join('') + '<a href="/do-cu.html">Đồ đã qua sử dụng</a></div>' +
           '<div><h3>Hỗ trợ</h3><a href="/huong-dan-mua-hang.html">Hướng dẫn mua hàng</a><a href="/chinh-sach-doi-tra.html">Chính sách đổi trả</a><a href="/kien-thuc.html">Kiến thức bóng bàn</a><a href="/lien-he.html">Liên hệ</a></div>' +
           '<div><h3>Theo dõi</h3><a href="https://facebook.com/bongbanviet.official" target="_blank" rel="noopener">Facebook</a><a href="https://instagram.com/bongbanviet" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com/@bongbanviet" target="_blank" rel="noopener">TikTok</a><a href="' + ZALO + '" target="_blank" rel="noopener">Zalo</a></div>' +
@@ -482,7 +483,7 @@
 
   /* Khung chat tư vấn: tải sau, chỉ hiện khi admin bật chatbot */
   function initChat() {
-    var run = function () { var s = document.createElement('script'); s.src = '/js/chat.js?v=2026a'; s.async = true; document.body.appendChild(s); };
+    var run = function () { var s = document.createElement('script'); s.src = '/js/chat.js?v=2026c'; s.async = true; document.body.appendChild(s); };
     if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 3000 }); else setTimeout(run, 1200);
   }
 
