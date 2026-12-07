@@ -23,3 +23,6 @@ lichtap-backups/
 
 # App fanpage chạy local: DB, token, media — KHÔNG commit
 fanpage/data/
+
+# Bản lưu trước khi đổi giá / thông số (sinh ra lúc chạy)
+scripts/pricing/*-backup-*.json

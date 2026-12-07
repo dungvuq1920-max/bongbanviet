@@ -1586,6 +1586,52 @@ app.get('/api/download-template', (req, res) => {
   res.download(file, 'template-import-san-pham.xlsx');
 });
 
+// ─── Xuất dữ liệu để sao lưu (admin) ─────────────────────────────────────────
+// ?format=json: đầy đủ, dùng để khôi phục. ?format=xlsx: bảng tính để xem, lọc, in.
+app.get('/api/admin/export', requireAuth, async (req, res) => {
+  try {
+    const J = (s, d) => { try { return JSON.parse(s || '') ?? d; } catch (e) { return d; } };
+    const products = db.prepare('SELECT * FROM products ORDER BY category_slug, brand_slug, sort_order, name').all()
+      .map(p => ({ ...p, specs: J(p.specs, {}), images: J(p.images, []), variants: J(p.variants, []) }));
+    const combos = db.prepare('SELECT * FROM combos ORDER BY sort_order').all().map(c => ({ ...c, images: J(c.images, []) }));
+    const articles = db.prepare('SELECT * FROM articles ORDER BY published_at DESC').all().map(a => ({ ...a, tags: J(a.tags, []) }));
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    if (req.query.format !== 'xlsx') {
+      const settings = db.prepare("SELECT key, value FROM settings WHERE key LIKE 'banner_%' OR key LIKE 'home_%' OR key = 'price_links'").all();
+      res.setHeader('Content-Disposition', `attachment; filename="bongbanviet-sao-luu-${stamp}.json"`);
+      return res.json({
+        exported_at: new Date().toISOString(), site: 'bongbanviet.com',
+        categories: db.prepare('SELECT * FROM categories ORDER BY sort_order').all(),
+        brands: db.prepare('SELECT * FROM brands ORDER BY sort_order').all(),
+        products, combos, articles, settings,
+      });
+    }
+    const cell = (v) => { const s = v == null ? '' : String(v); return s.length > 32000 ? s.slice(0, 32000) : s; };
+    const lines = (o) => Object.entries(o || {}).map(([k, v]) => `${k}: ${v}`).join('\n');
+    const wb = new ExcelJS.Workbook();
+    const sheet = (name, cols, rows) => {
+      const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] });
+      ws.columns = cols.map(([header, key, width]) => ({ header, key, width: width || 16 }));
+      ws.getRow(1).font = { bold: true };
+      rows.forEach(r => ws.addRow(Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'number' ? v : cell(v)]))));
+    };
+    const num = (p) => Number(String(p ?? '').replace(/[^\d]/g, '')) || '';
+    sheet('Sản phẩm', [['ID', 'id', 22], ['Slug', 'slug', 26], ['Tên', 'name', 34], ['Danh mục', 'category_slug', 12], ['Hãng', 'brand_slug', 12], ['Nhóm đồ thi đấu', 'gear_subcategory', 14],
+      ['Giá', 'price', 12], ['Còn hàng', 'in_stock', 9], ['Nổi bật', 'featured', 8], ['Tình trạng', 'condition', 10], ['Nhãn', 'badge', 12], ['Thứ tự', 'sort_order', 8],
+      ['Thông số', 'specs', 40], ['Mô tả', 'description', 50], ['Ảnh', 'images', 40], ['Phiên bản (JSON)', 'variants', 40], ['Tạo lúc', 'created_at', 18], ['Cập nhật', 'updated_at', 18]],
+      products.map(p => ({ ...p, price: num(p.price), specs: lines(p.specs), images: p.images.join('\n'), variants: p.variants.length ? JSON.stringify(p.variants) : '' })));
+    sheet('Phiên bản', [['Slug sản phẩm', 'slug', 26], ['Sản phẩm', 'product', 30], ['Phiên bản', 'name', 28], ['Giá', 'price', 12], ['Màu', 'color', 12], ['Ảnh', 'image', 40], ['Thông số', 'specs', 40], ['Mô tả', 'desc', 50]],
+      products.flatMap(p => p.variants.map(v => ({ slug: p.slug, product: p.name, name: v.name, price: num(v.price), color: v.color, image: v.image, specs: lines(v.specs), desc: v.desc }))));
+    sheet('Combo', [['ID', 'id', 22], ['Slug', 'slug', 26], ['Tên', 'name', 34], ['Trình độ', 'level', 12], ['Cốt', 'blade', 24], ['Mặt thuận', 'rubber_fh', 24], ['Mặt trái', 'rubber_bh', 24],
+      ['Giá', 'price', 12], ['Còn hàng', 'in_stock', 9], ['Nhãn', 'badge', 12], ['Mô tả', 'description', 50], ['Ảnh', 'images', 40]],
+      combos.map(c => ({ ...c, price: num(c.price), images: c.images.join('\n') })));
+    sheet('Bài viết', [['ID', 'id', 22], ['Slug', 'slug', 30], ['Tiêu đề', 'title', 40], ['Chuyên mục', 'category', 14], ['Tóm tắt', 'excerpt', 50], ['Nội dung', 'content', 60], ['Ảnh bìa', 'cover_image', 30], ['Ngày đăng', 'published_at', 18]], articles);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="bongbanviet-san-pham-${stamp}.xlsx"`);
+    await wb.xlsx.write(res); res.end();
+  } catch (e) { console.error('[export]', e); res.status(500).json({ error: e.message }); }
+});
+
 // ─── Import Excel ─────────────────────────────────────────────────────────────
 
 const xlsxUpload = multer({
@@ -1816,6 +1862,8 @@ const BRAND_SYNCS = [
   { key: 'tibhar_sync_2026_12', script: 'tibhar-sync.js', backupEnv: 'TIBHAR_BACKUP_DIR' },
   { key: 'yinhe_sync_2026_12', script: 'yinhe-sync.js', backupEnv: 'YINHE_BACKUP_DIR' },
   { key: 'unrex_sync_2026_12', script: 'unrex-sync.js', backupEnv: 'UNREX_BACKUP_DIR' },
+  { key: 'specs_fix_2026_12', script: 'specs-fix.js', backupEnv: 'SPECS_BACKUP_DIR' },
+  { key: 'price_sync_2026_12', script: 'price-sync.js', backupEnv: 'PRICE_BACKUP_DIR' },
 ];
 function runBrandSyncsOnce(i = 0) {
   if (!IS_MANAGED_DEPLOY || i >= BRAND_SYNCS.length) return;

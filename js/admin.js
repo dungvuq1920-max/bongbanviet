@@ -24,6 +24,7 @@
     chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
     wand: '<path d="M4 20L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M18 14l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',
     upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
@@ -192,6 +193,67 @@
   ];
   A.LEVELS = { beginner: 'Mới bắt đầu', intermediate: 'Trung cấp', advanced: 'Nâng cao', pro: 'Chuyên nghiệp' };
   A.catLabel = (s) => (A.CATS.find(c => c[0] === s) || [s, s || '—'])[1];
+  /* ───────── Bảng giá đại lý ghép với sản phẩm ─────────
+     Bảng giá vẫn nằm trong file Excel; mỗi sản phẩm / phiên bản được nối với một dòng:
+     tự nối theo tên (cùng hãng), hoặc nối tay — lưu ở settings.price_links = { "<id>" | "<id>::<phiên bản>": { r: số dòng, n: tên dòng } | 0 }. */
+  const plKey = (t) => norm(t).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(cot vot|mat vot|ban|bong|gai ngan|gai dai|gai trung|unrex|tibhar|butterfly|yinhe|germany)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  function plAliases(name) {
+    const parts = String(name).split('/').map(x => x.trim()).filter(Boolean);
+    const out = [name, ...parts];
+    const fw = (parts[0] || '').split(/\s+/), lw = (parts[parts.length - 1] || '').split(/\s+/);
+    parts.forEach((part, i) => {
+      if (i > 0) for (let n = 1; n <= fw.length; n++) out.push(fw.slice(0, n).join(' ') + ' ' + part);
+      if (i < parts.length - 1) for (let n = 1; n < lw.length; n++) out.push(part + ' ' + lw.slice(-n).join(' '));
+    });
+    return out.map(plKey).filter(Boolean);
+  }
+  A.loadPrices = async (force) => {
+    if (A.data.priceRows && !force) return;
+    const [pl, ln] = await Promise.all([A.api('/api/price-list').catch(() => ({ rows: [] })), A.api('/api/settings/price_links').catch(() => ({}))]);
+    A.data.priceAll = pl.rows || [];
+    A.data.priceRows = A.data.priceAll.filter(r => !r.isHeader);
+    try { A.data.priceLinks = JSON.parse((ln && ln.value) || '{}') || {}; } catch (e) { A.data.priceLinks = {}; }
+    const idx = A.data.priceIndex = new Map();
+    A.data.priceRows.forEach(r => plAliases(r.name).forEach((k, i) => { const key = norm(r.brand) + '|' + k; if (!idx.has(key) || i === 0) idx.set(key, r); }));
+  };
+  function priceRowFor(p, vname) {
+    const link = (A.data.priceLinks || {})[p.id + (vname ? '::' + vname : '')];
+    if (link === 0) return null;
+    if (link) return A.data.priceRows.find(r => r.rowNum === link.r && r.name === link.n) || A.data.priceRows.find(r => r.name === link.n) || null;
+    if (!p.brand_slug) return null;
+    const b = norm(A.data.brandLabel[p.brand_slug] || p.brand_slug) + '|';
+    for (const k of vname ? [plKey(p.name + ' ' + vname), plKey(vname)] : [plKey(p.name)]) { const r = k && A.data.priceIndex.get(b + k); if (r) return r; }
+    return null;
+  }
+  // [{ name: tên phiên bản ('' = cả sản phẩm), price: giá web, row: dòng bảng giá | null }]
+  A.dealerFor = (p) => {
+    if (!A.data.priceRows) return [];
+    const base = priceRowFor(p);
+    const vs = (p.variants || []).filter(v => v.name);
+    return vs.length ? vs.map(v => ({ name: v.name, price: priceNum(v.price) || priceNum(p.price), row: priceRowFor(p, v.name) || base })) : [{ name: '', price: priceNum(p.price), row: base }];
+  };
+  A.setPriceLink = async (p, vname, row) => {
+    A.data.priceLinks[p.id + (vname ? '::' + vname : '')] = row ? { r: row.rowNum, n: row.name } : 0;
+    await A.api('/api/settings/price_links', { method: 'PUT', body: { value: JSON.stringify(A.data.priceLinks) } });
+  };
+  A.download = async (url, fallback) => {
+    const res = await fetch(url, { headers: { 'x-admin-token': A.token() }, cache: 'no-store' });
+    if (!res.ok) throw new Error('Không xuất được dữ liệu (lỗi ' + res.status + ')');
+    const m = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') || '');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob()); a.download = m ? m[1] : fallback;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
+  const exportButtons = `<button class="btn" data-export="xlsx" title="File Excel để xem, lọc, in">${icon('download')}Xuất Excel</button><button class="btn" data-export="json" title="Toàn bộ sản phẩm, combo, bài viết — dùng để khôi phục">${icon('download')}Sao lưu JSON</button>`;
+  function bindExport(root) {
+    $$('[data-export]', root).forEach(b => b.onclick = async () => {
+      A.busy(b, true);
+      try { await A.download('/api/admin/export?format=' + b.dataset.export, 'bongbanviet-sao-luu.' + b.dataset.export); toast('Đã tải file sao lưu'); } catch (ex) { toast(ex.message, true); }
+      A.busy(b, false);
+    });
+  }
+  const shopTabs = (on) => `<div class="tabs" role="tablist"><a class="tab${on === 'products' ? ' is-on' : ''}" role="tab" href="#/products">Sản phẩm trên web</a><a class="tab${on === 'prices' ? ' is-on' : ''}" role="tab" href="#/prices">Bảng giá đại lý</a></div>`;
+
   async function loadData() {
     const [products, combos, articles, brands] = await Promise.all([
       A.api('/api/products?limit=500&sort=newest'), A.api('/api/combos'), A.api('/api/articles?limit=500'), A.api('/api/brands'),
@@ -210,13 +272,14 @@
   /* ───────── Router ───────── */
   const NAV = [
     [null, [['dashboard', 'Tổng quan', 'home']]],
-    ['Cửa hàng', [['products', 'Sản phẩm', 'box', () => A.data.products?.length], ['combos', 'Combo vợt', 'combo', () => A.data.combos?.length], ['articles', 'Kiến thức', 'book', () => A.data.articles?.length], ['banners', 'Banner & ảnh bìa', 'image']]],
-    ['Bán hàng', [['orders', 'Đơn hàng & kho', 'truck'], ['prices', 'Bảng giá đại lý', 'tag']]],
+    ['Cửa hàng', [['products', 'Sản phẩm & bảng giá', 'box', () => A.data.products?.length], ['combos', 'Combo vợt', 'combo', () => A.data.combos?.length], ['articles', 'Kiến thức', 'book', () => A.data.articles?.length], ['banners', 'Banner & ảnh bìa', 'image']]],
+    ['Bán hàng', [['orders', 'Đơn hàng & kho', 'truck']]],
     ['Trợ lý tư vấn', [['chatbot', 'Chatbot', 'chat', () => A.data.chatOpen ? { dot: A.data.chatOpen } : null]]],
-    ['Công cụ', [['images', 'Chuẩn hoá ảnh', 'wand'], ['import', 'Nhập từ Excel', 'upload'], ['account', 'Tài khoản', 'key']]],
+    ['Công cụ', [['images', 'Chuẩn hoá ảnh', 'wand'], ['import', 'Nhập & xuất dữ liệu', 'upload'], ['account', 'Tài khoản', 'key']]],
   ];
   function renderNav() {
-    const cur = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'dashboard';
+    let cur = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'dashboard';
+    if (cur === 'prices') cur = 'products';
     $('#nav').innerHTML = NAV.map(([g, items]) => (g ? `<div class="sb__group">${g}</div>` : '') + items.map(([k, label, ic, count]) => {
       const c = count ? count() : null;
       const badge = c && typeof c === 'object' ? `<span class="sb__dot">${c.dot}</span>` : (c ? `<span class="sb__count">${c}</span>` : '');
@@ -300,14 +363,19 @@
   };
 
   /* ═════════ Sản phẩm ═════════ */
-  const FILTERS = { 'no-image': 'Chưa có ảnh', 'no-price': 'Chưa có giá', 'no-desc': 'Chưa có mô tả', 'out': 'Tạm hết hàng', 'featured': 'Nổi bật' };
+  const FILTERS = { 'no-image': 'Chưa có ảnh', 'no-price': 'Chưa có giá', 'no-dealer': 'Chưa có giá đại lý', 'diff': 'Giá web khác bảng giá', 'no-desc': 'Chưa có mô tả', 'out': 'Tạm hết hàng', 'featured': 'Nổi bật' };
   A.views.products = {
-    title: 'Sản phẩm',
+    title: 'Sản phẩm & bảng giá',
+    subtitle: 'Thông tin sản phẩm trên web kèm giá đại lý. Giá đại lý chỉ admin xem được.',
     async render(view, [cat = 'all', filter = '']) {
-      A.setActions(`<button class="btn btn--primary" id="addProduct">${icon('plus')}Thêm sản phẩm</button>`).querySelector('#addProduct').onclick = () => editProduct(null, cat !== 'all' ? cat : 'cot-vot');
+      const acts = A.setActions(`${exportButtons}<button class="btn btn--primary" id="addProduct">${icon('plus')}Thêm sản phẩm</button>`);
+      acts.querySelector('#addProduct').onclick = () => editProduct(null, cat !== 'all' ? cat : 'cot-vot');
+      bindExport(acts);
+      await A.loadPrices();
       const P = A.data.products;
+      const dealer = new Map(P.map(p => [p.id, A.dealerFor(p)]));
       const counts = Object.fromEntries(A.CATS.map(([k]) => [k, P.filter(p => p.category_slug === k).length]));
-      view.innerHTML = `
+      view.innerHTML = `${shopTabs('products')}
         <div class="toolbar">
           <div class="chips" id="catChips">${[['all', 'Tất cả', P.length], ...A.CATS.map(([k, l]) => [k, l, counts[k]])].filter(c => c[0] === 'all' || c[2]).map(([k, l, n]) => `<button class="chip${k === cat ? ' is-on' : ''}" data-cat="${k}">${l}<b>${n}</b></button>`).join('')}</div>
         </div>
@@ -317,25 +385,31 @@
           <select class="inp" id="pfilter" style="width:auto"><option value="">Mọi trạng thái</option>${Object.entries(FILTERS).map(([k, l]) => `<option value="${k}"${k === filter ? ' selected' : ''}>${l}</option>`).join('')}</select>
           <span class="spacer"></span><span class="muted small" id="pcount"></span>
         </div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:62px"></th><th>Sản phẩm</th><th class="hide-sm">Danh mục</th><th class="num">Giá</th><th>Trạng thái</th><th class="hide-sm nowrap">Cập nhật</th></tr></thead><tbody id="ptbody"></tbody></table></div>`;
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:62px"></th><th>Sản phẩm</th><th class="hide-sm">Danh mục</th><th class="num">Giá bán</th><th class="num">Giá đại lý</th><th>Trạng thái</th><th class="hide-sm nowrap">Cập nhật</th></tr></thead><tbody id="ptbody"></tbody></table></div>`;
       $('#catChips', view).onclick = (e) => { const b = e.target.closest('[data-cat]'); if (b) location.hash = '#/products/' + b.dataset.cat + (filter ? '/' + filter : ''); };
       const draw = () => {
         const q = norm($('#pq', view).value.trim()), br = $('#pbrand', view).value, f = $('#pfilter', view).value;
         const rows = P.filter(p => (cat === 'all' || p.category_slug === cat) && (!br || p.brand_slug === br) &&
           (!q || norm([p.name, p.slug, p.brand_slug, p.badge].join(' ')).includes(q)) &&
           (!f || (f === 'no-image' && !p.images.length) || (f === 'no-price' && !priceNum(p.price) && !(p.variants || []).some(v => priceNum(v.price))) ||
+            (f === 'no-dealer' && !dealer.get(p.id).some(d => d.row && d.row.dealer)) || (f === 'diff' && dealer.get(p.id).some(d => d.row && d.row.retail && d.price && d.row.retail !== d.price)) ||
             (f === 'no-desc' && !String(p.description || '').trim()) || (f === 'out' && !p.in_stock) || (f === 'featured' && p.featured)));
         $('#pcount', view).textContent = rows.length + ' sản phẩm';
         $('#ptbody', view).innerHTML = rows.length ? rows.map(p => {
           const price = fmtPrice(p.price) || ((p.variants || []).length ? 'Từ ' + fmtPrice(Math.min(...p.variants.map(v => priceNum(v.price)).filter(Boolean))) : '');
+          const dl = dealer.get(p.id).filter(d => d.row && d.row.dealer), dmin = dl.length ? Math.min(...dl.map(d => d.row.dealer)) : 0;
+          const dmax = dl.length ? Math.max(...dl.map(d => d.row.dealer)) : 0, dref = dl.find(d => d.row.dealer === dmin);
+          const off = dref && dref.price ? Math.round((1 - dmin / dref.price) * 100) : null;
+          const dealerCell = dmin ? `${dmin !== dmax ? 'Từ ' : ''}${fmtPrice(dmin)}${off !== null ? `<div class="cell-sub">${off >= 0 ? 'Chiết khấu ' + off + '%' : 'Cao hơn giá bán'}</div>` : ''}` : '<span class="muted">—</span>';
           return `<tr data-id="${esc(p.id)}">
             <td>${p.images[0] ? `<img class="thumb" src="${esc(p.images[0])}" alt="" loading="lazy">` : '<div class="thumb thumb--empty">Chưa có</div>'}</td>
             <td><div class="cell-title">${esc(p.name)}</div><div class="cell-sub">${esc(A.data.brandLabel[p.brand_slug] || '')}${(p.variants || []).length ? ` · ${p.variants.length} phiên bản` : ''}</div></td>
             <td class="hide-sm">${esc(A.catLabel(p.category_slug))}</td>
             <td class="num">${price && price !== 'Từ ' ? `<span class="price">${price}</span>` : '<span class="muted">Liên hệ</span>'}</td>
+            <td class="num">${dealerCell}</td>
             <td><div class="row" style="gap:4px">${p.in_stock ? '' : '<span class="tag tag--off">Tạm hết</span>'}${p.featured ? '<span class="tag tag--blue">Nổi bật</span>' : ''}${p.condition === 'used' ? '<span class="tag tag--warn">Đồ cũ</span>' : ''}${p.badge ? `<span class="tag">${esc(p.badge)}</span>` : ''}${p.in_stock && !p.featured && !p.badge ? '<span class="tag tag--ok">Đang bán</span>' : ''}</div></td>
             <td class="hide-sm nowrap muted small">${fmtDate(p.updated_at)}</td></tr>`;
-        }).join('') : `<tr><td colspan="6"><div class="empty"><b>Không có sản phẩm khớp</b>Thử bỏ bớt bộ lọc.</div></td></tr>`;
+        }).join('') : `<tr><td colspan="7"><div class="empty"><b>Không có sản phẩm khớp</b>Thử bỏ bớt bộ lọc.</div></td></tr>`;
       };
       ['input', 'change'].forEach(ev => view.addEventListener(ev, (e) => { if (e.target.matches('#pq,#pbrand,#pfilter')) draw(); }));
       $('#ptbody', view).onclick = (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) editProduct(P.find(p => p.id === tr.dataset.id)); };
@@ -397,6 +471,7 @@
           </div>
           <div class="row"><label class="switch"><input type="checkbox" name="in_stock"${p.in_stock ? ' checked' : ''}>Còn hàng</label><label class="switch"><input type="checkbox" name="featured"${p.featured ? ' checked' : ''}>Nổi bật ở trang chủ</label></div>
         </div>
+        ${isNew ? '' : '<div class="sect" id="dealerSect"></div>'}
         <div class="sect"><h3>Ảnh sản phẩm <small>Kéo để đổi thứ tự. Ảnh đầu tiên là ảnh chính.</small></h3><div id="imgs"></div></div>
         <div class="sect"><h3>Phiên bản <small>Màu, độ dày, kích cỡ… mỗi phiên bản có giá và ảnh riêng</small></h3><div class="stack" id="vars" style="gap:8px"></div><div><button type="button" class="btn btn--sm" id="addVar">${icon('plus')}Thêm phiên bản</button></div></div>
         <div class="sect"><h3>Thông số kỹ thuật <small>"Tốc độ", "Kiểm soát", "Độ xoáy" dạng 9.5/10 sẽ hiện thành thanh đo trên web</small></h3>
@@ -433,6 +508,39 @@
       $('#gearRow', body).hidden = f('category_slug').value !== 'do-thi-dau';
     }
     drawVars(); preview();
+    if (!isNew) A.loadPrices().then(drawDealer).catch(() => {});
+    function drawDealer() {
+      const sect = $('#dealerSect', body); if (!sect) return;
+      const list = A.dealerFor(p), rows = A.data.priceRows;
+      const brands = [...new Set(rows.map(r => r.brand))];
+      const opts = (cur) => `<option value="">— Chưa nối với dòng nào —</option>${brands.map(b => `<optgroup label="${esc(b)}">${rows.filter(r => r.brand === b).map(r => `<option value="${r.rowNum}"${cur && cur.rowNum === r.rowNum ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</optgroup>`).join('')}`;
+      sect.innerHTML = `<h3>Giá đại lý <small>Lấy từ bảng giá đại lý, không hiện trên website. Sửa xong bấm ra ngoài ô là lưu.</small></h3>
+        <div class="stack" style="gap:8px">${list.map((d, i) => `<div class="row" data-di="${i}" style="gap:8px;flex-wrap:wrap;align-items:center">
+          ${d.name ? `<b style="min-width:120px">${esc(d.name)}</b>` : ''}
+          <select class="inp" data-dlink style="flex:1;min-width:200px" aria-label="Dòng bảng giá">${opts(d.row)}</select>
+          ${d.row ? `<input class="inp" data-dprice inputmode="numeric" style="width:130px;text-align:right" aria-label="Giá đại lý" placeholder="Giá đại lý" value="${d.row.dealer ? d.row.dealer.toLocaleString('vi-VN') : ''}">
+            <span class="muted small">Bán lẻ theo bảng: ${d.row.retail ? fmtPrice(d.row.retail) : '—'}${d.price && d.row.retail && d.price !== d.row.retail ? ' · <b style="color:var(--rubber)">khác giá web ' + fmtPrice(d.price) + '</b>' : ''}</span>`
+            : `<button type="button" class="btn btn--sm" data-dnew>${icon('plus')}Thêm vào bảng giá</button>`}</div>`).join('')}</div>`;
+      sect.onchange = async (e) => {
+        const line = e.target.closest('[data-di]'); if (!line) return; const d = list[+line.dataset.di];
+        e.stopPropagation();
+        try {
+          if (e.target.matches('[data-dlink]')) { await A.setPriceLink(p, d.name, rows.find(r => r.rowNum === +e.target.value) || null); toast('Đã nối với bảng giá'); drawDealer(); }
+          else if (e.target.matches('[data-dprice]')) { const val = priceNum(e.target.value); await A.api('/api/price-list/' + d.row.rowNum, { method: 'PUT', body: { dealer: val } }); d.row.dealer = val; toast('Đã lưu giá đại lý'); drawDealer(); }
+        } catch (ex) { toast(ex.message, true); }
+      };
+      sect.oninput = (e) => e.stopPropagation();
+      sect.onclick = async (e) => {
+        const btn = e.target.closest('[data-dnew]'); if (!btn) return; const d = list[+btn.closest('[data-di]').dataset.di];
+        const dealerPrice = priceNum(window.prompt('Giá đại lý cho "' + p.name + (d.name ? ' ' + d.name : '') + '" (đồng):') || '');
+        if (!dealerPrice) return;
+        if (!d.price) { toast('Sản phẩm chưa có giá bán. Nhập giá bán và lưu trước.', true); return; }
+        try {
+          const r = await A.api('/api/price-list', { method: 'POST', body: { brand: A.data.brandLabel[p.brand_slug] || 'Khác', name: p.name + (d.name ? ' ' + d.name : ''), retail: d.price, dealer: dealerPrice, promo: '' } });
+          await A.loadPrices(true); await A.setPriceLink(p, d.name, A.data.priceRows.find(x => x.rowNum === r.rowNum) || null); toast('Đã thêm vào bảng giá'); drawDealer();
+        } catch (ex) { toast(ex.message, true); }
+      };
+    }
     body.addEventListener('input', preview);
     body.addEventListener('change', (e) => { if (e.target.matches('[data-vcolorcode]')) e.target.removeAttribute('data-unset'); preview(); });
     f('price').addEventListener('blur', () => { f('price').value = priceText(f('price').value); });
@@ -654,23 +762,27 @@
 
   /* ═════════ Bảng giá đại lý ═════════ */
   A.views.prices = {
-    title: 'Bảng giá đại lý',
-    subtitle: 'Đọc và ghi trực tiếp file bang_gia_dai_ly.xlsx. Chỉ admin xem được.',
+    title: 'Sản phẩm & bảng giá',
+    subtitle: 'Bảng giá đại lý đầy đủ, kể cả hàng chưa đăng web. Chỉ admin xem được.',
     async render(view) {
       A.setActions(`<button class="btn btn--primary" id="addPrice">${icon('plus')}Thêm dòng</button>`).querySelector('#addPrice').onclick = addPriceRow;
-      const { rows } = await A.api('/api/price-list');
-      view.innerHTML = `<div class="toolbar"><label class="search">${icon('search')}<span class="sr-only">Tìm</span><input class="inp" id="plq" type="search" placeholder="Tìm sản phẩm, hãng…"></label><span class="spacer"></span><span class="muted small">Sửa giá rồi bấm ra ngoài ô để lưu</span></div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Hãng</th><th>Sản phẩm</th><th class="num">Giá bán lẻ</th><th class="num">Giá đại lý</th><th class="num hide-sm">Chiết khấu</th><th class="hide-sm">Ghi chú</th></tr></thead><tbody id="pltb"></tbody></table></div>`;
+      await A.loadPrices(true);
+      const rows = A.data.priceAll;
+      const onWeb = new Map();
+      A.data.products.forEach(p => A.dealerFor(p).forEach(d => { if (d.row) { const l = onWeb.get(d.row.rowNum) || []; if (!l.includes(p)) l.push(p); onWeb.set(d.row.rowNum, l); } }));
+      view.innerHTML = `${shopTabs('prices')}<div class="toolbar"><label class="search">${icon('search')}<span class="sr-only">Tìm</span><input class="inp" id="plq" type="search" placeholder="Tìm sản phẩm, hãng…"></label><span class="spacer"></span><span class="muted small">Sửa giá rồi bấm ra ngoài ô để lưu</span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Hãng</th><th>Sản phẩm</th><th class="num">Giá bán lẻ</th><th class="num">Giá đại lý</th><th class="num hide-sm">Chiết khấu</th><th class="hide-sm">Trên web</th><th class="hide-sm">Ghi chú</th></tr></thead><tbody id="pltb"></tbody></table></div>`;
       const draw = () => {
         const q = norm($('#plq', view).value.trim());
         $('#pltb', view).innerHTML = rows.filter(r => !q || r.isHeader || norm(r.brand + ' ' + r.name + ' ' + r.promo).includes(q)).filter((r, i, arr) => !q || !r.isHeader || (arr[i + 1] && !arr[i + 1].isHeader)).map(r => r.isHeader
-          ? `<tr style="cursor:default;background:#F2F5F9"><td colspan="6"><b>${esc(r.name)}</b> <span class="muted small">${esc(r.promo || '')}</span></td></tr>`
+          ? `<tr style="cursor:default;background:#F2F5F9"><td colspan="7"><b>${esc(r.name)}</b> <span class="muted small">${esc(r.promo || '')}</span></td></tr>`
           : `<tr style="cursor:default" data-row="${r.rowNum}"><td class="small muted">${esc(r.brand)}</td><td>${esc(r.name)}${r.update ? ` <span class="tag">${esc(r.update)}</span>` : ''}</td>
             <td class="num"><input class="inp" style="width:120px;text-align:right" data-f="retail" inputmode="numeric" value="${r.retail ? r.retail.toLocaleString('vi-VN') : ''}"></td>
             <td class="num"><input class="inp" style="width:120px;text-align:right" data-f="dealer" inputmode="numeric" value="${r.dealer ? r.dealer.toLocaleString('vi-VN') : ''}"></td>
-            <td class="num hide-sm muted">${r.retail && r.dealer ? Math.round((1 - r.dealer / r.retail) * 100) + '%' : ''}</td><td class="hide-sm small">${esc(r.promo)}</td></tr>`).join('');
+            <td class="num hide-sm muted">${r.retail && r.dealer ? Math.round((1 - r.dealer / r.retail) * 100) + '%' : ''}</td><td class="hide-sm small">${(onWeb.get(r.rowNum) || []).map(p => `<a href="#/products" data-open="${esc(p.id)}">${esc(p.name)}</a>`).join(', ') || '<span class="muted">Chưa đăng</span>'}</td><td class="hide-sm small">${esc(r.promo)}</td></tr>`).join('');
       };
       $('#plq', view).addEventListener('input', draw);
+      $('#pltb', view).addEventListener('click', (e) => { const a = e.target.closest('[data-open]'); if (!a) return; e.preventDefault(); const p = A.data.products.find(x => x.id === a.dataset.open); if (p) editProduct(p); });
       $('#pltb', view).addEventListener('change', async (e) => {
         const inp = e.target.closest('[data-f]'); if (!inp) return;
         const rowNum = +inp.closest('tr').dataset.row, r = rows.find(x => x.rowNum === rowNum);
@@ -700,12 +812,14 @@
 
   /* ═════════ Nhập Excel ═════════ */
   A.views.import = {
-    title: 'Nhập sản phẩm từ Excel',
+    title: 'Nhập & xuất dữ liệu',
     render(view) {
       view.innerHTML = `<div class="cards"><section class="card"><h2>1. Tải file mẫu</h2><p class="sub">Điền mỗi sản phẩm một dòng theo đúng cột trong file mẫu.</p><a class="btn" href="/api/download-template" download>${icon('upload')}Tải file mẫu .xlsx</a></section>
         <section class="card"><h2>2. Tải file đã điền lên</h2><p class="sub">Sản phẩm trùng tên trong cùng danh mục sẽ được bỏ qua.</p>
           <div class="row"><input type="file" id="xlsx" accept=".xlsx" class="inp" style="max-width:320px"><button class="btn btn--primary" id="doImport">Nhập dữ liệu</button></div></section></div>
+        <div class="cards" style="margin-top:16px"><section class="card" id="exportCard"><h2>Sao lưu dữ liệu</h2><p class="sub">Excel để xem và in. JSON chứa toàn bộ sản phẩm, combo, bài viết để khôi phục khi cần.</p><div class="row">${exportButtons}</div></section></div>
         <div id="importResult" style="margin-top:16px"></div>`;
+      bindExport(view);
       $('#doImport', view).onclick = async (e) => {
         const file = $('#xlsx', view).files[0]; if (!file) { toast('Chọn file .xlsx trước', true); return; }
         const fd = new FormData(); fd.append('file', file);

@@ -1,0 +1,1494 @@
+{
+ "note": "Giá tham khảo thu thập 07/12/2026. Mỗi nguồn lấy giá thấp nhất của đúng mẫu; có nguồn trong nước thì chỉ dùng nguồn trong nước (tối đa 5), không có mới quy đổi giá quốc tế (EUR 28.194, USD 26.063, AUD 17.158). Làm tròn 10.000₫ (dưới 1 triệu) hoặc 50.000₫.",
+ "products": {
+  "alexis-lebrun-all-plus": {
+   "name": "ALEXIS LEBRUN ALL+",
+   "brand": "tibhar",
+   "price": 1400000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1209517
+    },
+    {
+     "s": "contra.de",
+     "p": 1632424
+    }
+   ]
+  },
+  "felix-lebrun-all": {
+   "name": "FÉLIX LEBRUN ALL",
+   "brand": "tibhar",
+   "price": 1350000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1153129
+    },
+    {
+     "s": "contra.de",
+     "p": 1547843
+    }
+   ]
+  },
+  "darko-jorgic-infinity-carbon": {
+   "name": "DARKO JORGIC INFINITY CARBON",
+   "brand": "tibhar",
+   "price": 3800000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "hoachau.vn",
+     "p": 3800000
+    }
+   ]
+  },
+  "alvaro-robles-estoque": {
+   "name": "ÁLVARO ROBLES ESTOQUE",
+   "brand": "tibhar",
+   "price": 3800000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 2816567
+    },
+    {
+     "s": "contra.de",
+     "p": 4790137
+    }
+   ]
+  },
+  "ak-23": {
+   "name": "AK 23",
+   "brand": "tibhar",
+   "price": 5100000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 4818331
+    },
+    {
+     "s": "contra.de",
+     "p": 5354014
+    }
+   ]
+  },
+  "oh-junsung": {
+   "name": "OH JUNSUNG",
+   "brand": "tibhar",
+   "price": 3800000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "hoachau.vn",
+     "p": 3800000
+    }
+   ]
+  },
+  "mk-all": {
+   "name": "MK ALL",
+   "brand": "tibhar",
+   "price": 1350000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1265904
+    },
+    {
+     "s": "contra.de",
+     "p": 1406874
+    }
+   ]
+  },
+  "mk-junior": {
+   "name": "MK JUNIOR",
+   "brand": "tibhar",
+   "price": 1050000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 983966
+    },
+    {
+     "s": "contra.de",
+     "p": 1096741
+    }
+   ]
+  },
+  "fortino-force": {
+   "name": "FORTINO FORCE",
+   "brand": "tibhar",
+   "price": 2250000,
+   "how": "bảng giá của shop",
+   "sources": [
+    {
+     "s": "bảng giá đại lý (giá bán lẻ)",
+     "p": 2250000
+    }
+   ]
+  },
+  "fortino-performance": {
+   "name": "FORTINO PERFORMANCE",
+   "brand": "tibhar",
+   "price": 2250000,
+   "how": "bảng giá của shop",
+   "sources": [
+    {
+     "s": "bảng giá đại lý (giá bán lẻ)",
+     "p": 2250000
+    }
+   ]
+  },
+  "fortino-pro": {
+   "name": "FORTINO PRO",
+   "brand": "tibhar",
+   "price": 4600000,
+   "how": "bảng giá của shop",
+   "sources": [
+    {
+     "s": "bảng giá đại lý (giá bán lẻ)",
+     "p": 4600000
+    }
+   ]
+  },
+  "fortino-pro-dc-inside": {
+   "name": "FORTINO PRO DC INSIDE",
+   "brand": "tibhar",
+   "price": 5050000,
+   "how": "1 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "contra.de",
+     "p": 5072075
+    }
+   ]
+  },
+  "balsa-def-25": {
+   "name": "BALSA DEF 25",
+   "brand": "tibhar",
+   "price": 1450000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1378680
+    },
+    {
+     "s": "contra.de",
+     "p": 1547843
+    }
+   ]
+  },
+  "balsa-allround-50": {
+   "name": "BALSA ALLROUND 50",
+   "brand": "tibhar",
+   "price": 1150000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1153129
+    },
+    {
+     "s": "contra.de",
+     "p": 1153129
+    }
+   ]
+  },
+  "balsa-fibre-off-60": {
+   "name": "BALSA FIBRE OFF 60",
+   "brand": "tibhar",
+   "price": 1450000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1378680
+    },
+    {
+     "s": "contra.de",
+     "p": 1547843
+    }
+   ]
+  },
+  "balsa-fibretec-75": {
+   "name": "BALSA FIBRETEC 75",
+   "brand": "tibhar",
+   "price": 1550000,
+   "how": "1 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "contra.de",
+     "p": 1547843
+    }
+   ]
+  },
+  "samsonov-force-pro": {
+   "name": "SAMSONOV FORCE PRO",
+   "brand": "tibhar",
+   "price": 1350000,
+   "how": "5 nguồn",
+   "sources": [
+    {
+     "s": "bongbanpanda.com",
+     "p": 1250000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 1250000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 1400000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 1400000
+    },
+    {
+     "s": "hoachau.vn",
+     "p": 1430000
+    }
+   ]
+  },
+  "iv-l": {
+   "name": "IV-L",
+   "brand": "tibhar",
+   "price": 1100000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1068547
+    },
+    {
+     "s": "contra.de",
+     "p": 1181323
+    }
+   ]
+  },
+  "iv-l-balsa": {
+   "name": "IV-L BALSA",
+   "brand": "tibhar",
+   "price": 1150000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1096741
+    },
+    {
+     "s": "contra.de",
+     "p": 1209517
+    }
+   ]
+  },
+  "iv-l-light-contact": {
+   "name": "IV-L LIGHT CONTACT",
+   "brand": "tibhar",
+   "price": 1100000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1068547
+    },
+    {
+     "s": "contra.de",
+     "p": 1181323
+    }
+   ]
+  },
+  "tibhar-iv-s": {
+   "name": "IV-S",
+   "brand": "tibhar",
+   "price": 1100000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1068547
+    },
+    {
+     "s": "contra.de",
+     "p": 1181323
+    }
+   ]
+  },
+  "rapid-carbon-light": {
+   "name": "RAPID CARBON LIGHT",
+   "brand": "tibhar",
+   "price": 1550000,
+   "how": "2 nguồn",
+   "sources": [
+    {
+     "s": "bongbanpanda.com",
+     "p": 1550000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 1550000
+    }
+   ]
+  },
+  "samsonov-carbon": {
+   "name": "SAMSONOV CARBON",
+   "brand": "tibhar",
+   "price": 1480000,
+   "how": "bảng giá của shop",
+   "sources": [
+    {
+     "s": "bảng giá đại lý (giá bán lẻ)",
+     "p": 1480000
+    }
+   ]
+  },
+  "samsonov-alpha": {
+   "name": "SAMSONOV ALPHA",
+   "brand": "tibhar",
+   "price": 1150000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1096741
+    },
+    {
+     "s": "contra.de",
+     "p": 1209517
+    }
+   ]
+  },
+  "techno-power-contact": {
+   "name": "TECHNO POWER CONTACT",
+   "brand": "tibhar",
+   "price": 1200000,
+   "how": "1 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "contra.de",
+     "p": 1209517
+    }
+   ]
+  },
+  "samsonov-premium-contact": {
+   "name": "SAMSONOV PREMIUM CONTACT",
+   "brand": "tibhar",
+   "price": 1200000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1124935
+    },
+    {
+     "s": "contra.de",
+     "p": 1265904
+    }
+   ]
+  },
+  "stratus-powerwood": {
+   "name": "STRATUS POWERWOOD",
+   "brand": "tibhar",
+   "price": 1250000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1395596
+    },
+    {
+     "s": "contra.de",
+     "p": 1153129
+    }
+   ]
+  },
+  "stratus-powerdefense": {
+   "name": "STRATUS POWERDEFENSE",
+   "brand": "tibhar",
+   "price": 1350000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1265904
+    },
+    {
+     "s": "contra.de",
+     "p": 1406874
+    }
+   ]
+  },
+  "chila-off": {
+   "name": "CHILA OFF",
+   "brand": "tibhar",
+   "price": 1200000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1153129
+    },
+    {
+     "s": "contra.de",
+     "p": 1294098
+    }
+   ]
+  },
+  "li-qian": {
+   "name": "LI QIAN",
+   "brand": "tibhar",
+   "price": 2800000,
+   "how": "1 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "contra.de",
+     "p": 2816567
+    }
+   ]
+  },
+  "allround-classic": {
+   "name": "ALLROUND CLASSIC",
+   "brand": "tibhar",
+   "price": 1400000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1096741
+    },
+    {
+     "s": "contra.de",
+     "p": 1688812
+    }
+   ]
+  },
+  "nimbus-all": {
+   "name": "NIMBUS ALL",
+   "brand": "tibhar",
+   "price": 1000000,
+   "how": "2 nguồn",
+   "sources": [
+    {
+     "s": "bongbanpanda.com",
+     "p": 1000000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 1000000
+    }
+   ]
+  },
+  "co-s-3": {
+   "name": "CO-S-3",
+   "brand": "tibhar",
+   "price": 0,
+   "how": "",
+   "sources": []
+  },
+  "defense-plus": {
+   "name": "DEFENSE PLUS",
+   "brand": "tibhar",
+   "price": 1100000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 927578
+    },
+    {
+     "s": "contra.de",
+     "p": 1265904
+    }
+   ]
+  },
+  "tibhar-champ": {
+   "name": "CHAMP",
+   "brand": "tibhar",
+   "price": 650000,
+   "how": "1 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "contra.de",
+     "p": 645639
+    }
+   ]
+  },
+  "tibhar-match": {
+   "name": "MATCH",
+   "brand": "tibhar",
+   "price": 0,
+   "how": "",
+   "sources": []
+  },
+  "tibhar-smash": {
+   "name": "SMASH",
+   "brand": "tibhar",
+   "price": 0,
+   "how": "",
+   "sources": []
+  },
+  "samsonov-premium-junior": {
+   "name": "SAMSONOV PREMIUM JUNIOR",
+   "brand": "tibhar",
+   "price": 980000,
+   "how": "1 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "contra.de",
+     "p": 983966
+    }
+   ]
+  },
+  "tibhar-infinity": {
+   "name": "Infinity",
+   "brand": "tibhar",
+   "variants": {
+    "Infinity MX-P": {
+     "price": 1850000,
+     "how": "2 nguồn (quốc tế, quy đổi)",
+     "sources": [
+      {
+       "s": "schoeler-micke.de",
+       "p": 1829781
+      },
+      {
+       "s": "contra.de",
+       "p": 1829781
+      }
+     ]
+    },
+    "Infinity MX-S": {
+     "price": 2100000,
+     "how": "2 nguồn (quốc tế, quy đổi)",
+     "sources": [
+      {
+       "s": "schoeler-micke.de",
+       "p": 2111720
+      },
+      {
+       "s": "contra.de",
+       "p": 2111720
+      }
+     ]
+    }
+   }
+  },
+  "hybrid-k1-european-version": {
+   "name": "Hybrid K1 European Version",
+   "brand": "tibhar",
+   "price": 1050000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban24h.com",
+     "p": 1050000
+    }
+   ]
+  },
+  "tibhar-rapid": {
+   "name": "Rapid",
+   "brand": "tibhar",
+   "variants": {
+    "Rapid": {
+     "price": 480000,
+     "how": "2 nguồn",
+     "sources": [
+      {
+       "s": "bongbanpanda.com",
+       "p": 480000
+      },
+      {
+       "s": "bongbanvietnam.vn",
+       "p": 480000
+      }
+     ]
+    },
+    "Rapid Soft": {
+     "price": 480000,
+     "how": "4 nguồn",
+     "sources": [
+      {
+       "s": "bongbanpanda.com",
+       "p": 480000
+      },
+      {
+       "s": "bongbanvietnam.vn",
+       "p": 480000
+      },
+      {
+       "s": "bongban3t.com",
+       "p": 470000
+      },
+      {
+       "s": "bongbanhadong.vn",
+       "p": 470000
+      }
+     ]
+    }
+   }
+  },
+  "vari-spin": {
+   "name": "Vari Spin",
+   "brand": "tibhar",
+   "price": 900000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 758415
+    },
+    {
+     "s": "contra.de",
+     "p": 1040353
+    }
+   ]
+  },
+  "speedy-spin": {
+   "name": "Speedy Spin",
+   "brand": "tibhar",
+   "price": 1100000,
+   "how": "2 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "schoeler-micke.de",
+     "p": 1124935
+    },
+    {
+     "s": "contra.de",
+     "p": 1124935
+    }
+   ]
+  },
+  "tibhar-game": {
+   "name": "Game",
+   "brand": "tibhar",
+   "price": 0,
+   "how": "",
+   "sources": []
+  },
+  "tibhar-legend": {
+   "name": "Legend",
+   "brand": "tibhar",
+   "price": 0,
+   "how": "",
+   "sources": []
+  },
+  "speedy-soft": {
+   "name": "Speedy Soft",
+   "brand": "tibhar",
+   "variants": {
+    "Speedy Soft": {
+     "price": 1100000,
+     "how": "2 nguồn (quốc tế, quy đổi)",
+     "sources": [
+      {
+       "s": "schoeler-micke.de",
+       "p": 1096741
+      },
+      {
+       "s": "contra.de",
+       "p": 1096741
+      }
+     ]
+    },
+    "Speedy Soft D.TecS": {
+     "price": 1100000,
+     "how": "1 nguồn",
+     "sources": [
+      {
+       "s": "hoachau.vn",
+       "p": 1090000
+      }
+     ]
+    },
+    "Speedy Soft MY": {
+     "price": 1150000,
+     "how": "1 nguồn",
+     "sources": [
+      {
+       "s": "hoachau.vn",
+       "p": 1150000
+      }
+     ]
+    }
+   }
+  },
+  "super-defense-40": {
+   "name": "Super Defense 40",
+   "brand": "tibhar",
+   "variants": {
+    "Super Defense 40": {
+     "price": 1300000,
+     "how": "2 nguồn (quốc tế, quy đổi)",
+     "sources": [
+      {
+       "s": "schoeler-micke.de",
+       "p": 1124935
+      },
+      {
+       "s": "contra.de",
+       "p": 1491455
+      }
+     ]
+    },
+    "Super Defense 40 Soft": {
+     "price": 1500000,
+     "how": "2 nguồn (quốc tế, quy đổi)",
+     "sources": [
+      {
+       "s": "schoeler-micke.de",
+       "p": 1491455
+      },
+      {
+       "s": "contra.de",
+       "p": 1491455
+      }
+     ]
+    }
+   }
+  },
+  "learn-spin": {
+   "name": "Learn Spin",
+   "brand": "tibhar",
+   "price": 0,
+   "how": "",
+   "sources": []
+  },
+  "tibhar-norm": {
+   "name": "Norm",
+   "brand": "tibhar",
+   "price": 0,
+   "how": "",
+   "sources": []
+  },
+  "timo-boll-j": {
+   "name": "Timo Boll J",
+   "brand": "butterfly",
+   "price": 1000000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "dungcubongban.vn",
+     "p": 1000000
+    }
+   ]
+  },
+  "tb5-alpha": {
+   "name": "TB5α",
+   "brand": "butterfly",
+   "price": 0,
+   "how": "",
+   "sources": []
+  },
+  "xstar-v": {
+   "name": "Xstar V",
+   "brand": "butterfly",
+   "price": 750000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 750000
+    }
+   ]
+  },
+  "innershield-layer-zlf": {
+   "name": "Innershield Layer ZLF",
+   "brand": "butterfly",
+   "price": 4200000,
+   "how": "2 nguồn",
+   "sources": [
+    {
+     "s": "bongban24h.com",
+     "p": 4200000
+    },
+    {
+     "s": "bongban.asia",
+     "p": 4200000
+    }
+   ]
+  },
+  "diode-v": {
+   "name": "Diode V",
+   "brand": "butterfly",
+   "price": 1450000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 1450000
+    }
+   ]
+  },
+  "sriver": {
+   "name": "Sriver",
+   "brand": "butterfly",
+   "variants": {
+    "Sriver": {
+     "price": 630000,
+     "how": "5 nguồn",
+     "sources": [
+      {
+       "s": "bongbanpanda.com",
+       "p": 650000
+      },
+      {
+       "s": "bongbanvietnam.vn",
+       "p": 650000
+      },
+      {
+       "s": "bongban24h.com",
+       "p": 650000
+      },
+      {
+       "s": "tmsport.vn",
+       "p": 650000
+      },
+      {
+       "s": "bongban3t.com",
+       "p": 550000
+      }
+     ]
+    },
+    "Sriver EL": {
+     "price": 610000,
+     "how": "5 nguồn",
+     "sources": [
+      {
+       "s": "bongbanpanda.com",
+       "p": 650000
+      },
+      {
+       "s": "bongbanvietnam.vn",
+       "p": 650000
+      },
+      {
+       "s": "bongban24h.com",
+       "p": 650000
+      },
+      {
+       "s": "bongban3t.com",
+       "p": 550000
+      },
+      {
+       "s": "bongbanhadong.vn",
+       "p": 550000
+      }
+     ]
+    }
+   }
+  },
+  "impartial": {
+   "name": "Impartial",
+   "brand": "butterfly",
+   "variants": {
+    "Impartial XS": {
+     "price": 900000,
+     "how": "1 nguồn",
+     "sources": [
+      {
+       "s": "bongban.asia",
+       "p": 900000
+      }
+     ]
+    },
+    "Impartial XB": {
+     "price": 1050000,
+     "how": "3 nguồn",
+     "sources": [
+      {
+       "s": "bongban3t.com",
+       "p": 1100000
+      },
+      {
+       "s": "bongbanhadong.vn",
+       "p": 1100000
+      },
+      {
+       "s": "bongban.asia",
+       "p": 900000
+      }
+     ]
+    }
+   }
+  },
+  "ilius": {
+   "name": "Ilius",
+   "brand": "butterfly",
+   "variants": {
+    "Ilius B": {
+     "price": 600000,
+     "how": "5 nguồn",
+     "sources": [
+      {
+       "s": "bongbanpanda.com",
+       "p": 600000
+      },
+      {
+       "s": "bongbanvietnam.vn",
+       "p": 600000
+      },
+      {
+       "s": "bongban24h.com",
+       "p": 600000
+      },
+      {
+       "s": "bongban3t.com",
+       "p": 600000
+      },
+      {
+       "s": "bongbanhadong.vn",
+       "p": 600000
+      }
+     ]
+    },
+    "Ilius S": {
+     "price": 590000,
+     "how": "5 nguồn",
+     "sources": [
+      {
+       "s": "bongbanpanda.com",
+       "p": 600000
+      },
+      {
+       "s": "bongbanvietnam.vn",
+       "p": 600000
+      },
+      {
+       "s": "bongban24h.com",
+       "p": 600000
+      },
+      {
+       "s": "bongbanhadong.vn",
+       "p": 600000
+      },
+      {
+       "s": "bongban3t.com",
+       "p": 530000
+      }
+     ]
+    }
+   }
+  },
+  "feint": {
+   "name": "Feint",
+   "brand": "butterfly",
+   "variants": {
+    "Feint Long III": {
+     "price": 600000,
+     "how": "1 nguồn",
+     "sources": [
+      {
+       "s": "bongbanpanda.com",
+       "p": 600000
+      }
+     ]
+    },
+    "Feint Long II": {
+     "price": 600000,
+     "how": "3 nguồn",
+     "sources": [
+      {
+       "s": "bongbanpanda.com",
+       "p": 600000
+      },
+      {
+       "s": "bongbanvietnam.vn",
+       "p": 600000
+      },
+      {
+       "s": "bongban24h.com",
+       "p": 600000
+      }
+     ]
+    },
+    "Feint Soft": {
+     "price": 420000,
+     "how": "1 nguồn",
+     "sources": [
+      {
+       "s": "bongban.asia",
+       "p": 420000
+      }
+     ]
+    },
+    "Feint OX": {
+     "price": 380000,
+     "how": "1 nguồn",
+     "sources": [
+      {
+       "s": "bongban.asia",
+       "p": 380000
+      }
+     ]
+    }
+   }
+  },
+  "bugller": {
+   "name": "Bugller",
+   "brand": "butterfly",
+   "price": 850000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 850000
+    }
+   ]
+  },
+  "flextra": {
+   "name": "Flextra",
+   "brand": "butterfly",
+   "price": 610000,
+   "how": "5 nguồn",
+   "sources": [
+    {
+     "s": "bongbanpanda.com",
+     "p": 650000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 650000
+    },
+    {
+     "s": "bongban24h.com",
+     "p": 650000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 550000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 550000
+    }
+   ]
+  },
+  "tackiness-chop": {
+   "name": "Tackiness Chop",
+   "brand": "butterfly",
+   "price": 630000,
+   "how": "5 nguồn",
+   "sources": [
+    {
+     "s": "bongbanpanda.com",
+     "p": 650000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 650000
+    },
+    {
+     "s": "bongban24h.com",
+     "p": 650000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 650000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 550000
+    }
+   ]
+  },
+  "challenger-attack": {
+   "name": "Challenger Attack",
+   "brand": "butterfly",
+   "price": 650000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 650000
+    }
+   ]
+  },
+  "speedy-p-o": {
+   "name": "Speedy P.O.",
+   "brand": "butterfly",
+   "price": 700000,
+   "how": "3 nguồn",
+   "sources": [
+    {
+     "s": "bongban24h.com",
+     "p": 700000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 700000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 700000
+    }
+   ]
+  },
+  "orthodox-dx": {
+   "name": "Orthodox DX",
+   "brand": "butterfly",
+   "price": 350000,
+   "how": "3 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "megaspin.net",
+     "p": 390684
+    },
+    {
+     "s": "shop.butterflyonline.com",
+     "p": 182180
+    },
+    {
+     "s": "butterflyaustralia.com",
+     "p": 463266
+    }
+   ]
+  },
+  "super-anti": {
+   "name": "Super Anti",
+   "brand": "butterfly",
+   "price": 550000,
+   "how": "5 nguồn",
+   "sources": [
+    {
+     "s": "bongbanpanda.com",
+     "p": 550000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 550000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 550000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 550000
+    },
+    {
+     "s": "bongban.asia",
+     "p": 550000
+    }
+   ]
+  },
+  "lim-jonghoon-advance": {
+   "name": "Lim Jonghoon Advance",
+   "brand": "butterfly",
+   "price": 3000000,
+   "how": "2 nguồn",
+   "sources": [
+    {
+     "s": "bongban24h.com",
+     "p": 3000000
+    },
+    {
+     "s": "bongban.asia",
+     "p": 3000000
+    }
+   ]
+  },
+  "diode-pro": {
+   "name": "Diode Pro",
+   "brand": "butterfly",
+   "price": 1500000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 1500000
+    }
+   ]
+  },
+  "mizutani-jun-major": {
+   "name": "Mizutani Jun Major",
+   "brand": "butterfly",
+   "price": 1100000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 1100000
+    }
+   ]
+  },
+  "hadraw-5": {
+   "name": "Hadraw 5",
+   "brand": "butterfly",
+   "price": 1500000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 1500000
+    }
+   ]
+  },
+  "falcima": {
+   "name": "Falcima",
+   "brand": "butterfly",
+   "price": 1300000,
+   "how": "5 nguồn",
+   "sources": [
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 1350000
+    },
+    {
+     "s": "bongban24h.com",
+     "p": 1400000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 1250000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 1250000
+    },
+    {
+     "s": "bongban.asia",
+     "p": 1250000
+    }
+   ]
+  },
+  "innerforce-layer-alc-s": {
+   "name": "Innerforce Layer ALC.S",
+   "brand": "butterfly",
+   "price": 4300000,
+   "how": "1 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "megaspin.net",
+     "p": 4300134
+    }
+   ]
+  },
+  "freitas-alc": {
+   "name": "Freitas ALC",
+   "brand": "butterfly",
+   "price": 3300000,
+   "how": "5 nguồn",
+   "sources": [
+    {
+     "s": "bongban24h.com",
+     "p": 3500000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 3500000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 3500000
+    },
+    {
+     "s": "bongbanpanda.com",
+     "p": 3000000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 3000000
+    }
+   ]
+  },
+  "revoldia-cnf": {
+   "name": "Revoldia CNF",
+   "brand": "butterfly",
+   "price": 5900000,
+   "how": "5 nguồn",
+   "sources": [
+    {
+     "s": "bongbanpanda.com",
+     "p": 5900000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 5900000
+    },
+    {
+     "s": "bongban24h.com",
+     "p": 5900000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 5900000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 5900000
+    }
+   ]
+  },
+  "timo-boll-spirit": {
+   "name": "Timo Boll Spirit",
+   "brand": "butterfly",
+   "price": 2950000,
+   "how": "3 nguồn",
+   "sources": [
+    {
+     "s": "bongban3t.com",
+     "p": 3200000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 3200000
+    },
+    {
+     "s": "bongban.asia",
+     "p": 2400000
+    }
+   ]
+  },
+  "timo-boll-caf": {
+   "name": "Timo Boll CAF",
+   "brand": "butterfly",
+   "price": 1450000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 1450000
+    }
+   ]
+  },
+  "timo-boll-tj": {
+   "name": "Timo Boll TJ",
+   "brand": "butterfly",
+   "price": 1450000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 1450000
+    }
+   ]
+  },
+  "sk-carbon": {
+   "name": "SK Carbon",
+   "brand": "butterfly",
+   "price": 1500000,
+   "how": "5 nguồn",
+   "sources": [
+    {
+     "s": "bongbanpanda.com",
+     "p": 1500000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 1500000
+    },
+    {
+     "s": "bongban24h.com",
+     "p": 1500000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 1500000
+    },
+    {
+     "s": "bongban.asia",
+     "p": 1500000
+    }
+   ]
+  },
+  "kumpuru": {
+   "name": "Kumpuru",
+   "brand": "butterfly",
+   "price": 0,
+   "how": "",
+   "sources": []
+  },
+  "sk7-classic": {
+   "name": "SK7 Classic",
+   "brand": "butterfly",
+   "price": 1350000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 1350000
+    }
+   ]
+  },
+  "korbel-sk7": {
+   "name": "Korbel SK7",
+   "brand": "butterfly",
+   "price": 2600000,
+   "how": "1 nguồn (quốc tế, quy đổi)",
+   "sources": [
+    {
+     "s": "shop.butterflyonline.com",
+     "p": 2579976
+    }
+   ]
+  },
+  "petr-korbel": {
+   "name": "Petr Korbel",
+   "brand": "butterfly",
+   "price": 1250000,
+   "how": "5 nguồn",
+   "sources": [
+    {
+     "s": "bongbanpanda.com",
+     "p": 1250000
+    },
+    {
+     "s": "bongbanvietnam.vn",
+     "p": 1250000
+    },
+    {
+     "s": "bongban24h.com",
+     "p": 1250000
+    },
+    {
+     "s": "bongban3t.com",
+     "p": 1250000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 1250000
+    }
+   ]
+  },
+  "maze-advance": {
+   "name": "Maze Advance",
+   "brand": "butterfly",
+   "price": 1200000,
+   "how": "3 nguồn",
+   "sources": [
+    {
+     "s": "bongban3t.com",
+     "p": 1200000
+    },
+    {
+     "s": "bongbanhadong.vn",
+     "p": 1200000
+    },
+    {
+     "s": "bongban.asia",
+     "p": 1200000
+    }
+   ]
+  },
+  "primorac": {
+   "name": "Primorac",
+   "brand": "butterfly",
+   "price": 1350000,
+   "how": "1 nguồn",
+   "sources": [
+    {
+     "s": "bongban.asia",
+     "p": 1350000
+    }
+   ]
+  }
+ }
+}
