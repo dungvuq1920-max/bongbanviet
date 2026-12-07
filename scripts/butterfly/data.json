@@ -1,0 +1,2076 @@
+[
+ {
+  "kind": "blade",
+  "id": "37441",
+  "url": "https://www.butterfly-global.com/en/products/detail/37441.html",
+  "name": "Lim Jonghoon Advance",
+  "headline": "Moderate speed and enhanced control with larger blade head",
+  "specs": {
+   "Name": "Lim Jonghoon Advance",
+   "Code": "FL: 37441",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.4",
+   "Vibration property": "10.2",
+   "Structure": "5-ply wood + 2 Arylate-Carbon",
+   "Thickness": "6.2 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×25×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37441-01.webp",
+   "/images/products/bf-37441-02.webp",
+   "/images/products/bf-37441-03.webp",
+   "/images/products/bf-37441-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37361",
+  "url": "https://www.butterfly-global.com/en/products/detail/37361.html",
+  "name": "Outerforce ZLC",
+  "headline": "Potential power and excellent control",
+  "specs": {
+   "Name": "Outerforce ZLC",
+   "Code": "FL: 37361, ST: 37364, AN: 37362",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.3",
+   "Vibration property": "11.1",
+   "Structure": "5-ply wood + 2 ZL-Carbon",
+   "Thickness": "5.9 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm / AN: 100×25×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37361-01.webp",
+   "/images/products/bf-37361-02.webp",
+   "/images/products/bf-37361-03.webp",
+   "/images/products/bf-37361-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37341",
+  "url": "https://www.butterfly-global.com/en/products/detail/37341.html",
+  "name": "Outerforce ALC",
+  "headline": "Moderate bounce and excellent control",
+  "specs": {
+   "Name": "Outerforce ALC",
+   "Code": "FL: 37341, ST: 37344, AN: 37342",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.4",
+   "Vibration property": "10.4",
+   "Structure": "5-ply wood + 2 Arylate-Carbon",
+   "Thickness": "6.2 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm / AN: 100×25×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37341-01.webp",
+   "/images/products/bf-37341-02.webp",
+   "/images/products/bf-37341-03.webp",
+   "/images/products/bf-37341-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37351",
+  "url": "https://www.butterfly-global.com/en/products/detail/37351.html",
+  "name": "Outerforce CAF",
+  "headline": "Excellent control",
+  "specs": {
+   "Name": "Outerforce CAF",
+   "Code": "FL: 37351, ST: 37354, AN: 37352",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.3",
+   "Vibration property": "9.1",
+   "Structure": "5-ply wood + 2 CA-Fiber",
+   "Thickness": "6.3 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm / AN: 100×25×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37351-01.webp",
+   "/images/products/bf-37351-02.webp",
+   "/images/products/bf-37351-03.webp",
+   "/images/products/bf-37351-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37331",
+  "url": "https://www.butterfly-global.com/en/products/detail/37331.html",
+  "name": "Harimoto Tomokazu Innerforce Super ALC",
+  "headline": "Tomokazu & Miwa Harimoto’s blade, with excellent balance of high speed and stability",
+  "specs": {
+   "Name": "Harimoto Tomokazu Innerforce Super ALC",
+   "Code": "FL: 37331, ST: 37334",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.4",
+   "Vibration property": "9.5",
+   "Structure": "5-ply wood + 2 Super ALC [Innerfiber]",
+   "Thickness": "5.9 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37331-01.webp",
+   "/images/products/bf-37331-02.webp",
+   "/images/products/bf-37331-03.webp",
+   "/images/products/bf-37331-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37101",
+  "url": "https://www.butterfly-global.com/en/products/detail/37101.html",
+  "name": "Diode Pro",
+  "headline": "A well-balanced defensive blade",
+  "specs": {
+   "Name": "Diode Pro",
+   "Code": "FL: 37101, ST: 37104",
+   "Type": "Defensive shakehand",
+   "Reaction property": "9.6",
+   "Vibration property": "7.0",
+   "Structure": "5-ply wood",
+   "Thickness": "5.5 mm",
+   "Head size": "165×156 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37101-01.webp",
+   "/images/products/bf-37101-02.webp",
+   "/images/products/bf-37101-03.webp",
+   "/images/products/bf-37101-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37281",
+  "url": "https://www.butterfly-global.com/en/products/detail/37281.html",
+  "name": "Mizutani Jun Major",
+  "headline": "An introductory blade Jun Mizutani supervised",
+  "specs": {
+   "Name": "Mizutani Jun Major",
+   "Code": "FL: 37281",
+   "Type": "Offensive shakehand",
+   "Reaction property": "9.4",
+   "Vibration property": "8.0",
+   "Structure": "5-ply wood",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37281-01.webp",
+   "/images/products/bf-37281-02.webp",
+   "/images/products/bf-37281-03.webp",
+   "/images/products/bf-37281-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37181",
+  "url": "https://www.butterfly-global.com/en/products/detail/37181.html",
+  "name": "Hadraw 5",
+  "headline": "Bouncy and easy to create spin",
+  "specs": {
+   "Name": "Hadraw 5",
+   "Code": "FL: 37181, ST: 37184",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.7",
+   "Vibration property": "9.3",
+   "Structure": "5-ply wood",
+   "Thickness": "5.9 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37181-01.webp",
+   "/images/products/bf-37181-02.webp",
+   "/images/products/bf-37181-03.webp",
+   "/images/products/bf-37181-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37191",
+  "url": "https://www.butterfly-global.com/en/products/detail/37191.html",
+  "name": "Viscaria Super ALC",
+  "headline": "The first blade equipped with Super Arylate-Carbon",
+  "specs": {
+   "Name": "Viscaria Super ALC",
+   "Code": "FL: 37191, ST: 37194",
+   "Type": "Offensive shakehand",
+   "Reaction property": "12.1",
+   "Vibration property": "10.1",
+   "Structure": "5-ply wood + 2 Super Arylate-Carbon",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37191-01.webp",
+   "/images/products/bf-37191-02.webp",
+   "/images/products/bf-37191-03.webp",
+   "/images/products/bf-37191-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37111",
+  "url": "https://www.butterfly-global.com/en/products/detail/37111.html",
+  "name": "Falcima",
+  "headline": "Designed with a good balance of bounce, stability and weight",
+  "specs": {
+   "Name": "Falcima",
+   "Code": "FL: 37111",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.9",
+   "Vibration property": "9.7",
+   "Structure": "5-ply wood",
+   "Thickness": "6.0 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37111-01.webp",
+   "/images/products/bf-37111-02.webp",
+   "/images/products/bf-37111-03.webp",
+   "/images/products/bf-37111-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37221",
+  "url": "https://www.butterfly-global.com/en/products/detail/37221.html",
+  "name": "Fan Zhendong ALC",
+  "headline": "A blade structure used by many top players including Fan Zhendong",
+  "specs": {
+   "Name": "Fan Zhendong ALC",
+   "Code": "FL: 37221, ST: 37224",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.8",
+   "Vibration property": "10.3",
+   "Structure": "5-ply wood + 2 Arylate-Carbon",
+   "Thickness": "5.8 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37221-01.webp",
+   "/images/products/bf-37221-02.webp",
+   "/images/products/bf-37221-03.webp",
+   "/images/products/bf-37221-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37241",
+  "url": "https://www.butterfly-global.com/en/products/detail/37241.html",
+  "name": "Fan Zhendong Super ALC",
+  "headline": "Combining suppleness and high bounce",
+  "specs": {
+   "Name": "Fan Zhendong Super ALC",
+   "Code": "FL: 37241, ST: 37244",
+   "Type": "Offensive shakehand",
+   "Reaction property": "12.1",
+   "Vibration property": "10.1",
+   "Structure": "5-ply wood + 2 Super Arylate-Carbon",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37241-01.webp",
+   "/images/products/bf-37241-02.webp",
+   "/images/products/bf-37241-03.webp",
+   "/images/products/bf-37241-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37261",
+  "url": "https://www.butterfly-global.com/en/products/detail/37261.html",
+  "name": "Fan Zhendong ZLC",
+  "headline": "Power and stability",
+  "specs": {
+   "Name": "Fan Zhendong ZLC",
+   "Code": "FL: 37261, ST: 37264",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.7",
+   "Vibration property": "10.8",
+   "Structure": "5-ply wood + 2 ZL-Carbon",
+   "Thickness": "5.5 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37261-01.webp",
+   "/images/products/bf-37261-02.webp",
+   "/images/products/bf-37261-03.webp",
+   "/images/products/bf-37261-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37251",
+  "url": "https://www.butterfly-global.com/en/products/detail/37251.html",
+  "name": "Fan Zhendong Super ZLC",
+  "headline": "Power and stability at a high level",
+  "specs": {
+   "Name": "Fan Zhendong Super ZLC",
+   "Code": "FL: 37251, ST: 37254",
+   "Type": "Offensive shakehand",
+   "Reaction property": "12.3",
+   "Vibration property": "11.1",
+   "Structure": "5-ply wood + 2 Super ZL-Carbon",
+   "Thickness": "5.6 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37251-01.webp",
+   "/images/products/bf-37251-02.webp",
+   "/images/products/bf-37251-03.webp",
+   "/images/products/bf-37251-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37231",
+  "url": "https://www.butterfly-global.com/en/products/detail/37231.html",
+  "name": "Fan Zhendong CNF",
+  "headline": "High reaction and feeling of long dwell time",
+  "specs": {
+   "Name": "Fan Zhendong CNF",
+   "Code": "FL: 37231, ST: 37234",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.7",
+   "Vibration property": "9.5",
+   "Structure": "5-ply wood + 2 Cellulose Nanofiber",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37231-01.webp",
+   "/images/products/bf-37231-02.webp",
+   "/images/products/bf-37231-03.webp",
+   "/images/products/bf-37231-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "35861",
+  "url": "https://www.butterfly-global.com/en/products/detail/35861.html",
+  "name": "Timo Boll ALC",
+  "headline": "Timo Boll’s model",
+  "specs": {
+   "Name": "Timo Boll ALC",
+   "Code": "FL: 35861, ST: 35864, AN: 35862",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.8",
+   "Vibration property": "10.3",
+   "Structure": "5-ply wood + 2 Arylate-Carbon",
+   "Thickness": "5.8 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×22×27.5 mm / AN: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-35861-01.webp",
+   "/images/products/bf-35861-02.webp",
+   "/images/products/bf-35861-03.webp",
+   "/images/products/bf-35861-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "35831",
+  "url": "https://www.butterfly-global.com/en/products/detail/35831.html",
+  "name": "Timo Boll ZLC",
+  "headline": "High performance model with ZL-Carbon",
+  "specs": {
+   "Name": "Timo Boll ZLC",
+   "Code": "FL: 35831, ST: 35834",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.7",
+   "Vibration property": "10.8",
+   "Structure": "5-ply + 2 ZL-Carbon",
+   "Thickness": "5.5 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×22×27.5 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-35831-01.webp",
+   "/images/products/bf-35831-02.webp",
+   "/images/products/bf-35831-03.webp",
+   "/images/products/bf-35831-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36601",
+  "url": "https://www.butterfly-global.com/en/products/detail/36601.html",
+  "name": "Mizutani Jun Super ZLC",
+  "headline": "A model produced in collaboration with Jun Mizutani",
+  "specs": {
+   "Name": "Mizutani Jun Super ZLC",
+   "Code": "FL: 36601, ST: 36604",
+   "Type": "Offensive shakehand",
+   "Reaction property": "12.5",
+   "Vibration property": "11.6",
+   "Structure": "5-ply wood + 2 Super ZLC",
+   "Thickness": "5.8 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×22×27.5 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36601-01.webp",
+   "/images/products/bf-36601-02.webp",
+   "/images/products/bf-36601-03.webp",
+   "/images/products/bf-36601-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36611",
+  "url": "https://www.butterfly-global.com/en/products/detail/36611.html",
+  "name": "Mizutani Jun ZLC",
+  "headline": "The blade which supported Jun Mizutani’s career",
+  "specs": {
+   "Name": "Mizutani Jun ZLC",
+   "Code": "FL: 36611, ST: 36614",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.8",
+   "Vibration property": "11.2",
+   "Structure": "5-ply wood + 2 ZL-Carbon",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×22×27.5 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36611-01.webp",
+   "/images/products/bf-36611-02.webp",
+   "/images/products/bf-36611-03.webp",
+   "/images/products/bf-36611-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37021",
+  "url": "https://www.butterfly-global.com/en/products/detail/37021.html",
+  "name": "Harimoto Tomokazu Innerforce Super ZLC",
+  "headline": "The first Innerfiber model with Super ZL-Carbon",
+  "specs": {
+   "Name": "Harimoto Tomokazu Innerforce Super ZLC",
+   "Code": "FL: 37021, ST: 37024",
+   "Type": "Offensive shakehand",
+   "Reaction property": "12.0",
+   "Vibration property": "10.5",
+   "Structure": "5-ply wood + 2 Super ZLC [Innerfiber]",
+   "Thickness": "6.2 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37021-01.webp",
+   "/images/products/bf-37021-02.webp",
+   "/images/products/bf-37021-03.webp",
+   "/images/products/bf-37021-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37031",
+  "url": "https://www.butterfly-global.com/en/products/detail/37031.html",
+  "name": "Harimoto Tomokazu Innerforce ZLC",
+  "headline": "Innerfiber ZL-Carbon blade with increased power",
+  "specs": {
+   "Name": "Harimoto Tomokazu Innerforce ZLC",
+   "Code": "FL: 37031, ST: 37034",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.5",
+   "Vibration property": "9.3",
+   "Structure": "5-ply wood + 2 ZL-Carbon [Innerfiber]",
+   "Thickness": "5.7 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37031-01.webp",
+   "/images/products/bf-37031-02.webp",
+   "/images/products/bf-37031-03.webp",
+   "/images/products/bf-37031-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36991",
+  "url": "https://www.butterfly-global.com/en/products/detail/36991.html",
+  "name": "Harimoto Tomokazu Innerforce ALC",
+  "headline": "A model produced in collaboration with Tomokazu Harimoto",
+  "specs": {
+   "Name": "Harimoto Tomokazu Innerforce ALC",
+   "Code": "FL: 36991, ST: 36994",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.7",
+   "Vibration property": "9.2",
+   "Structure": "5-ply wood + 2 Arylate-Carbon [Innerfiber]",
+   "Thickness": "6.0 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36991-01.webp",
+   "/images/products/bf-36991-02.webp",
+   "/images/products/bf-36991-03.webp",
+   "/images/products/bf-36991-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37131",
+  "url": "https://www.butterfly-global.com/en/products/detail/37131.html",
+  "name": "Lin Yun-Ju Super ZLC",
+  "headline": "Lin Yun-Ju’s model",
+  "specs": {
+   "Name": "Lin Yun-Ju Super ZLC",
+   "Code": "FL: 37131",
+   "Type": "Offensive shakehand",
+   "Reaction property": "12.3",
+   "Vibration property": "11.1",
+   "Structure": "5-ply wood + 2 Super ZL-Carbon",
+   "Thickness": "5.6 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37131-01.webp",
+   "/images/products/bf-37131-02.webp",
+   "/images/products/bf-37131-03.webp",
+   "/images/products/bf-37131-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37091",
+  "url": "https://www.butterfly-global.com/en/products/detail/37091.html",
+  "name": "Ovtcharov Innerforce ALC",
+  "headline": "Ovtcharov’s model",
+  "specs": {
+   "Name": "Ovtcharov Innerforce ALC",
+   "Code": "FL: 37091, ST: 37094",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.7",
+   "Vibration property": "10.5",
+   "Structure": "5-ply wood + 2 Arylate-Carbon [Innerfiber]",
+   "Thickness": "6.2 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37091-01.webp",
+   "/images/products/bf-37091-02.webp",
+   "/images/products/bf-37091-03.webp",
+   "/images/products/bf-37091-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37121",
+  "url": "https://www.butterfly-global.com/en/products/detail/37121.html",
+  "name": "Franziska Innerforce ZLC",
+  "headline": "Franziska’s model",
+  "specs": {
+   "Name": "Franziska Innerforce ZLC",
+   "Code": "FL: 37121",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.5",
+   "Vibration property": "9.5",
+   "Structure": "5-ply wood + 2 ZL-Carbon [Innerfiber]",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37121-01.webp",
+   "/images/products/bf-37121-02.webp",
+   "/images/products/bf-37121-03.webp",
+   "/images/products/bf-37121-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36681",
+  "url": "https://www.butterfly-global.com/en/products/detail/36681.html",
+  "name": "Innerforce Layer ZLC",
+  "headline": "High performance model balancing power and control",
+  "specs": {
+   "Name": "Innerforce Layer ZLC",
+   "Code": "FL: 36681, ST: 36684, AN: 36682",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.5",
+   "Vibration property": "9.5",
+   "Structure": "5-ply wood + 2 ZL-Carbon [Innerfiber]",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×23×28 mm / AN: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36681-01.webp",
+   "/images/products/bf-36681-02.webp",
+   "/images/products/bf-36681-03.webp",
+   "/images/products/bf-36681-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36701",
+  "url": "https://www.butterfly-global.com/en/products/detail/36701.html",
+  "name": "Innerforce Layer ALC",
+  "headline": "Well-balanced model with bounce and usability",
+  "specs": {
+   "Name": "Innerforce Layer ALC",
+   "Code": "FL: 36701, ST: 36704, AN: 36702",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.7",
+   "Vibration property": "9.4",
+   "Structure": "5-ply wood + 2 Arylate-Carbon [Innerfiber]",
+   "Thickness": "6.0 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm / AN: 100×25×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36701-01.webp",
+   "/images/products/bf-36701-02.webp",
+   "/images/products/bf-36701-03.webp",
+   "/images/products/bf-36701-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36861",
+  "url": "https://www.butterfly-global.com/en/products/detail/36861.html",
+  "name": "Innerforce Layer ALC.S",
+  "headline": "Improved ease of imparting spin on the ball",
+  "specs": {
+   "Name": "Innerforce Layer ALC.S",
+   "Code": "FL: 36861, ST: 36864, AN: 36862",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.1",
+   "Vibration property": "8.4",
+   "Structure": "5-ply wood + 2 Arylate-Carbon [Innerfiber]",
+   "Thickness": "5.5 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×23×28 mm / AN: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36861-01.webp",
+   "/images/products/bf-36861-02.webp",
+   "/images/products/bf-36861-03.webp",
+   "/images/products/bf-36861-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36841",
+  "url": "https://www.butterfly-global.com/en/products/detail/36841.html",
+  "name": "Freitas ALC",
+  "headline": "Marcos Freitas’ model",
+  "specs": {
+   "Name": "Freitas ALC",
+   "Code": "FL: 36841, ST: 36844",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.4",
+   "Vibration property": "10.8",
+   "Structure": "5-ply wood + 2 Arylate-Carbon",
+   "Thickness": "6.0 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36841-01.webp",
+   "/images/products/bf-36841-02.webp",
+   "/images/products/bf-36841-03.webp",
+   "/images/products/bf-36841-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36831",
+  "url": "https://www.butterfly-global.com/en/products/detail/36831.html",
+  "name": "Apolonia ZLC",
+  "headline": "Tiago Apolonia’s model",
+  "specs": {
+   "Name": "Apolonia ZLC",
+   "Code": "FL: 36831",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.5",
+   "Vibration property": "9.5",
+   "Structure": "5-ply wood + 2 ZL-Carbon [Innerfiber]",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36831-01.webp",
+   "/images/products/bf-36831-02.webp",
+   "/images/products/bf-36831-03.webp",
+   "/images/products/bf-36831-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37061",
+  "url": "https://www.butterfly-global.com/en/products/detail/37061.html",
+  "name": "Revoldia CNF",
+  "headline": "CNF blade with high reaction and feeling of ball holding",
+  "specs": {
+   "Name": "Revoldia CNF",
+   "Code": "FL: 37061",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.7",
+   "Vibration property": "9.5",
+   "Structure": "5-ply wood + 2 Cellulose Nanofiber",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37061-01.webp",
+   "/images/products/bf-37061-02.webp",
+   "/images/products/bf-37061-03.webp",
+   "/images/products/bf-37061-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "30041",
+  "url": "https://www.butterfly-global.com/en/products/detail/30041.html",
+  "name": "Viscaria",
+  "headline": "Masterpiece used by a number of world’s top players",
+  "specs": {
+   "Name": "Viscaria",
+   "Code": "FL: 30041, ST: 30044",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.8",
+   "Vibration property": "10.3",
+   "Structure": "5-ply wood + 2 Arylate-Carbon",
+   "Thickness": "5.8 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-30041-01.webp",
+   "/images/products/bf-30041-02.webp",
+   "/images/products/bf-30041-03.webp",
+   "/images/products/bf-30041-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "30811",
+  "url": "https://www.butterfly-global.com/en/products/detail/30811.html",
+  "name": "Timo Boll Spirit",
+  "headline": "An Arylate-Carbon classic",
+  "specs": {
+   "Name": "Timo Boll Spirit",
+   "Code": "FL: 30811",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.8",
+   "Vibration property": "10.3",
+   "Structure": "5-ply wood + 2 Arylate-Carbon",
+   "Thickness": "5.8 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-30811-01.webp",
+   "/images/products/bf-30811-02.webp",
+   "/images/products/bf-30811-03.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "30101",
+  "url": "https://www.butterfly-global.com/en/products/detail/30101.html",
+  "name": "Primorac Carbon",
+  "headline": "Carbon with an irresistible power",
+  "specs": {
+   "Name": "Primorac Carbon",
+   "Code": "FL: 30101, ST: 30104",
+   "Type": "Offensive shakehand",
+   "Reaction property": "12.5",
+   "Vibration property": "13.3",
+   "Structure": "3-ply wood + 2 T5000",
+   "Thickness": "7.0 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×35 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-30101-01.webp",
+   "/images/products/bf-30101-02.webp",
+   "/images/products/bf-30101-03.webp",
+   "/images/products/bf-30101-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36951",
+  "url": "https://www.butterfly-global.com/en/products/detail/36951.html",
+  "name": "Timo Boll CAF",
+  "headline": "Highly-balanced model with CA-Fiber",
+  "specs": {
+   "Name": "Timo Boll CAF",
+   "Code": "FL: 36951, ST: 36954",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.6",
+   "Vibration property": "10.4",
+   "Structure": "3-ply wood + 2 CA-Fiber",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×22×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36951-01.webp",
+   "/images/products/bf-36951-02.webp",
+   "/images/products/bf-36951-03.webp",
+   "/images/products/bf-36951-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36941",
+  "url": "https://www.butterfly-global.com/en/products/detail/36941.html",
+  "name": "Timo Boll TJ",
+  "headline": "Model for the advanced players between 10 and 13 years old",
+  "specs": {
+   "Name": "Timo Boll TJ",
+   "Code": "FL: 36941",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.5",
+   "Vibration property": "11.4",
+   "Structure": "3-ply wood + 2 T5000",
+   "Thickness": "5.2 mm",
+   "Head size": "154×146 mm",
+   "Handle size 1)": "FL: 95×21×30 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36941-01.webp",
+   "/images/products/bf-36941-02.webp",
+   "/images/products/bf-36941-03.webp",
+   "/images/products/bf-36941-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36891",
+  "url": "https://www.butterfly-global.com/en/products/detail/36891.html",
+  "name": "SK Carbon",
+  "headline": "Easy-to-use carbon blade",
+  "specs": {
+   "Name": "SK Carbon",
+   "Code": "FL: 36891, ST: 36894",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.5",
+   "Vibration property": "10.5",
+   "Structure": "3-ply wood + 2 T5000",
+   "Thickness": "5.2 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36891-01.webp",
+   "/images/products/bf-36891-02.webp",
+   "/images/products/bf-36891-03.webp",
+   "/images/products/bf-36891-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "30091",
+  "url": "https://www.butterfly-global.com/en/products/detail/30091.html",
+  "name": "Sardius",
+  "headline": "Carbon blade for powerful attacking",
+  "specs": {
+   "Name": "Sardius",
+   "Code": "FL: 30091",
+   "Type": "Offensive shakehand",
+   "Reaction property": "12.8",
+   "Vibration property": "14.4",
+   "Structure": "3-ply wood + 2 T5000",
+   "Thickness": "7.2 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×25×35 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-30091-01.webp",
+   "/images/products/bf-30091-02.webp",
+   "/images/products/bf-30091-03.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "30651",
+  "url": "https://www.butterfly-global.com/en/products/detail/30651.html",
+  "name": "Kumpuru",
+  "headline": "Carbon blade with softer feeling",
+  "specs": {
+   "Name": "Kumpuru",
+   "Code": "FL: 30651",
+   "Type": "Offensive shakehand",
+   "Reaction property": "9.3",
+   "Vibration property": "9.5",
+   "Structure": "3-ply wood + 2 T5000",
+   "Thickness": "5.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-30651-01.webp",
+   "/images/products/bf-30651-02.webp",
+   "/images/products/bf-30651-03.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36881",
+  "url": "https://www.butterfly-global.com/en/products/detail/36881.html",
+  "name": "SK7 Classic",
+  "headline": "Revived model of the classic masterpiece SK7",
+  "specs": {
+   "Name": "SK7 Classic",
+   "Code": "FL: 36881, ST: 36884",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.1",
+   "Vibration property": "9.3",
+   "Structure": "7-ply wood",
+   "Thickness": "6.8 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36881-01.webp",
+   "/images/products/bf-36881-02.webp",
+   "/images/products/bf-36881-03.webp",
+   "/images/products/bf-36881-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "35811",
+  "url": "https://www.butterfly-global.com/en/products/detail/35811.html",
+  "name": "Korbel SK7",
+  "headline": "7-ply all-wood blades",
+  "specs": {
+   "Name": "Korbel SK7",
+   "Code": "FL: 35811, ST: 35814",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.1",
+   "Vibration property": "9.3",
+   "Structure": "7-ply wood",
+   "Thickness": "6.8 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×35 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-35811-01.webp",
+   "/images/products/bf-35811-02.webp",
+   "/images/products/bf-35811-03.webp",
+   "/images/products/bf-35811-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "30271",
+  "url": "https://www.butterfly-global.com/en/products/detail/30271.html",
+  "name": "Petr Korbel",
+  "headline": "Synonym for all-wood 5-ply blade",
+  "specs": {
+   "Name": "Petr Korbel",
+   "Code": "FL: 30271, ST: 30124",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.6",
+   "Vibration property": "8.2",
+   "Structure": "5-ply wood",
+   "Thickness": "5.9 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-30271-01.webp",
+   "/images/products/bf-30271-02.webp",
+   "/images/products/bf-30271-03.webp",
+   "/images/products/bf-30271-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37141",
+  "url": "https://www.butterfly-global.com/en/products/detail/37141.html",
+  "name": "Maze Advance",
+  "headline": "Lightweight and easy-to-use all-wood blade",
+  "specs": {
+   "Name": "Maze Advance",
+   "Code": "FL: 37141",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.6",
+   "Vibration property": "10.2",
+   "Structure": "5-ply wood",
+   "Thickness": "6.7 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×24×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-37141-01.webp",
+   "/images/products/bf-37141-02.webp",
+   "/images/products/bf-37141-03.webp",
+   "/images/products/bf-37141-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "30551",
+  "url": "https://www.butterfly-global.com/en/products/detail/30551.html",
+  "name": "Primorac",
+  "headline": "Versatile offensive blade",
+  "specs": {
+   "Name": "Primorac",
+   "Code": "FL: 30551",
+   "Type": "Offensive shakehand",
+   "Reaction property": "9.7",
+   "Vibration property": "7.6",
+   "Structure": "5-ply wood",
+   "Thickness": "5.5 mm",
+   "Head size": "157×150 mm",
+   "Handle size 1)": "FL: 100×25×34 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-30551-01.webp",
+   "/images/products/bf-30551-02.webp",
+   "/images/products/bf-30551-03.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36931",
+  "url": "https://www.butterfly-global.com/en/products/detail/36931.html",
+  "name": "Timo Boll J",
+  "headline": "Introductory model for the players between 4 and 9 years old",
+  "specs": {
+   "Name": "Timo Boll J",
+   "Code": "FL: 36931",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.4",
+   "Vibration property": "10.6",
+   "Structure": "5-ply wood",
+   "Thickness": "6.1 mm",
+   "Head size": "152×144 mm",
+   "Handle size 1)": "FL: 92×22×30 mm",
+   "Country of origin": "China"
+  },
+  "images": [
+   "/images/products/bf-36931-01.webp",
+   "/images/products/bf-36931-02.webp",
+   "/images/products/bf-36931-03.webp",
+   "/images/products/bf-36931-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37001",
+  "url": "https://www.butterfly-global.com/en/products/detail/37001.html",
+  "name": "TB5α",
+  "headline": "Beginners’ model with fast response",
+  "specs": {
+   "Name": "TB5α",
+   "Code": "FL: 37001",
+   "Type": "Offensive shakehand",
+   "Reaction property": "11.0",
+   "Vibration property": "9.5",
+   "Structure": "5-ply wood",
+   "Thickness": "6.4 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×26×33 mm",
+   "Country of origin": "China"
+  },
+  "images": [
+   "/images/products/bf-37001-01.webp",
+   "/images/products/bf-37001-02.webp",
+   "/images/products/bf-37001-03.webp",
+   "/images/products/bf-37001-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "37011",
+  "url": "https://www.butterfly-global.com/en/products/detail/37011.html",
+  "name": "Xstar V",
+  "headline": "Model for starters to learn ABC of table tennis",
+  "specs": {
+   "Name": "Xstar V",
+   "Code": "FL: 37011",
+   "Type": "Offensive shakehand",
+   "Reaction property": "10.0",
+   "Vibration property": "8.2",
+   "Structure": "5-ply wood",
+   "Thickness": "5.6 mm",
+   "Head size": "158×152 mm",
+   "Handle size 1)": "FL: 100×24×33 mm",
+   "Country of origin": "China"
+  },
+  "images": [
+   "/images/products/bf-37011-01.webp",
+   "/images/products/bf-37011-02.webp",
+   "/images/products/bf-37011-03.webp",
+   "/images/products/bf-37011-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36691",
+  "url": "https://www.butterfly-global.com/en/products/detail/36691.html",
+  "name": "Innershield Layer ZLF",
+  "headline": "Defensive model with ZL-Fiber",
+  "specs": {
+   "Name": "Innershield Layer ZLF",
+   "Code": "FL: 36691, ST: 36694",
+   "Type": "Defensive shakehand",
+   "Reaction property": "5.5",
+   "Vibration property": "4.9",
+   "Structure": "5-ply wood + 2 ZL-Fiber [Innerfiber]",
+   "Thickness": "5.1 mm",
+   "Head size": "166×155 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×23×30 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36691-01.webp",
+   "/images/products/bf-36691-02.webp",
+   "/images/products/bf-36691-03.webp",
+   "/images/products/bf-36691-04.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "id": "36961",
+  "url": "https://www.butterfly-global.com/en/products/detail/36961.html",
+  "name": "Diode V",
+  "headline": "Defensive model but designed also for attacking play",
+  "specs": {
+   "Name": "Diode V",
+   "Code": "FL: 36961, ST: 36964",
+   "Type": "Defensive shakehand",
+   "Reaction property": "10.6",
+   "Vibration property": "7.9",
+   "Structure": "5-ply wood",
+   "Thickness": "5.7 mm",
+   "Head size": "165×156 mm",
+   "Handle size 1)": "FL: 100×24×34 mm / ST: 100×23×28 mm",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-36961-01.webp",
+   "/images/products/bf-36961-02.webp",
+   "/images/products/bf-36961-03.webp",
+   "/images/products/bf-36961-04.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06140",
+  "url": "https://www.butterfly-global.com/en/products/detail/06140.html",
+  "name": "Zyre 03",
+  "headline": "Ricosheet with No. 303 pimple code creates power with spin",
+  "specs": {
+   "Name": "Zyre 03",
+   "Code": "06140",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge X, Ricosheet",
+   "Speed": "88",
+   "Spin": "100",
+   "Arc": "96",
+   "Sponge hardness": "44",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.7, 2.5",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06140-01.webp",
+   "/images/products/bf-06140-02.webp",
+   "/images/products/bf-06140-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00470",
+  "url": "https://www.butterfly-global.com/en/products/detail/00470.html",
+  "name": "Bugller",
+  "headline": "High Tension pimples-out rubber capable of producing unpredictable balls",
+  "specs": {
+   "Name": "Bugller",
+   "Code": "00470",
+   "Type": "High Tension pimples-out",
+   "Technology": "High Tension, Spring Sponge X",
+   "Speed": "(Pimples-out) 53",
+   "Spin": "(Pimples-out) 36",
+   "Arc": "(Pimples-out) 27",
+   "Sponge hardness": "42",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00470-01.webp",
+   "/images/products/bf-00470-02.webp",
+   "/images/products/bf-00470-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06100",
+  "url": "https://www.butterfly-global.com/en/products/detail/06100.html",
+  "name": "Glayzer",
+  "headline": "High-Performance rubber combining power and stable trajectory",
+  "specs": {
+   "Name": "Glayzer",
+   "Code": "06100",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge X",
+   "Speed": "81",
+   "Spin": "73",
+   "Arc": "82",
+   "Sponge hardness": "38",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06100-01.webp",
+   "/images/products/bf-06100-02.webp",
+   "/images/products/bf-06100-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06110",
+  "url": "https://www.butterfly-global.com/en/products/detail/06110.html",
+  "name": "Glayzer 09C",
+  "headline": "High-Performance rubber combining friction and bounce",
+  "specs": {
+   "Name": "Glayzer 09C",
+   "Code": "06110",
+   "Type": "High friction High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge X",
+   "Speed": "75",
+   "Spin": "87",
+   "Arc": "95",
+   "Sponge hardness": "42",
+   "Sheet color": "Red, Black",
+   "Sponge thickness": "2.1, 1.9",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06110-01.webp",
+   "/images/products/bf-06110-02.webp",
+   "/images/products/bf-06110-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06070",
+  "url": "https://www.butterfly-global.com/en/products/detail/06070.html",
+  "name": "Dignics 09C",
+  "headline": "Realised compatible friction and bounce at high level",
+  "specs": {
+   "Name": "Dignics 09C",
+   "Code": "06070",
+   "Type": "High friction High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge X",
+   "Speed": "79",
+   "Spin": "96",
+   "Arc": "96",
+   "Sponge hardness": "44",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06070-01.webp",
+   "/images/products/bf-06070-02.webp",
+   "/images/products/bf-06070-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06040",
+  "url": "https://www.butterfly-global.com/en/products/detail/06040.html",
+  "name": "Dignics 05",
+  "headline": "Prominence of X: Power of the ball with spin at high level",
+  "specs": {
+   "Name": "Dignics 05",
+   "Code": "06040",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge X",
+   "Speed": "86",
+   "Spin": "85",
+   "Arc": "88",
+   "Sponge hardness": "40",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06040-01.webp",
+   "/images/products/bf-06040-02.webp",
+   "/images/products/bf-06040-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06050",
+  "url": "https://www.butterfly-global.com/en/products/detail/06050.html",
+  "name": "Dignics 80",
+  "headline": "Prominence of X: Balance between spin and speed at high level",
+  "specs": {
+   "Name": "Dignics 80",
+   "Code": "06050",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge X",
+   "Speed": "88",
+   "Spin": "82",
+   "Arc": "86",
+   "Sponge hardness": "40",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06050-01.webp",
+   "/images/products/bf-06050-02.webp",
+   "/images/products/bf-06050-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06060",
+  "url": "https://www.butterfly-global.com/en/products/detail/06060.html",
+  "name": "Dignics 64",
+  "headline": "Prominence of X: Power of the ball with speed at high level",
+  "specs": {
+   "Name": "Dignics 64",
+   "Code": "06060",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge X",
+   "Speed": "90",
+   "Spin": "79",
+   "Arc": "84",
+   "Sponge hardness": "40",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06060-01.webp",
+   "/images/products/bf-06060-02.webp",
+   "/images/products/bf-06060-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06090",
+  "url": "https://www.butterfly-global.com/en/products/detail/06090.html",
+  "name": "Tenergy 19",
+  "headline": "Strong strokes by increased holding on the ball",
+  "specs": {
+   "Name": "Tenergy 19",
+   "Code": "06090",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "84",
+   "Spin": "75",
+   "Arc": "78",
+   "Sponge hardness": "36",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06090-01.webp",
+   "/images/products/bf-06090-02.webp",
+   "/images/products/bf-06090-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05800",
+  "url": "https://www.butterfly-global.com/en/products/detail/05800.html",
+  "name": "Tenergy 05",
+  "headline": "Excellent for imparting spin on the ball",
+  "specs": {
+   "Name": "Tenergy 05",
+   "Code": "05800",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "83",
+   "Spin": "76",
+   "Arc": "79",
+   "Sponge hardness": "36",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05800-01.webp",
+   "/images/products/bf-05800-02.webp",
+   "/images/products/bf-05800-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06030",
+  "url": "https://www.butterfly-global.com/en/products/detail/06030.html",
+  "name": "Tenergy 05 Hard",
+  "headline": "More power added to spin performance",
+  "specs": {
+   "Name": "Tenergy 05 Hard",
+   "Code": "06030",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "82",
+   "Spin": "96",
+   "Arc": "92",
+   "Sponge hardness": "43",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06030-01.webp",
+   "/images/products/bf-06030-02.webp",
+   "/images/products/bf-06030-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05900",
+  "url": "https://www.butterfly-global.com/en/products/detail/05900.html",
+  "name": "Tenergy 05 FX",
+  "headline": "For topspin and control",
+  "specs": {
+   "Name": "Tenergy 05 FX",
+   "Code": "05900",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "81",
+   "Spin": "64",
+   "Arc": "65",
+   "Sponge hardness": "32",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05900-01.webp",
+   "/images/products/bf-05900-02.webp",
+   "/images/products/bf-05900-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05820",
+  "url": "https://www.butterfly-global.com/en/products/detail/05820.html",
+  "name": "Tenergy 64",
+  "headline": "For the speed effect",
+  "specs": {
+   "Name": "Tenergy 64",
+   "Code": "05820",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "87",
+   "Spin": "70",
+   "Arc": "75",
+   "Sponge hardness": "36",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05820-01.webp",
+   "/images/products/bf-05820-02.webp",
+   "/images/products/bf-05820-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05920",
+  "url": "https://www.butterfly-global.com/en/products/detail/05920.html",
+  "name": "Tenergy 64 FX",
+  "headline": "For speed and control",
+  "specs": {
+   "Name": "Tenergy 64 FX",
+   "Code": "05920",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "85",
+   "Spin": "58",
+   "Arc": "61",
+   "Sponge hardness": "32",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05920-01.webp",
+   "/images/products/bf-05920-02.webp",
+   "/images/products/bf-05920-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05930",
+  "url": "https://www.butterfly-global.com/en/products/detail/05930.html",
+  "name": "Tenergy 80",
+  "headline": "For ideal balance between spin and speed",
+  "specs": {
+   "Name": "Tenergy 80",
+   "Code": "05930",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "85",
+   "Spin": "73",
+   "Arc": "77",
+   "Sponge hardness": "36",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05930-01.webp",
+   "/images/products/bf-05930-02.webp",
+   "/images/products/bf-05930-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05940",
+  "url": "https://www.butterfly-global.com/en/products/detail/05940.html",
+  "name": "Tenergy 80 FX",
+  "headline": "For ideal balance between spin and speed with control",
+  "specs": {
+   "Name": "Tenergy 80 FX",
+   "Code": "05940",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "83",
+   "Spin": "61",
+   "Arc": "63",
+   "Sponge hardness": "32",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05940-01.webp",
+   "/images/products/bf-05940-02.webp",
+   "/images/products/bf-05940-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05810",
+  "url": "https://www.butterfly-global.com/en/products/detail/05810.html",
+  "name": "Tenergy 25",
+  "headline": "Excellent for attacking and controlled play near the table",
+  "specs": {
+   "Name": "Tenergy 25",
+   "Code": "05810",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "64",
+   "Spin": "76",
+   "Arc": "86",
+   "Sponge hardness": "36",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05810-01.webp",
+   "/images/products/bf-05810-02.webp",
+   "/images/products/bf-05810-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05910",
+  "url": "https://www.butterfly-global.com/en/products/detail/05910.html",
+  "name": "Tenergy 25 FX",
+  "headline": "For power and control",
+  "specs": {
+   "Name": "Tenergy 25 FX",
+   "Code": "05910",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "62",
+   "Spin": "64",
+   "Arc": "72",
+   "Sponge hardness": "32",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05910-01.webp",
+   "/images/products/bf-05910-02.webp",
+   "/images/products/bf-05910-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "06020",
+  "url": "https://www.butterfly-global.com/en/products/detail/06020.html",
+  "name": "Rozena",
+  "headline": "High performance rubber developed in the pursuit of “tolerance”",
+  "specs": {
+   "Name": "Rozena",
+   "Code": "06020",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension, Spring Sponge",
+   "Speed": "83",
+   "Spin": "70",
+   "Arc": "75",
+   "Sponge hardness": "35",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-06020-01.webp",
+   "/images/products/bf-06020-02.webp",
+   "/images/products/bf-06020-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05860",
+  "url": "https://www.butterfly-global.com/en/products/detail/05860.html",
+  "name": "Roundell",
+  "headline": "Fulfill your potential",
+  "specs": {
+   "Name": "Roundell",
+   "Code": "05860",
+   "Type": "High Tension pimples-in",
+   "Technology": "High Tension",
+   "Speed": "77",
+   "Spin": "43",
+   "Arc": "58",
+   "Sponge hardness": "35",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05860-01.webp",
+   "/images/products/bf-05860-02.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05050",
+  "url": "https://www.butterfly-global.com/en/products/detail/05050.html",
+  "name": "Sriver",
+  "headline": "The world’s longtime seller",
+  "specs": {
+   "Name": "Sriver",
+   "Code": "05050",
+   "Type": "Pimples-in",
+   "Speed": "38",
+   "Spin": "23",
+   "Arc": "23",
+   "Sponge hardness": "38",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05050-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05380",
+  "url": "https://www.butterfly-global.com/en/products/detail/05380.html",
+  "name": "Sriver EL",
+  "headline": "Sriver with bounce and control",
+  "specs": {
+   "Name": "Sriver EL",
+   "Code": "05380",
+   "Type": "Pimples-in",
+   "Speed": "38",
+   "Spin": "19",
+   "Arc": "19",
+   "Sponge hardness": "35",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05380-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05210",
+  "url": "https://www.butterfly-global.com/en/products/detail/05210.html",
+  "name": "Flextra",
+  "headline": "Known for being a control-oriented rubber",
+  "specs": {
+   "Name": "Flextra",
+   "Code": "05210",
+   "Type": "Pimples-in",
+   "Speed": "29",
+   "Spin": "10",
+   "Arc": "15",
+   "Sponge hardness": "32",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7, 1.5",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05210-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05450",
+  "url": "https://www.butterfly-global.com/en/products/detail/05450.html",
+  "name": "Tackiness Chop",
+  "headline": "Friction rubber with advanced defensive ability",
+  "specs": {
+   "Name": "Tackiness Chop",
+   "Code": "05450",
+   "Type": "High friction pimples-in",
+   "Speed": "16",
+   "Spin": "16",
+   "Arc": "27",
+   "Sponge hardness": "32",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "1.9, 1.7, 1.3",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05450-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00420",
+  "url": "https://www.butterfly-global.com/en/products/detail/00420.html",
+  "name": "Impartial XS",
+  "headline": "High Tension pimples-out for powerful top-spin plays",
+  "specs": {
+   "Name": "Impartial XS",
+   "Code": "00420",
+   "Type": "High Tension pimples-out",
+   "Technology": "High Tension",
+   "Speed": "(Pimples-out) 70",
+   "Spin": "(Pimples-out) 70",
+   "Arc": "(Pimples-out) 70",
+   "Sponge hardness": "30",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00420-01.webp",
+   "/images/products/bf-00420-02.webp",
+   "/images/products/bf-00420-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00410",
+  "url": "https://www.butterfly-global.com/en/products/detail/00410.html",
+  "name": "Impartial XB",
+  "headline": "High Tension pimples-out with balance between attacking and defence",
+  "specs": {
+   "Name": "Impartial XB",
+   "Code": "00410",
+   "Type": "High Tension pimples-out",
+   "Technology": "High Tension",
+   "Speed": "(Pimples-out) 58",
+   "Spin": "(Pimples-out) 47",
+   "Arc": "(Pimples-out) 48",
+   "Sponge hardness": "30",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00410-01.webp",
+   "/images/products/bf-00410-02.webp",
+   "/images/products/bf-00410-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00180",
+  "url": "https://www.butterfly-global.com/en/products/detail/00180.html",
+  "name": "Challenger Attack",
+  "headline": "Stable quick attack",
+  "specs": {
+   "Name": "Challenger Attack",
+   "Code": "00180",
+   "Type": "Pimples-out",
+   "Speed": "(Pimples-out) 36",
+   "Spin": "(Pimples-out) 43",
+   "Arc": "(Pimples-out) 57",
+   "Sponge hardness": "35",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00180-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00260",
+  "url": "https://www.butterfly-global.com/en/products/detail/00260.html",
+  "name": "Speedy P.O.",
+  "headline": "A well-balanced pimples-out rubber with an ideal parabola",
+  "specs": {
+   "Name": "Speedy P.O.",
+   "Code": "00260",
+   "Type": "Pimples-out",
+   "Speed": "(Pimples-out) 47",
+   "Spin": "(Pimples-out) 38",
+   "Arc": "(Pimples-out) 30",
+   "Sponge hardness": "35",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "2.1, 1.9, 1.7, 1.3",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00260-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00030",
+  "url": "https://www.butterfly-global.com/en/products/detail/00030.html",
+  "name": "Orthodox DX",
+  "headline": "A rubber without a sponge that confuses the opponent",
+  "specs": {
+   "Name": "Orthodox DX",
+   "Code": "00030",
+   "Type": "Pimples-out",
+   "Stability": "[Total] 3",
+   "Variation": "[Total] 8",
+   "Sponge hardness": "Without sponge",
+   "Sheet color": "Red, black",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00030-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00430",
+  "url": "https://www.butterfly-global.com/en/products/detail/00430.html",
+  "name": "Ilius B",
+  "headline": "Long pimpled rubber for variation and ease in attacking",
+  "specs": {
+   "Name": "Ilius B",
+   "Code": "00430 (0.5: 00440)",
+   "Type": "Long pimpled",
+   "Technology": "Absorber Sponge Drop",
+   "Stability": "[Total] 6",
+   "Variation": "[Total] 7",
+   "Sponge hardness": "48",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "1.3, 1.1, 0.5",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00430-01.webp",
+   "/images/products/bf-00430-02.webp",
+   "/images/products/bf-00430-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00450",
+  "url": "https://www.butterfly-global.com/en/products/detail/00450.html",
+  "name": "Ilius S",
+  "headline": "Long pimpled rubber for spin variation and ease to block an opponent’s return",
+  "specs": {
+   "Name": "Ilius S",
+   "Code": "00450 (0.5: 00460)",
+   "Type": "Long pimpled",
+   "Technology": "Absorber Sponge Heavy",
+   "Stability": "[Total] 7",
+   "Variation": "[Total] 6",
+   "Sponge hardness": "45",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "1.3, 1.1, 0.5",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00450-01.webp",
+   "/images/products/bf-00450-02.webp",
+   "/images/products/bf-00450-03.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00320",
+  "url": "https://www.butterfly-global.com/en/products/detail/00320.html",
+  "name": "Feint Long III",
+  "headline": "For excellent stability and ease of making a difference in the spin amount",
+  "specs": {
+   "Name": "Feint Long III",
+   "Code": "00320 (0.5: 00340, OX: 00330)",
+   "Type": "Long pimpled",
+   "Stability": "[Total] 8",
+   "Variation": "[Total] 3",
+   "Sponge hardness": "25",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "1.3, 1.1, 0.5, OX",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00320-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00190",
+  "url": "https://www.butterfly-global.com/en/products/detail/00190.html",
+  "name": "Feint Long II",
+  "headline": "A long pimpled rubber that creates variation and features high stability",
+  "specs": {
+   "Name": "Feint Long II",
+   "Code": "00190 (0.5: 00300, OX: 00200)",
+   "Type": "Long pimpled",
+   "Stability": "[Total] 5",
+   "Variation": "[Total] 5",
+   "Sponge hardness": "38",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "1.3, 1.1, 0.5, OX",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00190-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00070",
+  "url": "https://www.butterfly-global.com/en/products/detail/00070.html",
+  "name": "Feint Soft",
+  "headline": "Long pimpled rubber with stability",
+  "specs": {
+   "Name": "Feint Soft",
+   "Code": "00070",
+   "Type": "Long pimpled",
+   "Stability": "[Total] 8",
+   "Variation": "[Total] 2",
+   "Sponge hardness": "25",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "1.3, 1.1",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00070-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "00060",
+  "url": "https://www.butterfly-global.com/en/products/detail/00060.html",
+  "name": "Feint OX",
+  "headline": "A long pimpled rubber without a sponge for variation",
+  "specs": {
+   "Name": "Feint OX",
+   "Code": "00060",
+   "Type": "Long pimpled",
+   "Stability": "[Total] 4",
+   "Variation": "[Total] 8",
+   "Sponge hardness": "Without sponge",
+   "Sheet color": "Red, black",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-00060-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "id": "05030",
+  "url": "https://www.butterfly-global.com/en/products/detail/05030.html",
+  "name": "Super Anti",
+  "headline": "Anti rubber to confuse opponents",
+  "specs": {
+   "Name": "Super Anti",
+   "Code": "05030",
+   "Type": "Anti-spin",
+   "Stability": "[Total] 5",
+   "Variation": "[Total] 7",
+   "Sponge hardness": "25",
+   "Sheet color": "Red, black",
+   "Sponge thickness": "1.9, 1.3",
+   "Country of origin": "Japan"
+  },
+  "images": [
+   "/images/products/bf-05030-01.webp"
+  ]
+ }
+]

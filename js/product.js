@@ -92,19 +92,19 @@
         setPrice(v.price || p.price, true);
         if (v.image) showImage(v.image);
         renderSpecs(v.specs && Object.keys(v.specs).length ? v.specs : p.specs);
+        renderDesc(v.desc || p.description);
         $('zalo').href = B.zaloLink('Tôi muốn hỏi về ' + p.name + ' (' + v.name + ')');
       });
       if (vs[0].image) showImage(vs[0].image, true);
     }
 
-    renderSpecs(p.specs);
+    var v0 = vs[0] || {};
+    var ownSpecs = p.specs && Object.keys(p.specs).length;
+    renderSpecs(ownSpecs ? p.specs : (v0.specs || p.specs));
     if (p.level) renderSpecs({ 'Trình độ': ({ beginner: 'Người mới', intermediate: 'Trung cấp', advanced: 'Nâng cao', pro: 'Câu lạc bộ, HLV' })[p.level] || p.level, 'Cốt vợt': p.blade, 'Mặt thuận tay': p.rubber_fh, 'Mặt trái tay': p.rubber_bh });
 
     /* description */
-    if (p.description && B.plainText(p.description).length > 20) {
-      $('desc').innerHTML = formatDesc(p.description);
-      $('descWrap').hidden = false;
-    }
+    renderDesc(v0.desc || p.description);
 
     /* hidden commerce hook */
     $('addCart').addEventListener('click', function () { window.dispatchEvent(new CustomEvent('bbv:add-to-cart', { detail: p })); });
@@ -142,6 +142,12 @@
       var r = stage.getBoundingClientRect();
       img.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%';
     });
+  }
+
+  function renderDesc(text) {
+    var ok = !!text && B.plainText(text).length > 20;
+    if (ok) $('desc').innerHTML = formatDesc(text);
+    $('descWrap').hidden = !ok;
   }
 
   function renderSpecs(specs) {

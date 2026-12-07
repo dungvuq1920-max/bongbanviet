@@ -71,10 +71,14 @@
     });
   }
 
-  /* Rating meters from specs: Tốc độ / Kiểm soát / Độ xoáy */
+  /* Rating meters from specs. Thang 10 (shop), 15 (cốt Butterfly: độ nảy/độ rung) hoặc 100 (mặt Butterfly). */
   function meters(specs) {
     if (!specs || typeof specs !== 'object') return [];
-    var want = [['Tốc độ', /tốc\s*độ|speed/i], ['Kiểm soát', /kiểm\s*soát|control/i], ['Độ xoáy', /xoáy|spin/i]];
+    var want = [
+      ['Tốc độ', /tốc\s*độ|speed/i], ['Kiểm soát', /kiểm\s*soát|control/i], ['Độ xoáy', /độ\s*xoáy|spin/i],
+      ['Vòng cung', /vòng\s*cung|arc/i], ['Độ nảy', /độ\s*nảy|reaction/i, 15], ['Độ rung', /độ\s*rung|vibration/i, 15],
+      ['Ổn định', /ổn\s*định|stability/i, 10], ['Biến hoá', /biến\s*ho[áa]|variation/i, 10]
+    ];
     var out = [];
     want.forEach(function (w) {
       var key = Object.keys(specs).find(function (k) { return w[1].test(k); });
@@ -83,11 +87,12 @@
       if (!m) return;
       var v = parseFloat(m[0].replace(',', '.'));
       if (!(v > 0)) return;
-      var scale = v > 10 ? 15 : 10;
+      var scale = v > 15 ? 100 : (w[2] || (v > 10 ? 15 : 10));
       out.push({ label: w[0], value: v, pct: Math.min(100, (v / scale) * 100) });
     });
-    return out;
+    return out.slice(0, 3);
   }
+  function hasKeys(o) { return !!o && typeof o === 'object' && Object.keys(o).length > 0; }
 
   /* ---- Product card -------------------------------------------------- */
   function card(p, opts) {
@@ -95,7 +100,7 @@
     var imgs = firstImage(p);
     var price = fmtPrice(p.price) || (Array.isArray(p.variants) && p.variants.length ? fmtPrice(p.variants[0].price) : '');
     var b = brandLabel(p.brand_slug);
-    var ms = opts.meters === false ? [] : meters(p.specs);
+    var ms = opts.meters === false ? [] : meters(hasKeys(p.specs) ? p.specs : (p.variants && p.variants[0] && p.variants[0].specs));
     var badge = p.badge || (p.condition === 'used' ? 'Đã qua sử dụng' : '');
     var media = imgs.length
       ? (imgs[1] ? '<img class="alt" src="' + esc(imgs[1]) + '" alt="" loading="lazy" decoding="async">' : '') +
