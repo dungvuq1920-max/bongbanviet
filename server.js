@@ -1809,17 +1809,23 @@ function killPortAndStart() {
   setTimeout(startServer, 500);
 }
 
-/* Dữ liệu sản phẩm nằm trong DB trên volume nên không đi theo git: chạy scripts/butterfly-sync.js
- * đúng 1 lần sau deploy, đánh dấu bằng key trong settings (đổi key để chạy lại). */
-function runButterflySyncOnce() {
-  const KEY = 'butterfly_sync_2026_12';
-  if (!IS_MANAGED_DEPLOY || db.prepare('SELECT 1 FROM settings WHERE key=?').get(KEY)) return;
+/* Dữ liệu sản phẩm nằm trong DB trên volume nên không đi theo git: mỗi script đồng bộ hãng chạy
+ * đúng 1 lần sau deploy, đánh dấu bằng key trong settings (đổi key để chạy lại). Chạy lần lượt từng script. */
+const BRAND_SYNCS = [
+  { key: 'butterfly_sync_2026_12', script: 'butterfly-sync.js', backupEnv: 'BUTTERFLY_BACKUP_DIR' },
+  { key: 'tibhar_sync_2026_12', script: 'tibhar-sync.js', backupEnv: 'TIBHAR_BACKUP_DIR' },
+];
+function runBrandSyncsOnce(i = 0) {
+  if (!IS_MANAGED_DEPLOY || i >= BRAND_SYNCS.length) return;
+  const job = BRAND_SYNCS[i];
+  if (db.prepare('SELECT 1 FROM settings WHERE key=?').get(job.key)) return runBrandSyncsOnce(i + 1);
   const child = require('child_process').spawn(process.execPath,
-    [path.join(__dirname, 'scripts', 'butterfly-sync.js'), '--apply', '--base', `http://127.0.0.1:${PORT}`],
-    { env: { ...process.env, ADMIN_TOKEN: createAdminSession(1), BUTTERFLY_BACKUP_DIR: DATA_DIR }, stdio: 'inherit' });
+    [path.join(__dirname, 'scripts', job.script), '--apply', '--base', `http://127.0.0.1:${PORT}`],
+    { env: { ...process.env, ADMIN_TOKEN: createAdminSession(1), [job.backupEnv]: DATA_DIR }, stdio: 'inherit' });
   child.on('exit', code => {
-    if (code !== 0) return console.error('Butterfly sync lỗi, sẽ thử lại ở lần khởi động sau.');
-    db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, 'done', datetime('now')) ON CONFLICT(key) DO UPDATE SET value='done', updated_at=excluded.updated_at").run(KEY);
+    if (code !== 0) console.error(`${job.script} lỗi, sẽ thử lại ở lần khởi động sau.`);
+    else db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, 'done', datetime('now')) ON CONFLICT(key) DO UPDATE SET value='done', updated_at=excluded.updated_at").run(job.key);
+    runBrandSyncsOnce(i + 1);
   });
 }
 
@@ -1828,7 +1834,7 @@ function startServer() {
     console.log(`\n✅ BongBanViet server chạy tại http://localhost:${PORT}`);
     console.log(`   Admin panel:  http://localhost:${PORT}/admin.html`);
     console.log(`   Website:      http://localhost:${PORT}/index.html\n`);
-    runButterflySyncOnce();
+    runBrandSyncsOnce();
   });
   server.on('error', err => {
     if (err.code === 'EADDRINUSE') {

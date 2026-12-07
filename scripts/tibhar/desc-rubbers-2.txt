@@ -1,0 +1,275 @@
+=== genius
+🌀 Tập trung vào độ xoáy:
+• Triết lý của Genius: nhiều xoáy hơn nghĩa là nhanh hơn. Xoáy nhiều làm góc nảy dựng hơn, bóng đi vòng cung, cú đánh chính xác hơn và ép được đối thủ.
+• Hình dạng gai cho lối chơi bốc và giàu xoáy; thành phần cao su giúp mặt vợt bền hơn.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 107, kiểm soát 94, độ xoáy 109. Lót cứng 47,5°, dày 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người chơi giật xoáy cần mặt căng bền, dễ kiểm soát.
+
+=== nimbus
+🚀 Cảm giác như vừa dán keo tăng lực:
+• Không cần keo tăng lực, Nimbus vẫn có độ bốc xoáy – tốc độ, tiếng nổ và cảm giác chạm bóng của một mặt vợt vừa dán keo.
+• Lót 45° là bản cứng nhất và nhanh nhất của dòng Nimbus.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 104, kiểm soát 93, độ xoáy 99. Dày 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người chơi tấn công muốn cảm giác đánh hạng nhất mà vẫn đủ kiểm soát, với mức giá dễ chịu.
+
+=== nimbus-soft
+🏓 Bản mềm của Nimbus:
+• Lót 37,5° cho cảm giác kiểm soát rất nhạy, có biên độ sai số kỹ thuật lớn ngay cả trong tình huống khó.
+• Tốc độ giảm rất ít, đổi lại kiểm soát tăng rõ rệt.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 100, kiểm soát 95, độ xoáy 99. Dày 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người chơi thích mặt tấn công thật mềm; hợp trái tay và người chơi phong trào.
+
+=== nimbus-sound
+🔊 Lót siêu mềm, tiếng nổ lớn:
+• Công nghệ SPI làm nổi bật cảm giác đánh và âm thanh. Lót cực mềm cho tiếng nổ đặc trưng và xoáy cao, đánh rất linh hoạt.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 97, kiểm soát 100, độ xoáy 100. Lót cứng 32,5°, dày 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người chơi tìm nhiều hơn là tốc độ: cần thật nhiều xoáy và cảm giác để tấn công.
+
+=== rapid
+🚀 Mặt tấn công cổ điển nhất của Tibhar:
+• Lót mềm vừa và bề mặt cực kỳ đàn hồi.
+• Ở độ dày 2,0 mm và MAX: mặt tấn công mạnh cho lối đánh giật, phản giật và bạt.
+• Ở độ dày 1,6 và 1,8 mm: mặt ALL/OFF kiểm soát rất tốt, an toàn khi chặn.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 96, kiểm soát 93, độ xoáy 95. Lót cứng 42,5°.
+
+🎯 Đối tượng phù hợp:
+• Người chơi phong trào cần mặt vợt đa dụng, bền, giá hợp lý.
+
+=== rapid-soft
+🏓 Bản mềm của Rapid:
+• Lót có tỉ lệ cao su tổng hợp lớn: sờ vào thấy mềm nhưng vẫn cho hiệu ứng bật và tốc độ cần thiết.
+• Hợp lối tấn công nhiều biến hoá và những cú giật mở tinh tế trước bóng cắt; giao bóng rất an toàn.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 95, kiểm soát 95, độ xoáy 96. Lót cứng 35°, dày 1,6 / 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người chơi allround tấn công cần cảm giác và kiểm soát.
+
+=== vari-spin
+🏓 Mặt allround dễ đánh:
+• Không cần tập luyện nhiều vẫn kiểm soát tốt. Bề mặt đàn hồi, bám lâu dài, dự trữ xoáy lớn, cho nhiều biến hoá trong loạt bóng và giao bóng.
+• Lót mềm vừa bảo đảm kiểm soát. Lót dày: tấn công xoáy có kiểm soát. Lót mỏng: phòng thủ an toàn.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 80, kiểm soát 97, độ xoáy 100. Lót cứng 38°, dày 1,2 / 1,5 / 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người mới tập, người chơi giải trí và người chơi cắt bóng cần mặt xoáy, chậm.
+
+=== vari-spin-d-tecs
+🏓 Vari Spin thêm công nghệ D.TecS:
+• Lực căng được tích hợp trong lớp mặt và lót cho mức tăng tốc vừa phải, vẫn giữ nguyên các đặc tính của Vari Spin.
+• Kiểm soát và độ xoáy là điểm mạnh nhất.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 82, kiểm soát 90, độ xoáy 100. Lót cứng 32,5°, dày 1,5 / 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người chơi allround cần mặt vợt dễ kiểm soát để hoàn thiện kỹ thuật.
+
+=== speedy-spin
+🚀 Mặt tấn công kiểu Nhật cổ điển:
+• Được cập nhật liên tục để theo kịp yêu cầu kỹ thuật hiện nay. Rất nhanh và dễ tạo xoáy.
+• Bạt mạnh, giật gắt, đánh biến hoá sát bàn và trên bàn đều làm được. Bề mặt bền.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 96, kiểm soát 94, độ xoáy 94. Lót cứng 45°, dày 1,0 / 1,3 / 1,5 / 1,7 / 1,9 / 2,1 mm.
+
+🎯 Đối tượng phù hợp:
+• Người chơi allround tấn công, đánh gần bàn, thích mặt cổ điển không căng sẵn.
+
+=== game
+🏓 Cho người mới chơi nhiều hứng thú:
+• Sản xuất tại Đức. Bề mặt mềm, bám kết hợp lót mềm, cho những cú đối công, chặn và giật có kiểm soát.
+• Có sáu màu để tự phối cây vợt theo ý thích: đỏ, đen, xanh lá, xanh dương, tím, hồng.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 100, kiểm soát 70, độ xoáy 100. Lót cứng 32,5°, dày 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người mới tập có tham vọng và người chơi giải trí.
+
+=== legend
+🌀 Mặt Trung Quốc có cảm giác châu Âu:
+• Bề mặt cực bám kết hợp lót rất mềm: mặt Trung Quốc nhưng đánh theo kiểu châu Âu cũng tốt.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 87, kiểm soát 90, độ xoáy 96. Lót cứng 42,5°, dày 1,6 / 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người chơi cần nhiều xoáy và nhiều cảm giác với chi phí thấp.
+
+=== volcano-plus
+🏓 Mặt allround giá rất cạnh tranh:
+• Nhiều năng lượng so với tầm giá. Lót mềm vừa có đủ dự trữ lực, bề mặt bám tạo được xoáy đáng kể.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 78, kiểm soát 96, độ xoáy 93. Lót cứng 37,5–42,5°, dày 1,6 / 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người mới tập và người chơi allround thiên kiểm soát.
+
+=== speedy-soft
+⚡ Gai ngắn cho lối đánh nhanh sát bàn:
+• Kiểm soát, tốc độ và hiệu ứng gai là ba thứ người chơi gai ngắn cần. Gai tương đối ngắn nên tăng tốc rất tốt.
+• Lót mềm được chọn vừa khớp, kiểm soát bóng tốt mà không làm mất hiệu ứng gai.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 100, kiểm soát 94, độ xoáy 55. Lót cứng 45°, dày 1,0 / 1,5 / 2,0 mm.
+
+🎯 Đối tượng phù hợp:
+• Người chơi gai ngắn chủ động, đánh nhanh và luôn gây khó chịu ở sát bàn.
+
+=== speedy-soft-d-tecs
+⚡ Gai ngắn Speedy Soft + công nghệ D.TecS:
+• Không chỉ nhanh trong bóng mở mà còn tăng hiệu ứng gây rối, nhất là khi đối công và chặn.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 103, kiểm soát 93, độ xoáy 45. Lót cứng 35°, dày 1,5 / 2,0 mm.
+
+🎯 Đối tượng phù hợp:
+• Người chơi gai ngắn thiên chặn đẩy, phản công, muốn bóng đi "khó chịu" hơn.
+
+=== speedy-soft-d-tecs-xd
+⚡ Gai ngắn đầu gai rộng, lót nhiều hiệu ứng bật:
+• Bóng đi nhanh trong bóng mở, thấy rõ với bóng nhựa.
+• Tỉ lệ cao su tự nhiên cao và gai rất đàn hồi nên tạo xoáy tốt.
+• Rất hợp chặn và phản công mà vẫn kiểm soát bóng; dễ đáp lại bóng gây rối của đối thủ.
+• Đổi góc mặt vợt khi chạm bóng để chủ động điều chỉnh hiệu ứng gai. Cắt bóng cũng dễ.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 108, kiểm soát 77, độ xoáy 55. Lót cứng 40°, dày 1,5 / 1,8 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người chơi gai ngắn tấn công, bạt và chặn đẩy nhanh.
+
+=== speedy-soft-my
+⚡ Gai ngắn đa năng mang tên Yuto Muramatsu:
+• Lót mỏng: kiểm soát rất tốt, tiềm năng xoáy cao, hợp phòng thủ và đổi xoáy cực mạnh như lối đánh của Muramatsu.
+• Lót dày: tốc độ tăng, hợp tấn công bằng chặn và phản công với hiệu ứng gai đặc trưng.
+• Cảm giác tốt, tạo được nhiều kiểu xoáy từ giật đến cắt.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 105, kiểm soát 95, độ xoáy 60. Lót cứng 42°, dày 1,3 / 1,6 / 2,0 mm hoặc MAX.
+
+🎯 Đối tượng phù hợp:
+• Người chơi cắt bóng hiện đại và người chơi gai ngắn toàn diện.
+
+=== grass
+🌿 Gai dài Nhật, mềm và rất dài:
+• Gai uốn khi chạm bóng như cỏ trước gió – cái tên "Grass" từ đó mà ra.
+• Dễ kiểm soát, dễ chơi mà vẫn nguy hiểm. Gai vừa bám vừa đàn hồi, đánh được đủ các biến thể cắt bóng.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 40, kiểm soát 75, độ xoáy 90. Lót cứng 50°, độ dày OX (không lót) / 1,0 / 1,5 / 2,0 mm.
+
+🎯 Đối tượng phù hợp:
+• Người chơi cắt bóng phòng thủ xa bàn.
+
+=== grass-d-tecs
+🌿 Grass thêm công nghệ D.TecS:
+• Lực căng tích hợp trong lớp mặt và lót làm gai đàn hồi hơn, cắt bóng xoáy xuống rất nặng.
+• Mở ra nhiều biến thể mới cho cả cắt xa bàn lẫn chặn cắt sát bàn.
+• Kiểm soát rất tốt, đủ tốc độ để phản lại các cú tấn công gây rối.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 45, kiểm soát 75, độ xoáy 95. Lót cứng 47,5°, độ dày OX (không lót) / 0,5 / 0,9 / 1,2 / 1,6 mm.
+• Màu: đỏ, đen, xanh lá (Acid Green).
+
+🎯 Đối tượng phù hợp:
+• Người chơi gai dài cả lối cắt xa bàn lẫn chặn sát bàn; một trong những mặt gai dài nổi tiếng nhất thế giới.
+
+=== grass-d-tecs-gs
+🌿 Grass D.TecS kèm sẵn màng dán:
+• Bản OX (không lót) có sẵn lớp màng keo (gluing sheet): dán lên cốt dễ, không cần keo.
+• Hiệu ứng trong thi đấu vẫn rất nguy hiểm; đạt chuẩn ITTF.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 45, kiểm soát 75, độ xoáy 95. Chỉ có bản OX.
+• Màu: đỏ, đen, xanh lá (Acid Green).
+
+🎯 Đối tượng phù hợp:
+• Người chơi gai dài OX chặn sát bàn, muốn dán vợt nhanh gọn.
+
+=== super-defense-40
+🛡️ Cho người phòng thủ muốn biến hoá:
+• Lót tương đối cứng, cung cấp đủ "đồ nghề" cho người chơi phòng thủ, nhất là trong các pha gây rối.
+• Đủ năng lượng để chuyển sang tấn công rất nhanh mà vẫn kiểm soát tốt.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 64, kiểm soát 99, độ xoáy 105. Lót cứng 45°, dày 0,5 / 0,9 / 1,3 / 1,5 / 1,7 / 1,9 mm.
+
+🎯 Đối tượng phù hợp:
+• Người chơi cắt bóng kết hợp phản công bằng mặt gai ngược.
+
+=== super-defense-40-soft
+🛡️ Bản mềm của Super Defense 40:
+• Kiểm soát còn tốt hơn, tiềm năng đổi xoáy rất cao.
+• Hỗ trợ lối phòng thủ toàn diện: ép đối thủ bằng cả kỹ thuật lẫn chiến thuật.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 60, kiểm soát 102, độ xoáy 105. Lót cứng 35°, dày 1,3 / 1,6 mm.
+
+🎯 Đối tượng phù hợp:
+• Người chơi phòng thủ hiện đại ưu tiên kiểm soát và biến hoá xoáy.
+
+=== ellen-def
+🛡️ Mặt phản xoáy (anti) cho lối phòng thủ cổ điển:
+• Ellen là mặt chống giật, chống xoáy có hiệu ứng gây rối; điểm khác biệt là khả năng hãm bóng, cho mức kiểm soát rất cao.
+• Bản DEF dùng lót mềm, giúp cả người ngại bóng giật vẫn kiểm soát tốt.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 20, kiểm soát 100, độ xoáy 50. Lót cứng 28°, dày 1,5 / 2,0 mm.
+
+🎯 Đối tượng phù hợp:
+• Người chơi phòng thủ cổ điển, chặn và cắt bóng an toàn.
+
+=== ellen-off
+🛡️ Mặt phản xoáy (anti) cho lối đánh chủ động sát bàn:
+• Cùng lớp mặt chống xoáy, hãm bóng như Ellen Def nhưng lót cứng hơn 10°.
+• Hợp lối chơi "vật liệu" biến hoá, chủ động ở sát bàn.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 25, kiểm soát 90, độ xoáy 40. Lót cứng 38°, dày 1,5 / 2,0 mm.
+
+🎯 Đối tượng phù hợp:
+• Người chơi xoay vợt, chặn đẩy gây rối và phản công.
+
+=== learn-spin
+🏓 Mặt vợt để học kỹ thuật:
+• Được làm riêng cho việc học các kỹ thuật đánh bóng. Bề mặt bám kết hợp lót mềm cho đủ kiểm soát và xoáy.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 50, kiểm soát 100, độ xoáy 60. Lót cứng 30°, dày 1,5 mm.
+
+🎯 Đối tượng phù hợp:
+• Trẻ em và người mới bắt đầu.
+
+=== norm
+🏓 Mặt allround cơ bản:
+• Bề mặt bám và lót mềm, hợp lối chơi allround có đổi xoáy.
+
+📊 Chỉ số Tibhar:
+• Tốc độ 55, kiểm soát 90, độ xoáy 65. Lót cứng 30–40°, dày 1,7 mm.
+
+🎯 Đối tượng phù hợp:
+• Người mới tập, trường học và câu lạc bộ.

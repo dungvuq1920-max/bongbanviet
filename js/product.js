@@ -43,6 +43,7 @@
   }
 
   function render(p) {
+    brandSlug = p.brand_slug || '';
     var cat = p.category_slug || (p.level ? 'combo-vot' : '');
     var catLabel = CAT_LABEL[cat] || 'Sản phẩm';
     var brand = B.brandLabel(p.brand_slug);
@@ -150,19 +151,20 @@
     $('descWrap').hidden = !ok;
   }
 
+  var brandSlug = '';
   function renderSpecs(specs) {
-    var ms = B.meters(specs);
+    var ms = B.meters(specs, brandSlug);
     var mEl = $('meters');
     if (ms.length) {
       mEl.hidden = false;
-      mEl.innerHTML = ms.map(function (m) { return '<div class="pmeter"><span>' + m.label + '</span><b data-v="' + m.value + '">' + m.value + '</b><i style="--v:' + m.pct.toFixed(0) + '%"></i></div>'; }).join('');
+      mEl.innerHTML = ms.map(function (m) { return '<div class="pmeter"><span>' + m.label + '</span><b data-v="' + m.value + '" data-s="' + (m.suffix || '') + '">' + m.value + (m.suffix || '') + '</b><i style="--v:' + m.pct.toFixed(0) + '%"></i></div>'; }).join('');
       if (!R) {
         mEl.querySelectorAll('.pmeter i').forEach(function (bar, k) {
           gsap.fromTo(bar, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.2, delay: .5 + k * .12, ease: 'expo.out' });
         });
         mEl.querySelectorAll('.pmeter b').forEach(function (b, k) {
           var target = parseFloat(b.dataset.v), o = { v: 0 }, dec = String(b.dataset.v).indexOf('.') > -1 ? 1 : 0;
-          gsap.to(o, { v: target, duration: 1.3, delay: .5 + k * .12, ease: 'power3.out', onUpdate: function () { b.textContent = o.v.toFixed(dec); } });
+          gsap.to(o, { v: target, duration: 1.3, delay: .5 + k * .12, ease: 'power3.out', onUpdate: function () { b.textContent = o.v.toFixed(dec) + (b.dataset.s || ''); } });
         });
       }
     } else mEl.hidden = true;

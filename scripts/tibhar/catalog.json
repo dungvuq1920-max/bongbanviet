@@ -1,0 +1,2034 @@
+[
+ {
+  "kind": "rubber",
+  "page": 3,
+  "name": "INFINITY MX-P",
+  "L": {
+   "Speed": "127",
+   "Control": "90",
+   "Spin": "125",
+   "Sponge": "MAX PRO 2,05 mm, MAX PRO+ 2,15 mm",
+   "Sp. hardness": "50.35 – 50.95°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "infinity-mx-p",
+  "site": "https://tibhar.info/shop/infinity-mx-p/",
+  "images": [
+   "/images/products/tb-infinity-mx-p-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 3,
+  "name": "INFINITY MX-S",
+  "L": {
+   "Speed": "123",
+   "Control": "105",
+   "Spin": "130",
+   "Sponge": "MAX PRO 2,05 mm, MAX PRO+ 2,15 mm",
+   "Sp. hardness": "52.35 – 52.95°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "infinity-mx-s",
+  "site": "https://tibhar.info/shop/infinity-mx-s/",
+  "images": [
+   "/images/products/tb-infinity-mx-s-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 4,
+  "name": "HYBRID K3 PRO",
+  "L": {
+   "Speed": "125",
+   "Control": "95",
+   "Spin": "130",
+   "Sponge": "2,0 | MAX mm",
+   "Sp. hardness": "55°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "hybrid-k3-pro",
+  "site": "https://tibhar.info/shop/hybrid-k3-pro/",
+  "images": [
+   "/images/products/tb-hybrid-k3-pro-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 4,
+  "name": "HYBRID K3 FX",
+  "L": {
+   "Speed": "115",
+   "Control": "105",
+   "Spin": "130",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "48°",
+   "Strategy": "OFF",
+   "Colours": "red, black"
+  },
+  "key": "hybrid-k3-fx",
+  "site": "https://tibhar.info/shop/hybrid-k3-fx/",
+  "images": [
+   "/images/products/tb-hybrid-k3-fx-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 5,
+  "name": "HYBRID K3",
+  "L": {
+   "Speed": "118",
+   "Control": "100",
+   "Spin": "130",
+   "Sponge": "2,0 | MAX mm",
+   "Sp. hardness": "53°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "hybrid-k3",
+  "site": "https://tibhar.info/shop/hybrid-k3/",
+  "images": [
+   "/images/products/tb-hybrid-k3-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 6,
+  "name": "HYBRID K1 EUROPEAN VERSION",
+  "L": {
+   "Speed": "107",
+   "Control": "85",
+   "Spin": "115",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "50°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "hybrid-k1-european-version",
+  "site": "https://tibhar.info/shop/hybrid-k1-european-version/",
+  "images": [
+   "/images/products/tb-hybrid-k1-european-version-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 6,
+  "name": "HYBRID MK FX",
+  "L": {
+   "Speed": "118",
+   "Control": "104",
+   "Spin": "118",
+   "Sponge": "2,0 | MAX mm",
+   "Sp. hardness": "44°",
+   "Strategy": "OFF-",
+   "Colours": "red, black, pink"
+  },
+  "key": "hybrid-mk-fx",
+  "site": "https://tibhar.info/shop/hybrid-mk-fx/",
+  "images": [
+   "/images/products/tb-hybrid-mk-fx-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 7,
+  "name": "HYBRID MK",
+  "L": {
+   "Speed": "124",
+   "Control": "96",
+   "Spin": "120",
+   "Sponge": "2,0 | MAX mm",
+   "Sp. hardness": "48°",
+   "Strategy": "OFF",
+   "Colours": "red, black, blue"
+  },
+  "key": "hybrid-mk",
+  "site": "https://tibhar.info/shop/hybrid-mk/",
+  "images": [
+   "/images/products/tb-hybrid-mk-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 7,
+  "name": "HYBRID MK PRO",
+  "L": {
+   "Speed": "130",
+   "Control": "90",
+   "Spin": "124",
+   "Sponge": "2,0 | MAX mm",
+   "Sp. hardness": "51°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "hybrid-mk-pro",
+  "site": "https://tibhar.info/shop/hybrid-mk-pro/",
+  "images": [
+   "/images/products/tb-hybrid-mk-pro-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 8,
+  "name": "EVOLUTION EL-D",
+  "L": {
+   "Speed": "124",
+   "Control": "83",
+   "Spin": "120",
+   "Sponge": "1.9–2.0 | 2.1–2.2 mm Rubber hardness: 45 – 47 *"
+  },
+  "key": "evolution-el-d",
+  "site": "https://tibhar.info/shop/evolution-el-d/",
+  "images": [
+   "/images/products/tb-evolution-el-d-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 8,
+  "name": "EVOLUTION FX-D",
+  "L": {
+   "Speed": "120",
+   "Control": "87",
+   "Spin": "118",
+   "Sponge": "1.9–2.0 | 2.1–2.2 mm Rubber hardness: 43 – 45 *"
+  },
+  "key": "evolution-fx-d",
+  "site": "https://tibhar.info/shop/evolution-fx-d/",
+  "images": [
+   "/images/products/tb-evolution-fx-d-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 9,
+  "name": "EVOLUTION MX-D",
+  "L": {
+   "Speed": "130",
+   "Control": "75",
+   "Spin": "122",
+   "Sponge": "1.9–2.0 | 2.1–2.2 mm Rubber hardness: 50.3 – 52.3 *"
+  },
+  "key": "evolution-mx-d",
+  "site": "https://tibhar.info/shop/evolution-mx-d/",
+  "images": [
+   "/images/products/tb-evolution-mx-d-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 9,
+  "name": "EVOLUTION MX-P 50",
+  "L": {
+   "Speed": "128",
+   "Control": "75",
+   "Spin": "120",
+   "Sponge": "2,1–2,2 mm Rubber hardness: 48,8 – 50,8 *"
+  },
+  "key": "evolution-mx-p-50",
+  "site": "https://tibhar.info/shop/evolution-mx-p50/",
+  "images": [
+   "/images/products/tb-evolution-mx-p-50-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 10,
+  "name": "EVOLUTION MX-S",
+  "L": {
+   "Speed": "125",
+   "Control": "80",
+   "Spin": "124",
+   "Sponge": "1,7–1,8 | 1,9–2,0 | 2,1–2,2 mm Rubber hardness: 46,3 – 48,3 *"
+  },
+  "key": "evolution-mx-s",
+  "site": "https://tibhar.info/shop/evolution-mx-s/",
+  "images": [
+   "/images/products/tb-evolution-mx-s-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 10,
+  "name": "EVOLUTION MX-P",
+  "L": {
+   "Speed": "125",
+   "Control": "80",
+   "Spin": "122",
+   "Sponge": "1,7–1,8 | 1,9–2,0 | 2,1–2,2 mm Rubber hardness: 45,7 – 47,7 *"
+  },
+  "key": "evolution-mx-p",
+  "site": "https://tibhar.info/shop/evolution-mx-p/",
+  "images": [
+   "/images/products/tb-evolution-mx-p-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 11,
+  "name": "EVOLUTION EL-P",
+  "L": {
+   "Speed": "121",
+   "Control": "83",
+   "Spin": "117",
+   "Sponge": "1,7–1,8 | 1,9–2,0 | 2,1–2,2 mm Rubber hardness: 42,4 – 44,4 *"
+  },
+  "key": "evolution-el-p",
+  "site": "https://tibhar.info/shop/evolution-el-p/",
+  "images": [
+   "/images/products/tb-evolution-el-p-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 11,
+  "name": "EVOLUTION EL-S",
+  "L": {
+   "Speed": "123",
+   "Control": "85",
+   "Spin": "120",
+   "Sponge": "1,7–1,8 | 1,9–2,0 | 2,1–2,2 mm Rubber hardness: 43,8 – 45,8 *"
+  },
+  "key": "evolution-el-s",
+  "site": "https://tibhar.info/shop/evolution-el-s/",
+  "images": [
+   "/images/products/tb-evolution-el-s-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 12,
+  "name": "EVOLUTION FX-P",
+  "L": {
+   "Speed": "120",
+   "Control": "90",
+   "Spin": "115",
+   "Sponge": "1,7–1,8 | 1,9–2,0 | 2,1–2,2 mm Rubber hardness: 39,1 – 41,1 *"
+  },
+  "key": "evolution-fx-p",
+  "site": "https://tibhar.info/shop/evolution-fx-p/",
+  "images": [
+   "/images/products/tb-evolution-fx-p-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 12,
+  "name": "EVOLUTION FX-S",
+  "L": {
+   "Speed": "118",
+   "Control": "87",
+   "Spin": "117",
+   "Sponge": "1,7–1,8 | 1,9–2,0 | 2,1–2,2 mm Rubber hardness: 41 – 43 *"
+  },
+  "key": "evolution-fx-s",
+  "site": "https://tibhar.info/shop/evolution-fx-s/",
+  "images": [
+   "/images/products/tb-evolution-fx-s-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 14,
+  "name": "QUANTUM X PRO",
+  "L": {
+   "Speed": "115",
+   "Control": "95",
+   "Spin": "115",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "47,5°",
+   "Strategy": "OFF",
+   "Colours": "red, black"
+  },
+  "key": "quantum-x-pro",
+  "site": "https://tibhar.info/shop/quantum-x-pro/",
+  "images": [
+   "/images/products/tb-quantum-x-pro-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 14,
+  "name": "",
+  "L": {
+   "Speed": "115",
+   "Control": "95",
+   "Spin": "115",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "47,5°",
+   "Strategy": "OFF",
+   "Colours": "green, blue, violet, pink"
+  },
+  "key": "quantum-x-pro-colours",
+  "images": []
+ },
+ {
+  "kind": "rubber",
+  "page": 15,
+  "name": "QUANTUM X PRO SOFT",
+  "L": {
+   "Speed": "110",
+   "Control": "100",
+   "Spin": "112",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "42,5°",
+   "Strategy": "OFF-",
+   "Colours": "red, black"
+  },
+  "key": "quantum-x-pro-soft",
+  "site": "https://tibhar.info/shop/quantum-x-pro-soft/",
+  "images": [
+   "/images/products/tb-quantum-x-pro-soft-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 15,
+  "name": "QUANTUM X PRO SOFT BLUE QUANTUM X PRO SOFT PINK",
+  "L": {
+   "Speed": "110",
+   "Control": "100",
+   "Spin": "112",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "42,5°",
+   "Strategy": "OFF-",
+   "Colours": "blue, pink"
+  },
+  "key": "quantum-x-pro-soft-blue-quantum-x-pro-soft-pink",
+  "site": "https://tibhar.info/shop/quantum-x-pro-soft-blue/",
+  "images": [
+   "/images/products/tb-quantum-x-pro-soft-blue-quantum-x-pro-soft-pink-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 16,
+  "name": "AURUS",
+  "L": {
+   "Speed": "109",
+   "Control": "90",
+   "Spin": "110",
+   "Sponge": "1,7 | 1,9 | 2,1 mm",
+   "Sp. hardness": "47,5°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "aurus",
+  "site": "https://tibhar.info/shop/aurus/",
+  "images": [
+   "/images/products/tb-aurus-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 16,
+  "name": "AURUS SOFT",
+  "L": {
+   "Speed": "104",
+   "Control": "95",
+   "Spin": "112",
+   "Sponge": "1,7 | 1,9 | 2,1 mm",
+   "Sp. hardness": "42,5°",
+   "Strategy": "OFF",
+   "Colours": "red, black"
+  },
+  "key": "aurus-soft",
+  "site": "https://tibhar.info/shop/aurus-soft/",
+  "images": [
+   "/images/products/tb-aurus-soft-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 16,
+  "name": "AURUS SOUND",
+  "L": {
+   "Speed": "100",
+   "Control": "105",
+   "Spin": "114",
+   "Sponge": "1,7 |1,9 | 2,1 mm",
+   "Sp. hardness": "35°",
+   "Strategy": "OFF-",
+   "Colours": "red, black"
+  },
+  "key": "aurus-sound",
+  "site": "https://tibhar.info/shop/aurus-sound/",
+  "images": [
+   "/images/products/tb-aurus-sound-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 17,
+  "name": "AURUS PRIME",
+  "L": {
+   "Speed": "120",
+   "Control": "80",
+   "Spin": "118",
+   "Sponge": "1,7 | 1,9 | 2,1 | MAX mm",
+   "Sp. hardness": "47,5°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "aurus-prime",
+  "site": "https://tibhar.info/shop/aurus-prime/",
+  "images": [
+   "/images/products/tb-aurus-prime-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 17,
+  "name": "AURUS SELECT",
+  "L": {
+   "Speed": "108",
+   "Control": "90",
+   "Spin": "115",
+   "Sponge": "1,7 | 1,9 | 2,1 | MAX mm",
+   "Sp. hardness": "45°",
+   "Strategy": "OFF",
+   "Colours": "red, black"
+  },
+  "key": "aurus-select",
+  "site": "https://tibhar.info/shop/aurus-select/",
+  "images": [
+   "/images/products/tb-aurus-select-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 18,
+  "name": "GENIUS",
+  "L": {
+   "Speed": "107",
+   "Control": "94",
+   "Spin": "109",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "47,5°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "genius",
+  "site": "https://tibhar.info/shop/genius/",
+  "images": [
+   "/images/products/tb-genius-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 19,
+  "name": "NIMBUS",
+  "L": {
+   "Speed": "104",
+   "Control": "93",
+   "Spin": "99",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "45°",
+   "Strategy": "OFF",
+   "Colours": "red, black"
+  },
+  "key": "nimbus",
+  "site": "https://tibhar.info/shop/nimbus/",
+  "images": [
+   "/images/products/tb-nimbus-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 19,
+  "name": "NIMBUS SOFT",
+  "L": {
+   "Speed": "100",
+   "Control": "95",
+   "Spin": "99",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "37,5°",
+   "Strategy": "OFF-",
+   "Colours": "red, black"
+  },
+  "key": "nimbus-soft",
+  "site": "https://tibhar.info/shop/nimbus-soft/",
+  "images": [
+   "/images/products/tb-nimbus-soft-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 19,
+  "name": "NIMBUS SOUND",
+  "L": {
+   "Speed": "97",
+   "Control": "100",
+   "Spin": "100",
+   "Sponge": "1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "32,5°",
+   "Strategy": "OFF-",
+   "Colours": "red, black"
+  },
+  "key": "nimbus-sound",
+  "site": "https://tibhar.info/shop/nimbus-sound/",
+  "images": [
+   "/images/products/tb-nimbus-sound-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 20,
+  "name": "RAPID",
+  "L": {
+   "Speed": "96",
+   "Control": "93",
+   "Spin": "95",
+   "Sponge": "1,6 | 1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "42,5°",
+   "Strategy": "All+",
+   "Colours": "red, black"
+  },
+  "key": "rapid",
+  "site": "https://tibhar.info/shop/rapid/",
+  "images": [
+   "/images/products/tb-rapid-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 20,
+  "name": "RAPID SOFT",
+  "L": {
+   "Speed": "95",
+   "Control": "95",
+   "Spin": "96",
+   "Sponge": "1,6 | 1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "35°",
+   "Strategy": "ALL+",
+   "Colours": "red, black"
+  },
+  "key": "rapid-soft",
+  "site": "https://tibhar.info/shop/rapid-soft/",
+  "images": [
+   "/images/products/tb-rapid-soft-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 21,
+  "name": "VARI SPIN",
+  "L": {
+   "Speed": "80",
+   "Control": "97",
+   "Spin": "100",
+   "Sponge": "1,2 | 1,5 |1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "38°",
+   "Strategy": "ALL",
+   "Colours": "red, black"
+  },
+  "key": "vari-spin",
+  "site": "https://tibhar.info/shop/vari-spin/",
+  "images": [
+   "/images/products/tb-vari-spin-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 21,
+  "name": "VARI SPIN D.TECS",
+  "L": {
+   "Speed": "82",
+   "Control": "90",
+   "Spin": "100",
+   "Sponge": "1,5 | 1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "32,5°",
+   "Strategy": "ALL",
+   "Colours": "red, black"
+  },
+  "key": "vari-spin-d-tecs",
+  "site": "https://tibhar.info/shop/vari-spin-d-tecs/",
+  "images": [
+   "/images/products/tb-vari-spin-d-tecs-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 22,
+  "name": "SPEEDY SPIN",
+  "L": {
+   "Speed": "96",
+   "Control": "94",
+   "Spin": "94",
+   "Sponge": "1,0 | 1,3 | 1,5 |1,7 | 1,9 | 2,1 mm",
+   "Sp. hardness": "45°",
+   "Strategy": "ALL+",
+   "Colours": "red, black"
+  },
+  "key": "speedy-spin",
+  "site": "https://tibhar.info/shop/speedy-spin/",
+  "images": [
+   "/images/products/tb-speedy-spin-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 22,
+  "name": "GAME",
+  "L": {
+   "Speed": "100",
+   "Control": "70",
+   "Spin": "100",
+   "Sponge": "2,0 mm | MAX mm",
+   "Sp. hardness": "32,5°",
+   "Strategy": "ALL",
+   "Colours": "red, black, green, blue, violet, pink"
+  },
+  "key": "game",
+  "site": "https://tibhar.info/shop/game/",
+  "images": [
+   "/images/products/tb-game-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 23,
+  "name": "LEGEND",
+  "L": {
+   "Speed": "87",
+   "Control": "90",
+   "Spin": "96",
+   "Sponge": "1,6 | 1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "42,5°",
+   "Strategy": "ALL-",
+   "Colours": "red, black"
+  },
+  "key": "legend",
+  "site": "https://tibhar.info/shop/legend/",
+  "images": [
+   "/images/products/tb-legend-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 23,
+  "name": "VOLCANO +",
+  "L": {
+   "Speed": "78",
+   "Control": "96",
+   "Spin": "93",
+   "Sponge": "1,6 | 1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "37,5–42,5°",
+   "Strategy": "ALL-",
+   "Colours": "red, black"
+  },
+  "key": "volcano-plus",
+  "site": "https://tibhar.info/shop/volcano/",
+  "images": [
+   "/images/products/tb-volcano-plus-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 24,
+  "name": "SPEEDY SOFT",
+  "L": {
+   "Speed": "100",
+   "Control": "94",
+   "Spin": "55",
+   "Sponge": "1,0 | 1,5 |2,0 mm",
+   "Sp. hardness": "45°",
+   "Strategy": "ALL+",
+   "Colours": "red, black"
+  },
+  "key": "speedy-soft",
+  "site": "https://tibhar.info/shop/speedy-soft/",
+  "images": [
+   "/images/products/tb-speedy-soft-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 24,
+  "name": "SPEEDY SOFT D.TECS",
+  "L": {
+   "Speed": "103",
+   "Control": "93",
+   "Spin": "45",
+   "Sponge": "1,5 | 2,0 mm",
+   "Sp. hardness": "35°",
+   "Strategy": "OFF-",
+   "Colours": "red, black"
+  },
+  "key": "speedy-soft-d-tecs",
+  "site": "https://tibhar.info/shop/speedy-soft-d-tecs/",
+  "images": [
+   "/images/products/tb-speedy-soft-d-tecs-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 25,
+  "name": "SPEEDY SOFT D.TECS XD",
+  "L": {
+   "Speed": "108",
+   "Control": "77",
+   "Spin": "55",
+   "Sponge": "1,5 |1,8 | 2,0 | MAX mm",
+   "Sp. hardness": "40°",
+   "Strategy": "OFF+",
+   "Colours": "red, black"
+  },
+  "key": "speedy-soft-d-tecs-xd",
+  "site": "https://tibhar.info/shop/speedy-soft-d-tecs-xd/",
+  "images": [
+   "/images/products/tb-speedy-soft-d-tecs-xd-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 25,
+  "name": "SPEEDY SOFT MY",
+  "L": {
+   "Speed": "105",
+   "Control": "95",
+   "Spin": "60",
+   "Sponge": "1,3 |1,6 | 2,0 | MAX mm",
+   "Sp. hardness": "42°",
+   "Strategy": "ALL-/OFF+",
+   "Colours": "red, black"
+  },
+  "key": "speedy-soft-my",
+  "site": "https://tibhar.info/shop/speedy-soft-my/",
+  "images": [
+   "/images/products/tb-speedy-soft-my-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 26,
+  "name": "GRASS",
+  "L": {
+   "Speed": "40",
+   "Control": "75",
+   "Spin": "90",
+   "Sponge": "OX | 1,0 | 1,5 | 2,0 mm",
+   "Sp. hardness": "50°",
+   "Strategy": "DEF",
+   "Colours": "red, black"
+  },
+  "key": "grass",
+  "site": "https://tibhar.info/shop/grass/",
+  "images": [
+   "/images/products/tb-grass-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 26,
+  "name": "GRASS D.TECS",
+  "L": {
+   "Speed": "45",
+   "Control": "75",
+   "Spin": "95",
+   "Sponge": "OX | 0,5 | 0,9 | 1,2 | 1,6 mm",
+   "Sp. hardness": "47,5°",
+   "Strategy": "DEF",
+   "Colours": "red, black"
+  },
+  "key": "grass-d-tecs",
+  "site": "https://tibhar.info/shop/grass-d-tecs/",
+  "images": [
+   "/images/products/tb-grass-d-tecs-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 27,
+  "name": "GRASS D.TECS GS",
+  "L": {
+   "Speed": "45",
+   "Control": "75",
+   "Spin": "95",
+   "Sponge": "OX",
+   "Strategy": "DEF",
+   "Colours": "red, black"
+  },
+  "key": "grass-d-tecs-gs",
+  "site": "https://tibhar.info/shop/grass-d-tecs-gs/",
+  "images": [
+   "/images/products/tb-grass-d-tecs-gs-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 27,
+  "name": "GRASS D.TECS ACID GREEN",
+  "L": {
+   "Speed": "45",
+   "Control": "75",
+   "Spin": "95",
+   "Sponge": "OX | 0,5 | 0,9 | 1,2 | 1,6 mm",
+   "Sp. hardness": "47,5°",
+   "Strategy": "DEF"
+  },
+  "key": "grass-d-tecs-acid-green",
+  "site": "https://tibhar.info/shop/grass-d-tecs-acid-green/",
+  "images": [
+   "/images/products/tb-grass-d-tecs-acid-green-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 27,
+  "name": "GRASS D.TECS GS ACID GREEN",
+  "L": {
+   "Speed": "45",
+   "Control": "75",
+   "Spin": "95",
+   "Sponge": "OX",
+   "Strategy": "DEF"
+  },
+  "key": "grass-d-tecs-gs-acid-green",
+  "site": "https://tibhar.info/shop/grass-d-tecs-gs-acid-green/",
+  "images": [
+   "/images/products/tb-grass-d-tecs-gs-acid-green-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 28,
+  "name": "SUPER DEFENSE 40",
+  "L": {
+   "Speed": "64",
+   "Control": "99",
+   "Spin": "105",
+   "Sponge": "0,5 | 0,9 | 1,3 | 1,5 | 1,7 | 1,9 mm",
+   "Sp. hardness": "45°",
+   "Strategy": "DEF+",
+   "Colours": "red, black"
+  },
+  "key": "super-defense-40",
+  "site": "https://tibhar.info/shop/super-defense-40/",
+  "images": [
+   "/images/products/tb-super-defense-40-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 28,
+  "name": "SUPER DEFENSE 40 SOFT",
+  "L": {
+   "Speed": "60",
+   "Control": "102",
+   "Spin": "105",
+   "Sponge": "1,3 | 1,6 mm",
+   "Sp. hardness": "35°",
+   "Strategy": "DEF",
+   "Colours": "red, black"
+  },
+  "key": "super-defense-40-soft",
+  "site": "https://tibhar.info/shop/super-defense-40-soft/",
+  "images": [
+   "/images/products/tb-super-defense-40-soft-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 29,
+  "name": "ELLEN DEF/OFF",
+  "L": {
+   "Speed": "20/25",
+   "Control": "100/90",
+   "Spin": "50/40",
+   "Sponge": "1,5 | 2,0 mm",
+   "Sp. hardness": "28°/38°",
+   "Strategy": "DEF / DEF+",
+   "Colours": "red, black"
+  },
+  "key": "ellen-def-off",
+  "site": "https://tibhar.info/shop/ellen-def-off/",
+  "images": [
+   "/images/products/tb-ellen-def-off-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 29,
+  "name": "LEARN SPIN",
+  "L": {
+   "Speed": "50",
+   "Control": "100",
+   "Spin": "60",
+   "Sponge": "1,5 mm",
+   "Sp. hardness": "30°",
+   "Strategy": "ALL-",
+   "Colours": "red, black"
+  },
+  "key": "learn-spin",
+  "site": "https://tibhar.info/shop/learn-spin/",
+  "images": [
+   "/images/products/tb-learn-spin-01.webp"
+  ]
+ },
+ {
+  "kind": "rubber",
+  "page": 29,
+  "name": "NORM",
+  "L": {
+   "Speed": "55",
+   "Control": "90",
+   "Spin": "65",
+   "Sponge": "1,7 mm",
+   "Sp. hardness": "30–40°",
+   "Strategy": "ALL-",
+   "Colours": "red, black"
+  },
+  "key": "norm",
+  "site": "https://tibhar.info/shop/norm/",
+  "images": [
+   "/images/products/tb-norm-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 32,
+  "name": "ALEXIS LEBRUN ALL+",
+  "L": {
+   "Speed": "7",
+   "Plies": "5",
+   "Control": "9",
+   "Strategy": "ALL+",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "alexis-lebrun-all-plus",
+  "site": "https://tibhar.info/shop/alexis-lebrun-all/",
+  "images": [
+   "/images/products/tb-alexis-lebrun-all-plus-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 32,
+  "name": "ALEXIS LEBRUN OFF",
+  "L": {
+   "Speed": "8+",
+   "Plies": "5+2",
+   "Control": "8",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "alexis-lebrun-off",
+  "site": "https://tibhar.info/shop/alexis-lebrun-off/",
+  "images": [
+   "/images/products/tb-alexis-lebrun-off-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 32,
+  "name": "ALEXIS LEBRUN KRYPTO CARBON",
+  "L": {
+   "Speed": "9",
+   "Plies": "5+2",
+   "Control": "7",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight, CPN"
+  },
+  "key": "alexis-lebrun-krypto-carbon",
+  "site": "https://tibhar.info/shop/alexis-lebrun-krypto-carbon/",
+  "images": [
+   "/images/products/tb-alexis-lebrun-krypto-carbon-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 33,
+  "name": "FELIX LEBRUN OFF-",
+  "L": {
+   "Speed": "8",
+   "Plies": "5+2",
+   "Control": "8-",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "felix-lebrun-off",
+  "site": "https://tibhar.info/shop/felix-lebrun-off/",
+  "images": [
+   "/images/products/tb-felix-lebrun-off-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 33,
+  "name": "FELIX LEBRUN ALL",
+  "L": {
+   "Speed": "7-",
+   "Plies": "7",
+   "Control": "9+",
+   "Strategy": "ALL",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight, CPN"
+  },
+  "key": "felix-lebrun-all",
+  "site": "https://tibhar.info/shop/felix-lebrun-all/",
+  "images": [
+   "/images/products/tb-felix-lebrun-all-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 33,
+  "name": "FELIX LEBRUN HYPER CARBON INNER",
+  "L": {
+   "Speed": "9-",
+   "Plies": "5+2",
+   "Control": "8-",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight, CPN"
+  },
+  "key": "felix-lebrun-hyper-carbon-inner",
+  "site": "https://tibhar.info/shop/felix-lebrun-hyper-carbon/",
+  "images": [
+   "/images/products/tb-felix-lebrun-hyper-carbon-inner-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 34,
+  "name": "DARKO JORGIC INFINITY CARBON",
+  "L": {
+   "Speed": "9",
+   "Plies": "5+2",
+   "Control": "7",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight"
+  },
+  "key": "darko-jorgic-infinity-carbon",
+  "site": "https://tibhar.info/shop/darko-jorgic-infinity-carbon/",
+  "images": [
+   "/images/products/tb-darko-jorgic-infinity-carbon-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 34,
+  "name": "DYNAMIC J7",
+  "L": {
+   "Speed": "8+",
+   "Plies": "7",
+   "Control": "9-",
+   "Strategy": "OFF-",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "dynamic-j7",
+  "site": "https://tibhar.info/shop/dynamic-j7/",
+  "images": [
+   "/images/products/tb-dynamic-j7-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 34,
+  "name": "ÁLVARO ROBLES ESTOQUE",
+  "L": {
+   "Speed": "9",
+   "Plies": "5+2",
+   "Control": "7",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "alvaro-robles-estoque",
+  "site": "https://tibhar.info/shop/alvaro-robles-estoque/",
+  "images": [
+   "/images/products/tb-alvaro-robles-estoque-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 35,
+  "name": "AK23",
+  "L": {
+   "Speed": "9-",
+   "Plies": "5+2",
+   "Control": "7+",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight"
+  },
+  "key": "ak23",
+  "site": "https://tibhar.info/shop/ak-23/",
+  "images": [
+   "/images/products/tb-ak23-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 35,
+  "name": "OH JUNSUNG",
+  "L": {
+   "Speed": "9+",
+   "Plies": "5+2",
+   "Control": "7-",
+   "Strategy": "OFF+",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight"
+  },
+  "key": "oh-junsung",
+  "site": "https://tibhar.info/shop/oh-junsung/",
+  "images": [
+   "/images/products/tb-oh-junsung-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 36,
+  "name": "MK ALL",
+  "L": {
+   "Speed": "6+",
+   "Plies": "5",
+   "Control": "9",
+   "Strategy": "ALL+",
+   "Weight": "80 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "mk-all",
+  "site": "https://tibhar.info/shop/mk-all/",
+  "images": [
+   "/images/products/tb-mk-all-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 36,
+  "name": "MK JUNIOR",
+  "L": {
+   "Speed": "6",
+   "Plies": "5",
+   "Control": "9",
+   "Strategy": "ALL",
+   "Weight": "75 ±5 g",
+   "Handle": "concave"
+  },
+  "key": "mk-junior",
+  "images": [
+   "/images/products/tb-mk-junior-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 37,
+  "name": "MK 7",
+  "L": {
+   "Speed": "9-",
+   "Plies": "7",
+   "Control": "8",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight, CPN"
+  },
+  "key": "mk-7",
+  "site": "https://tibhar.info/shop/mk-7/",
+  "images": [
+   "/images/products/tb-mk-7-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 37,
+  "name": "MK CARBON",
+  "L": {
+   "Speed": "9",
+   "Plies": "5+2",
+   "Control": "7+",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight, CPN"
+  },
+  "key": "mk-carbon",
+  "site": "https://tibhar.info/shop/mk-carbon/",
+  "images": [
+   "/images/products/tb-mk-carbon-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 38,
+  "name": "ZODIAC LIBRA ZAC",
+  "L": {
+   "Speed": "9-",
+   "Plies": "5+2",
+   "Control": "8",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight"
+  },
+  "key": "zodiac-libra-zac",
+  "site": "https://tibhar.info/shop/libra-zac-zodiac-series/",
+  "images": [
+   "/images/products/tb-zodiac-libra-zac-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 38,
+  "name": "HYBRID AC INSIDE",
+  "L": {
+   "Speed": "8",
+   "Plies": "5+2",
+   "Control": "8",
+   "Strategy": "OFF-",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight, CPN"
+  },
+  "key": "hybrid-ac-inside",
+  "site": "https://tibhar.info/shop/hybrid-ac-inside/",
+  "images": [
+   "/images/products/tb-hybrid-ac-inside-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 39,
+  "name": "KRATOS",
+  "L": {
+   "Speed": "10-",
+   "Plies": "3+2",
+   "Control": "6",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight"
+  },
+  "key": "kratos",
+  "site": "https://tibhar.info/shop/kratos/",
+  "images": [
+   "/images/products/tb-kratos-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 39,
+  "name": "KINETIC SPEED",
+  "L": {
+   "Speed": "9",
+   "Plies": "5+2",
+   "Control": "7",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "kinetic-speed",
+  "site": "https://tibhar.info/shop/kinetic-speed/",
+  "images": [
+   "/images/products/tb-kinetic-speed-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 39,
+  "name": "NUYTINCK HYBRID ZC",
+  "L": {
+   "Speed": "9-",
+   "Plies": "7",
+   "Control": "7",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "nuytinck-hybrid-zc",
+  "site": "https://tibhar.info/shop/nuytinck-hybrid-zc/",
+  "images": [
+   "/images/products/tb-nuytinck-hybrid-zc-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 40,
+  "name": "FORTINO FORCE",
+  "L": {
+   "Speed": "9+",
+   "Plies": "5+2",
+   "Control": "8-",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "fortino-force",
+  "site": "https://tibhar.info/shop/fortino-force/",
+  "images": [
+   "/images/products/tb-fortino-force-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 40,
+  "name": "FORTINO PERFORMANCE",
+  "L": {
+   "Speed": "8+",
+   "Plies": "7+2",
+   "Control": "9",
+   "Strategy": "OFF-",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "fortino-performance",
+  "site": "https://tibhar.info/shop/fortino-performance/",
+  "images": [
+   "/images/products/tb-fortino-performance-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 41,
+  "name": "FORTINO PRO",
+  "L": {
+   "Speed": "10",
+   "Plies": "5+2",
+   "Control": "7+",
+   "Strategy": "OFF+",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "fortino-pro",
+  "site": "https://tibhar.info/shop/fortino-pro/",
+  "images": [
+   "/images/products/tb-fortino-pro-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 41,
+  "name": "FORTINO PRO DC INSIDE",
+  "L": {
+   "Speed": "9-",
+   "Plies": "5+2",
+   "Control": "7",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "fortino-pro-dc-inside",
+  "site": "https://tibhar.info/shop/fortino-pro-dc-inside/",
+  "images": [
+   "/images/products/tb-fortino-pro-dc-inside-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 42,
+  "name": "BALSA DEF 25",
+  "L": {
+   "Speed": "3+",
+   "Plies": "5",
+   "Control": "10",
+   "Strategy": "DEF",
+   "Weight": "75 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "balsa-def-25",
+  "site": "https://tibhar.info/shop/balsa-def-25/",
+  "images": [
+   "/images/products/tb-balsa-def-25-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 42,
+  "name": "BALSA ALLROUND 50",
+  "L": {
+   "Speed": "7-",
+   "Plies": "5",
+   "Control": "9",
+   "Strategy": "ALL",
+   "Weight": "75 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "balsa-allround-50",
+  "site": "https://tibhar.info/shop/balsa-allround-50/",
+  "images": [
+   "/images/products/tb-balsa-allround-50-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 43,
+  "name": "BALSA FIBRE OFF 60",
+  "L": {
+   "Speed": "8",
+   "Plies": "7",
+   "Control": "8",
+   "Strategy": "OFF-",
+   "Weight": "75 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "balsa-fibre-off-60",
+  "site": "https://tibhar.info/shop/balsa-fibre-off-60/",
+  "images": [
+   "/images/products/tb-balsa-fibre-off-60-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 43,
+  "name": "BALSA FIBRETEC 75",
+  "L": {
+   "Speed": "9-",
+   "Plies": "5",
+   "Control": "8-",
+   "Strategy": "OFF",
+   "Weight": "75 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "balsa-fibretec-75",
+  "site": "https://tibhar.info/shop/balsa-fibretec-75/",
+  "images": [
+   "/images/products/tb-balsa-fibretec-75-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 44,
+  "name": "SAMSONOV FORCE PRO",
+  "L": {
+   "Speed": "9-",
+   "Plies": "7",
+   "Control": "7",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "samsonov-force-pro",
+  "site": "https://tibhar.info/shop/samsonov-force-pro/",
+  "images": [
+   "/images/products/tb-samsonov-force-pro-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 44,
+  "name": "FORCE PRO BLACK EDITION",
+  "L": {
+   "Speed": "9-",
+   "Plies": "7",
+   "Control": "7+",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "force-pro-black-edition",
+  "site": "https://tibhar.info/shop/samsonov-force-pro-black-edition/",
+  "images": [
+   "/images/products/tb-force-pro-black-edition-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 45,
+  "name": "VS UNLIMITED",
+  "L": {
+   "Speed": "9",
+   "Plies": "5+2",
+   "Control": "8+",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "vs-unlimited",
+  "site": "https://tibhar.info/shop/vs-unlimited/",
+  "images": [
+   "/images/products/tb-vs-unlimited-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 45,
+  "name": "DRINKHALL POWER SPIN CARBON",
+  "L": {
+   "Speed": "9+",
+   "Plies": "5+2",
+   "Control": "7+",
+   "Strategy": "OFF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "drinkhall-power-spin-carbon",
+  "site": "https://tibhar.info/shop/drinkhall-power-spin-carbon/",
+  "images": [
+   "/images/products/tb-drinkhall-power-spin-carbon-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 46,
+  "name": "IV-L",
+  "L": {
+   "Speed": "7",
+   "Plies": "4",
+   "Control": "9-",
+   "Strategy": "ALL",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight, conic"
+  },
+  "key": "iv-l",
+  "site": "https://tibhar.info/shop/iv-l/",
+  "images": [
+   "/images/products/tb-iv-l-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 46,
+  "name": "IV-L BALSA",
+  "L": {
+   "Speed": "6",
+   "Plies": "6",
+   "Control": "9+",
+   "Strategy": "ALL",
+   "Weight": "70 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "iv-l-balsa",
+  "site": "https://tibhar.info/shop/iv-l-balsa/",
+  "images": [
+   "/images/products/tb-iv-l-balsa-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 47,
+  "name": "IV-L LIGHT CONTACT",
+  "L": {
+   "Speed": "7",
+   "Plies": "4",
+   "Control": "8",
+   "Strategy": "OFF/ALL",
+   "Weight": "80 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "iv-l-light-contact",
+  "site": "https://tibhar.info/shop/iv-l-light-contact/",
+  "images": [
+   "/images/products/tb-iv-l-light-contact-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 47,
+  "name": "IV-S",
+  "L": {
+   "Speed": "8+",
+   "Plies": "5",
+   "Control": "7+",
+   "Strategy": "OFF-",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight, conic"
+  },
+  "key": "iv-s",
+  "site": "https://tibhar.info/shop/iv-s/",
+  "images": [
+   "/images/products/tb-iv-s-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 48,
+  "name": "RAPID CARBON LIGHT",
+  "L": {
+   "Speed": "9+",
+   "Plies": "5+2",
+   "Control": "6-",
+   "Strategy": "OFF+",
+   "Weight": "75 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "rapid-carbon-light",
+  "site": "https://tibhar.info/shop/rapid-carbon-light/",
+  "images": [
+   "/images/products/tb-rapid-carbon-light-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 48,
+  "name": "BLACK CARBON",
+  "L": {
+   "Speed": "9+",
+   "Plies": "5+2",
+   "Control": "6+",
+   "Strategy": "OFF+",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "black-carbon",
+  "site": "https://tibhar.info/shop/black-carbon/",
+  "images": [
+   "/images/products/tb-black-carbon-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 49,
+  "name": "SAMSONOV CARBON",
+  "L": {
+   "Speed": "10",
+   "Plies": "5+2",
+   "Control": "5+",
+   "Strategy": "OFF+",
+   "Weight": "90 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "samsonov-carbon",
+  "site": "https://tibhar.info/shop/samsonov-carbon/",
+  "images": [
+   "/images/products/tb-samsonov-carbon-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 49,
+  "name": "TRIPLE CARBON",
+  "L": {
+   "Speed": "10",
+   "Plies": "8+3",
+   "Control": "6-",
+   "Strategy": "OFF+",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "triple-carbon",
+  "site": "https://tibhar.info/shop/triple-carbon/",
+  "images": [
+   "/images/products/tb-triple-carbon-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 50,
+  "name": "SAMSONOV ALPHA",
+  "L": {
+   "Speed": "8",
+   "Plies": "5",
+   "Control": "8-",
+   "Strategy": "OFF-",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anato- mic, straight"
+  },
+  "key": "samsonov-alpha",
+  "site": "https://tibhar.info/shop/samsonov-alpha/",
+  "images": [
+   "/images/products/tb-samsonov-alpha-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 50,
+  "name": "TECHNO POWER CONTACT",
+  "L": {
+   "Speed": "7- / 6-",
+   "Plies": "5",
+   "Control": "8- / 9",
+   "Strategy": "ALL+",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anato- mic, straight"
+  },
+  "key": "techno-power-contact",
+  "site": "https://tibhar.info/shop/techno-power-contact/",
+  "images": [
+   "/images/products/tb-techno-power-contact-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 50,
+  "name": "SAMSONOV PREMIUM CONTACT",
+  "L": {
+   "Speed": "8-",
+   "Plies": "5",
+   "Control": "8",
+   "Strategy": "OFF/ALL",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "samsonov-premium-contact",
+  "site": "https://tibhar.info/shop/samsonov-premium-contact/",
+  "images": [
+   "/images/products/tb-samsonov-premium-contact-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 51,
+  "name": "STRATUS POWERWOOD",
+  "L": {
+   "Speed": "9",
+   "Plies": "5",
+   "Control": "7+",
+   "Strategy": "OFF-",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "stratus-powerwood",
+  "site": "https://tibhar.info/shop/stratus-powerwood/",
+  "images": [
+   "/images/products/tb-stratus-powerwood-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 51,
+  "name": "STRATUS POWERDEFENSE",
+  "L": {
+   "Speed": "6+",
+   "Plies": "5",
+   "Control": "10",
+   "Strategy": "ALL",
+   "Weight": "80 ±5 g",
+   "Handles": "concave, anato- mic, straight"
+  },
+  "key": "stratus-powerdefense",
+  "site": "https://tibhar.info/shop/stratus-powerdefense/",
+  "images": [
+   "/images/products/tb-stratus-powerdefense-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 51,
+  "name": "SAMSONOV STRATUS CARBON",
+  "L": {
+   "Speed": "10-",
+   "Plies": "5+2",
+   "Control": "7-",
+   "Strategy": "OFF+",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anato- mic, straight"
+  },
+  "key": "samsonov-stratus-carbon",
+  "site": "https://tibhar.info/shop/samsonov-stratus-carbon/",
+  "images": [
+   "/images/products/tb-samsonov-stratus-carbon-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 52,
+  "name": "CHILA OFF",
+  "L": {
+   "Speed": "7+",
+   "Plies": "5",
+   "Control": "8",
+   "Strategy": "OFF",
+   "Weight": "75 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "chila-off",
+  "site": "https://tibhar.info/shop/chila-off/",
+  "images": [
+   "/images/products/tb-chila-off-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 52,
+  "name": "LEBESSON",
+  "L": {
+   "Speed": "8",
+   "Plies": "5",
+   "Control": "8",
+   "Strategy": "Off-",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "lebesson",
+  "site": "https://tibhar.info/shop/e-lebesson/",
+  "images": [
+   "/images/products/tb-lebesson-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 53,
+  "name": "SZÖCS SIGNATURE 1",
+  "L": {
+   "Speed": "8-",
+   "Plies": "7",
+   "Control": "8+",
+   "Strategy": "OFF-",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "szocs-signature-1",
+  "site": "https://tibhar.info/shop/szoecs-signature-1/",
+  "images": [
+   "/images/products/tb-szocs-signature-1-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 53,
+  "name": "LI QIAN",
+  "L": {
+   "Speed": "4-",
+   "Plies": "5",
+   "Control": "10+",
+   "Strategy": "DEF",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, straight"
+  },
+  "key": "li-qian",
+  "site": "https://tibhar.info/shop/li-qian/",
+  "images": [
+   "/images/products/tb-li-qian-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 54,
+  "name": "ALLROUND CLASSIC",
+  "L": {
+   "Speed": "6+",
+   "Plies": "5",
+   "Control": "8+",
+   "Strategy": "All",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "allround-classic",
+  "site": "https://tibhar.info/shop/allround-classic/",
+  "images": [
+   "/images/products/tb-allround-classic-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 54,
+  "name": "NIMBUS ALL",
+  "L": {
+   "Speed": "8-",
+   "Plies": "7",
+   "Control": "9+",
+   "Strategy": "ALL+",
+   "Weight": "80 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "nimbus-all",
+  "site": "https://tibhar.info/shop/nimbus-all/",
+  "images": [
+   "/images/products/tb-nimbus-all-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 55,
+  "name": "CO-S-3",
+  "L": {
+   "Speed": "3+",
+   "Plies": "3",
+   "Control": "10-",
+   "Strategy": "DEF",
+   "Weight": "85 ±5 g",
+   "Handle": "straight"
+  },
+  "key": "co-s-3",
+  "site": "https://tibhar.info/shop/co-s-3/",
+  "images": [
+   "/images/products/tb-co-s-3-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 55,
+  "name": "DEFENSE PLUS",
+  "L": {
+   "Speed": "3+",
+   "Plies": "5",
+   "Control": "10",
+   "Strategy": "DEF",
+   "Weight": "75 ±5 g",
+   "Handles": "concave, straight"
+  },
+  "key": "defense-plus",
+  "site": "https://tibhar.info/shop/defense-plus/",
+  "images": [
+   "/images/products/tb-defense-plus-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 56,
+  "name": "CHAMP",
+  "L": {
+   "Speed": "7",
+   "Plies": "4",
+   "Control": "5",
+   "Strategy": "ALL",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic"
+  },
+  "key": "champ",
+  "site": "https://tibhar.info/shop/champ/",
+  "images": [
+   "/images/products/tb-champ-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 56,
+  "name": "MATCH",
+  "L": {
+   "Speed": "7-",
+   "Plies": "5",
+   "Control": "6-",
+   "Strategy": "ALL",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "match",
+  "site": "https://tibhar.info/shop/match/",
+  "images": [
+   "/images/products/tb-match-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 57,
+  "name": "SMASH",
+  "L": {
+   "Speed": "6-",
+   "Plies": "4",
+   "Control": "7-",
+   "Strategy": "ALL",
+   "Weight": "85 ±5 g",
+   "Handles": "concave, anatomic, straight"
+  },
+  "key": "smash",
+  "site": "https://tibhar.info/shop/smash/",
+  "images": [
+   "/images/products/tb-smash-01.webp"
+  ]
+ },
+ {
+  "kind": "blade",
+  "page": 57,
+  "name": "SAMSONOV PREMIUM JUNIOR",
+  "L": {
+   "Speed": "7",
+   "Plies": "5",
+   "Control": "6",
+   "Strategy": "ALL+",
+   "Weight": "75 ±5 g",
+   "Handle": "concave"
+  },
+  "key": "samsonov-premium-junior",
+  "site": "https://tibhar.info/shop/samsonov-premium-junior/",
+  "images": [
+   "/images/products/tb-samsonov-premium-junior-01.webp"
+  ]
+ }
+]
