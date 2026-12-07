@@ -1814,6 +1814,8 @@ function killPortAndStart() {
 const BRAND_SYNCS = [
   { key: 'butterfly_sync_2026_12', script: 'butterfly-sync.js', backupEnv: 'BUTTERFLY_BACKUP_DIR' },
   { key: 'tibhar_sync_2026_12', script: 'tibhar-sync.js', backupEnv: 'TIBHAR_BACKUP_DIR' },
+  { key: 'yinhe_sync_2026_12', script: 'yinhe-sync.js', backupEnv: 'YINHE_BACKUP_DIR' },
+  { key: 'unrex_sync_2026_12', script: 'unrex-sync.js', backupEnv: 'UNREX_BACKUP_DIR' },
 ];
 function runBrandSyncsOnce(i = 0) {
   if (!IS_MANAGED_DEPLOY || i >= BRAND_SYNCS.length) return;
