@@ -1,7 +1,7 @@
 /* Đồng bộ cốt Shakehand + mặt vợt Butterfly (dữ liệu lấy từ butterfly-global.com, lưu ở scripts/butterfly/).
  *   node scripts/butterfly-sync.js                      → xem trước
  *   node scripts/butterfly-sync.js --apply              → ghi vào http://localhost:24680
- *   node scripts/butterfly-sync.js --apply --base https://bongbanviet.com --token <x-admin-token>
+ *   $env:ADMIN_PASSWORD='...'; node scripts/butterfly-sync.js --apply --base https://bongbanviet.com
  * Giá đang có được giữ nguyên; sản phẩm mới để trống giá ("Liên hệ báo giá"). */
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +10,7 @@ const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const APPLY = args.includes('--apply');
 const BASE = arg('--base', 'http://localhost:24680').replace(/\/$/, '');
-const TOKEN = arg('--token', process.env.ADMIN_TOKEN || '');
+let TOKEN = arg('--token', process.env.ADMIN_TOKEN || '');
 const DIR = path.join(__dirname, 'butterfly');
 
 const data = JSON.parse(fs.readFileSync(path.join(DIR, 'data.json'), 'utf8'));
@@ -131,6 +131,8 @@ async function api(method, url, body) {
 
 (async () => {
   const targets = buildTargets();
+  // Đặt biến môi trường ADMIN_PASSWORD để script tự đăng nhập (mật khẩu không nằm trong lệnh hay lịch sử).
+  if (APPLY && !TOKEN && process.env.ADMIN_PASSWORD) TOKEN = (await api('POST', '/api/admin/login', { password: process.env.ADMIN_PASSWORD })).token;
   const list = await api('GET', '/api/products?brand=butterfly&limit=1000');
   const existing = Object.fromEntries((list.products || list).map(p => [p.slug, p]));
   let created = 0, updated = 0;
