@@ -1864,6 +1864,7 @@ const BRAND_SYNCS = [
   { key: 'unrex_sync_2026_12', script: 'unrex-sync.js', backupEnv: 'UNREX_BACKUP_DIR' },
   { key: 'specs_fix_2026_12', script: 'specs-fix.js', backupEnv: 'SPECS_BACKUP_DIR' },
   { key: 'price_sync_2026_12', script: 'price-sync.js', backupEnv: 'PRICE_BACKUP_DIR' },
+  { key: 'price_link_sync_2026_12', script: 'price-link-sync.js', backupEnv: 'PRICE_BACKUP_DIR' },
 ];
 function runBrandSyncsOnce(i = 0) {
   if (!IS_MANAGED_DEPLOY || i >= BRAND_SYNCS.length) return;
