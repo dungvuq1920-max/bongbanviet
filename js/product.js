@@ -43,7 +43,7 @@
   }
 
   function render(p) {
-    brandSlug = p.brand_slug || '';
+    brandSlug = p.brand_slug || ''; catSlug = p.category_slug || '';
     var cat = p.category_slug || (p.level ? 'combo-vot' : '');
     var catLabel = CAT_LABEL[cat] || 'Sản phẩm';
     var brand = B.brandLabel(p.brand_slug);
@@ -151,9 +151,9 @@
     $('descWrap').hidden = !ok;
   }
 
-  var brandSlug = '';
+  var brandSlug = '', catSlug = '';
   function renderSpecs(specs) {
-    var ms = B.meters(specs, brandSlug);
+    var ms = B.meters(specs, brandSlug, catSlug);
     var mEl = $('meters');
     if (ms.length) {
       mEl.hidden = false;

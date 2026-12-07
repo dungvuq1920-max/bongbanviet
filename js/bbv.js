@@ -72,8 +72,8 @@
   }
 
   /* Rating meters from specs. Thang 10 (shop, cốt Tibhar kiểu "8+"), 15 (cốt Butterfly: độ nảy/độ rung),
-     100 (mặt Butterfly) hoặc 130 (mặt Tibhar). */
-  function meters(specs, brand) {
+     100 (mặt Butterfly), 130 (mặt Tibhar) 12 (mặt Yinhe) hoặc 110 (cốt Unrex). Giá trị ghi "x/10" luôn tính thang 10. */
+  function meters(specs, brand, cat) {
     if (!specs || typeof specs !== 'object') return [];
     var want = [
       ['Tốc độ', /tốc\s*độ|speed/i], ['Kiểm soát', /kiểm\s*soát|control/i], ['Độ xoáy', /độ\s*xoáy|spin/i],
@@ -88,7 +88,8 @@
       if (!m) return;
       var v = parseFloat(m[1].replace(',', '.'));
       if (!(v > 0)) return;
-      var scale = v > 15 ? (brand === 'tibhar' ? 130 : 100) : (w[2] || (v > 10 ? 15 : 10));
+      var scale = /\/\s*10(?!\d)/.test(String(specs[key])) ? 10 : v > 15 ? (brand === 'tibhar' ? 130 : brand === 'unrex' ? 110 : 100)
+        : brand === 'yinhe' && cat === 'mat-vot' ? 12 : (w[2] || (v > 10 ? 15 : 10));
       var sfx = v <= 10 && m[2] ? m[2] : '';
       var bar = v + (sfx === '+' ? .25 : sfx === '-' ? -.25 : 0);
       out.push({ label: w[0], value: v, suffix: sfx, pct: Math.min(100, (bar / scale) * 100) });
@@ -103,7 +104,7 @@
     var imgs = firstImage(p);
     var price = fmtPrice(p.price) || (Array.isArray(p.variants) && p.variants.length ? fmtPrice(p.variants[0].price) : '');
     var b = brandLabel(p.brand_slug);
-    var ms = opts.meters === false ? [] : meters(hasKeys(p.specs) ? p.specs : (p.variants && p.variants[0] && p.variants[0].specs), p.brand_slug);
+    var ms = opts.meters === false ? [] : meters(hasKeys(p.specs) ? p.specs : (p.variants && p.variants[0] && p.variants[0].specs), p.brand_slug, p.category_slug);
     var badge = p.badge || (p.condition === 'used' ? 'Đã qua sử dụng' : '');
     var media = imgs.length
       ? (imgs[1] ? '<img class="alt" src="' + esc(imgs[1]) + '" alt="" loading="lazy" decoding="async">' : '') +
