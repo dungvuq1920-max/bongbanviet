@@ -1809,11 +1809,26 @@ function killPortAndStart() {
   setTimeout(startServer, 500);
 }
 
+/* Dữ liệu sản phẩm nằm trong DB trên volume nên không đi theo git: chạy scripts/butterfly-sync.js
+ * đúng 1 lần sau deploy, đánh dấu bằng key trong settings (đổi key để chạy lại). */
+function runButterflySyncOnce() {
+  const KEY = 'butterfly_sync_2026_12';
+  if (!IS_MANAGED_DEPLOY || db.prepare('SELECT 1 FROM settings WHERE key=?').get(KEY)) return;
+  const child = require('child_process').spawn(process.execPath,
+    [path.join(__dirname, 'scripts', 'butterfly-sync.js'), '--apply', '--base', `http://127.0.0.1:${PORT}`],
+    { env: { ...process.env, ADMIN_TOKEN: createAdminSession(1), BUTTERFLY_BACKUP_DIR: DATA_DIR }, stdio: 'inherit' });
+  child.on('exit', code => {
+    if (code !== 0) return console.error('Butterfly sync lỗi, sẽ thử lại ở lần khởi động sau.');
+    db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, 'done', datetime('now')) ON CONFLICT(key) DO UPDATE SET value='done', updated_at=excluded.updated_at").run(KEY);
+  });
+}
+
 function startServer() {
   const server = app.listen(PORT, () => {
     console.log(`\n✅ BongBanViet server chạy tại http://localhost:${PORT}`);
     console.log(`   Admin panel:  http://localhost:${PORT}/admin.html`);
     console.log(`   Website:      http://localhost:${PORT}/index.html\n`);
+    runButterflySyncOnce();
   });
   server.on('error', err => {
     if (err.code === 'EADDRINUSE') {

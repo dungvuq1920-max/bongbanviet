@@ -158,7 +158,7 @@ async function api(method, url, body) {
   if (untouched.length) console.log('Không đụng tới (không có trên web Butterfly):', untouched.join(', '));
   console.log(`\n${APPLY ? 'Đã ghi' : 'Xem trước'}: ${updated} cập nhật, ${created} thêm mới → ${BASE}`);
   if (!APPLY) return;
-  const file = path.join(DIR, `backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+  const file = path.join(process.env.BUTTERFLY_BACKUP_DIR || DIR, `butterfly-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
   fs.writeFileSync(file, JSON.stringify(backup, null, 1));
   console.log('Đã lưu dữ liệu cũ:', file);
 
