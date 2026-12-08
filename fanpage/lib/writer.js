@@ -226,7 +226,79 @@ async function callClaude(brief) {
   return { ...out, writer: res.model };
 }
 
-// Viết theo mẫu khi chưa có API key — để thử luồng, nên thay bằng Claude khi đăng thật
+// ---------- Claude Code trên máy: dùng tài khoản Claude đang đăng nhập, không cần API key ----------
+const { spawn } = require('child_process');
+const os = require('os');
+const fs = require('fs');
+const path = require('path');
+
+function claudeBin() {
+  const custom = get('claude_cli_path').trim();
+  if (custom) return fs.existsSync(custom) ? custom : '';
+  const home = os.homedir();
+  const cands = process.platform === 'win32'
+    ? [path.join(home, '.local', 'bin', 'claude.exe'), path.join(process.env.APPDATA || '', 'npm', 'node_modules', '@anthropic-ai', 'claude-code', 'cli.js')]
+    : [path.join(home, '.local', 'bin', 'claude'), '/usr/local/bin/claude', '/opt/homebrew/bin/claude'];
+  return cands.find(f => f && fs.existsSync(f)) || '';
+}
+
+function engine() {
+  const e = get('writer_engine') || 'auto';
+  const key = !!get('anthropic_key');
+  if (e === 'api') return key ? 'api' : 'template';
+  if (e === 'claude-code') return claudeBin() ? 'claude-code' : 'template';
+  return claudeBin() ? 'claude-code' : key ? 'api' : 'template';
+}
+
+// Chạy `claude -p` ở thư mục tạm (ngoài repo để không kích hoạt hook git của dự án), không công cụ, trả JSON theo schema
+// Claude Code còn gọi model nhỏ cho việc phụ — lấy model viết ra nhiều chữ nhất
+function mainModel(usage) {
+  let best = '', n = -1;
+  for (const [k, v] of Object.entries(usage || {})) { const t = (v && v.outputTokens) || 0; if (t > n) { n = t; best = k; } }
+  return best.replace(/\[.*\]$/, '');
+}
+
+function runClaudeCode({ prompt, system, schema, model, timeout = 240000 }) {
+  const bin = claudeBin();
+  if (!bin) return Promise.reject(new Error('Không tìm thấy Claude Code trên máy. Cài Claude Code hoặc nhập đường dẫn ở Cài đặt → Kết nối.'));
+  const cwd = path.join(os.tmpdir(), 'bbv-fanpage-writer');
+  fs.mkdirSync(cwd, { recursive: true });
+  const args = ['-p', '--output-format', 'json', '--tools', '', '--setting-sources', 'user', '--strict-mcp-config', '--no-session-persistence'];
+  if (model) args.push('--model', model);
+  if (system) args.push('--system-prompt', system);
+  if (schema) args.push('--json-schema', JSON.stringify(schema));
+  const env = { ...process.env };
+  for (const k of Object.keys(env)) if (/^CLAUDE_?CODE/i.test(k) || k === 'CLAUDECODE') delete env[k];
+  const isJs = bin.endsWith('.js');
+  return new Promise((resolve, reject) => {
+    const child = spawn(isJs ? process.execPath : bin, isJs ? [bin, ...args] : args, { cwd, env, windowsHide: true });
+    let out = '', err = '';
+    const timer = setTimeout(() => { child.kill(); reject(new Error('Claude Code quá thời gian (' + Math.round(timeout / 1000) + ' giây)')); }, timeout);
+    child.stdout.on('data', d => { out += d; });
+    child.stderr.on('data', d => { err += d; });
+    child.on('error', e => { clearTimeout(timer); reject(new Error('Không chạy được Claude Code: ' + e.message)); });
+    child.on('close', () => {
+      clearTimeout(timer);
+      let j;
+      try { j = JSON.parse(out.trim().split('\n').filter(Boolean).pop() || ''); }
+      catch { return reject(new Error('Claude Code không trả kết quả' + (err ? ': ' + err.trim().split('\n').slice(-2).join(' ').slice(0, 300) : ''))); }
+      if (j.is_error) {
+        const msg = String(j.result || j.subtype || 'lỗi không rõ');
+        return reject(new Error(/login|api key|auth/i.test(msg) ? 'Claude Code chưa đăng nhập — mở Claude Code và đăng nhập tài khoản Claude của bạn (' + msg.slice(0, 120) + ')' : 'Claude Code: ' + msg.slice(0, 300)));
+      }
+      resolve({ data: j.structured_output ?? null, text: String(j.result || ''), model: mainModel(j.modelUsage) || model || '' });
+    });
+    child.stdin.end(prompt);
+  });
+}
+
+async function callClaudeCode(brief) {
+  const r = await runClaudeCode({ prompt: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags"}.', system: SYSTEM, schema: SCHEMA, model: get('claude_model') });
+  const out = r.data && r.data.message ? r.data : parseJsonLoose(r.text);
+  return { ...out, writer: (r.model || 'claude') + ' · Claude Code' };
+}
+
+// Viết theo mẫu khi chưa có Claude — để thử luồng, nên thay bằng Claude khi đăng thật
 function templateWrite(c) {
   let title = PILLARS[c.pillar].label, message = '', tags = [];
   if (c.product_slug) {
@@ -282,13 +354,11 @@ function composeMessage(body, hashtags, link) {
 
 async function write(c) {
   const link = c.link ? catalog.trackedLink(c.link, c.pillar) : '';
-  let out;
-  if (get('anthropic_key')) {
-    out = await callClaude(buildBrief(c));
-  } else {
-    out = templateWrite(c);
-  }
+  const eng = engine();
+  const out = eng === 'claude-code' ? await callClaudeCode(buildBrief(c))
+    : eng === 'api' ? await callClaude(buildBrief(c))
+      : templateWrite(c);
   return { title: String(out.title || '').slice(0, 80), message: composeMessage(out.message, out.hashtags, link), link, writer: out.writer };
 }
 
-module.exports = { PILLARS, plan, write, mixStatus, buildBrief, composeMessage };
+module.exports = { PILLARS, plan, write, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode };

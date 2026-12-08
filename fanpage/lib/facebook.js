@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const sharp = require('sharp');
-const { db, get, log, MEDIA_DIR, CACHE_DIR } = require('./db');
+const { db, get, set, log, MEDIA_DIR, CACHE_DIR } = require('./db');
 
 const ver = () => get('graph_version') || 'v24.0';
 const G = p => `https://graph.facebook.com/${ver()}/${p}`;
@@ -39,15 +39,76 @@ async function call(url, { method = 'GET', form, params, headers, body } = {}) {
   return j;
 }
 
+// Gọi Graph API với token bất kỳ (dùng khi kết nối page, trước khi có Page token)
+async function raw(url, params = {}) {
+  const u = new URL(url);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  const r = await fetch(u, { signal: AbortSignal.timeout(30000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) {
+    const e = j.error || {};
+    const msg = e.code === 190 ? 'Token không hợp lệ hoặc đã hết hạn — bấm Generate Access Token lại rồi dán token mới'
+      : e.message ? `${e.message}${e.code ? ' (mã ' + e.code + ')' : ''}` : `HTTP ${r.status}`;
+    const err = new Error(msg);
+    err.fb = e; err.status = 400;
+    throw err;
+  }
+  return j;
+}
+
+const NEED_SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts'];
+const NICE_SCOPES = ['read_insights', 'publish_video', 'pages_read_user_content'];
+
+// Từ token người dùng (Graph API Explorer) → đổi sang dài hạn nếu có App ID/Secret → danh sách page kèm Page token
+async function listPages(userToken) {
+  let token = String(userToken || '').trim();
+  if (!token) throw Object.assign(new Error('Hãy dán token lấy từ Graph API Explorer'), { status: 400 });
+  const appId = get('app_id').trim(), secret = get('app_secret').trim();
+  let longLived = false, warning = '';
+  if (appId && secret) {
+    try {
+      const j = await raw(G('oauth/access_token'), { grant_type: 'fb_exchange_token', client_id: appId, client_secret: secret, fb_exchange_token: token });
+      token = j.access_token; longLived = true;
+    } catch (e) { warning = 'Không đổi được sang token dài hạn (' + e.message + '). Kiểm tra lại App ID/App Secret — token hiện tại sẽ hết hạn sau khoảng 1 giờ.'; }
+  } else {
+    warning = 'Chưa nhập App ID/App Secret nên token sẽ hết hạn sau khoảng 1 giờ. Nhập ở bước 1 để có token không hết hạn.';
+  }
+  const me = await raw(G('me'), { fields: 'id,name', access_token: token });
+  let pages;
+  try {
+    pages = await raw(G('me/accounts'), { fields: 'id,name,access_token,tasks,followers_count,fan_count,picture{url},category,link', limit: '100', access_token: token });
+  } catch (e) {
+    throw Object.assign(new Error('Token này không liệt kê được page (' + e.message + '). Hãy dùng token NGƯỜI DÙNG có quyền pages_show_list.'), { status: 400 });
+  }
+  return {
+    user: me.name, longLived, warning,
+    pages: (pages.data || []).map(p => ({ id: p.id, name: p.name, token: p.access_token, tasks: p.tasks || [], followers: p.followers_count ?? p.fan_count,
+      picture: p.picture?.data?.url || '', category: p.category || '', link: p.link || '' })),
+  };
+}
+
+async function tokenInfo(token) {
+  const appId = get('app_id').trim(), secret = get('app_secret').trim();
+  if (!appId || !secret) return null;
+  try {
+    const d = (await raw(G('debug_token'), { input_token: token, access_token: appId + '|' + secret })).data || {};
+    const scopes = d.scopes || [];
+    return { valid: !!d.is_valid, expires_at: d.expires_at || 0, data_access_expires_at: d.data_access_expires_at || 0, type: d.type || '',
+      scopes, missing: NEED_SCOPES.filter(s => !scopes.includes(s)), missing_nice: NICE_SCOPES.filter(s => !scopes.includes(s)) };
+  } catch { return null; }
+}
+
 async function check() {
-  const { pageId } = creds();
+  const { pageId, token } = creds();
   const page = await call(G(pageId), { params: { fields: 'id,name,link,followers_count,fan_count,picture{url}' } });
   let perms = null;
   try {
     const dbg = await call(G('me'), { params: { fields: 'id,name' } });
     if (dbg.id !== page.id) perms = 'Token này không phải Page token của trang (đang là token của ' + dbg.name + '). Hãy dùng Page access token.';
   } catch { /* bỏ qua */ }
-  return { id: page.id, name: page.name, link: page.link, followers: page.followers_count ?? page.fan_count, picture: page.picture?.data?.url, warning: perms };
+  const picture = page.picture?.data?.url || '';
+  set('page_name', page.name || ''); set('page_picture', picture); set('page_link', page.link || '');
+  return { id: page.id, name: page.name, link: page.link, followers: page.followers_count ?? page.fan_count, picture, warning: perms, token: await tokenInfo(token) };
 }
 
 // Chuẩn bị file: ảnh → JPEG ≤ 2048px (Facebook không nhận tốt WebP); ảnh web được tải về cache
@@ -200,4 +261,4 @@ async function metrics(post) {
   return out;
 }
 
-module.exports = { check, publish, metrics };
+module.exports = { check, publish, metrics, listPages };

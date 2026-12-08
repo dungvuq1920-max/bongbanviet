@@ -16,7 +16,7 @@ const scheduler = require('./lib/scheduler');
 
 const PORT = Number(process.env.FANPAGE_PORT) || 24700;
 const APP_TOKEN = crypto.randomBytes(18).toString('hex'); // chống trang web lạ gọi API localhost
-const SECRET = new Set(['page_token', 'anthropic_key']);
+const SECRET = new Set(['page_token', 'anthropic_key', 'app_secret']);
 
 const app = express();
 app.disable('x-powered-by');
@@ -45,6 +45,8 @@ function publicSettings() {
   const s = all();
   for (const k of SECRET) { s['has_' + k] = !!s[k]; s[k + '_tail'] = tail(s[k]); delete s[k]; }
   s.env_anthropic = !!process.env.ANTHROPIC_API_KEY;
+  s.engine = writer.engine();
+  s.cli_path = writer.claudeBin();
   return s;
 }
 app.get('/api/state', wrap(async (req, res) => {
@@ -68,14 +70,41 @@ app.put('/api/settings', wrap(async (req, res) => {
     if (SECRET.has(k) && (v == null || v === '')) continue; // để trống = giữ nguyên
     set(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v).trim());
   }
-  if (body.clear_page_token) set('page_token', '');
+  if (body.clear_page_token) { for (const k of ['page_token', 'page_name', 'page_picture', 'page_link']) set(k, ''); set('paused', '1'); }
   if (body.clear_anthropic_key) set('anthropic_key', '');
+  if (body.clear_app_secret) set('app_secret', '');
   log('info', 'Đã lưu cài đặt' + (body.paused === '0' || body.paused === false ? ' — BẬT tự đăng' : body.paused === '1' || body.paused === true ? ' — tạm dừng tự đăng' : ''));
   res.json({ ok: true, settings: publicSettings() });
 }));
 app.post('/api/fb/check', wrap(async (req, res) => res.json(await fb.check())));
+// Kết nối page: token người dùng → danh sách page. Page token giữ trong bộ nhớ máy chủ, không gửi về trình duyệt.
+const pendingPages = new Map();
+app.post('/api/fb/pages', wrap(async (req, res) => {
+  const r = await fb.listPages((req.body || {}).user_token);
+  pendingPages.clear();
+  for (const p of r.pages) pendingPages.set(p.id, p);
+  res.json({ ...r, pages: r.pages.map(({ token, ...p }) => ({ ...p, can_post: p.tasks.includes('CREATE_CONTENT') || p.tasks.includes('MANAGE') })) });
+}));
+app.post('/api/fb/connect', wrap(async (req, res) => {
+  const p = pendingPages.get(String((req.body || {}).page_id || ''));
+  if (!p) throw Object.assign(new Error('Danh sách page đã cũ — bấm "Tìm page" lại'), { status: 400 });
+  set('page_id', p.id); set('page_token', p.token);
+  set('page_name', p.name); set('page_picture', p.picture); set('page_link', p.link);
+  pendingPages.clear();
+  log('info', `Đã kết nối page "${p.name}"`);
+  res.json(await fb.check());
+}));
+app.get('/api/log', wrap(async (req, res) => {
+  const n = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
+  res.json(db.prepare('SELECT * FROM log ORDER BY id DESC LIMIT ?').all(n));
+}));
 app.post('/api/claude/test', wrap(async (req, res) => {
-  if (!get('anthropic_key')) throw Object.assign(new Error('Chưa có API key Claude'), { status: 400 });
+  const eng = writer.engine();
+  if (eng === 'claude-code') {
+    const r = await writer.runClaudeCode({ prompt: 'Trả lời đúng một chữ: OK', model: get('claude_model'), timeout: 120000 });
+    return res.json({ ok: true, model: (r.model || get('claude_model')) + ' qua Claude Code' });
+  }
+  if (eng !== 'api') throw Object.assign(new Error('Chưa có Claude Code trên máy hoặc API key'), { status: 400 });
   const Anthropic = require('@anthropic-ai/sdk');
   const Client = Anthropic.default || Anthropic;
   const client = new Client({ apiKey: get('anthropic_key'), timeout: 30000, maxRetries: 0 });
@@ -103,7 +132,11 @@ const upload = multer({
   fileFilter: (req, file, cb) => cb(null, /^(image|video)\//.test(file.mimetype)),
 });
 app.get('/api/media', wrap(async (req, res) => {
-  res.json(db.prepare('SELECT * FROM media ORDER BY id DESC').all().map(m => ({ ...m, url: '/media/' + encodeURIComponent(m.file) })));
+  const nameOf = db.prepare('SELECT name FROM catalog WHERE kind = ? AND slug = ?');
+  res.json(db.prepare('SELECT * FROM media ORDER BY id DESC').all().map(m => {
+    const [k, s] = String(m.product_slug || '').split(':');
+    return { ...m, url: '/media/' + encodeURIComponent(m.file), product_name: s ? (nameOf.get(k, s) || {}).name || '' : '' };
+  }));
 }));
 app.post('/api/media', upload.array('files', 50), wrap(async (req, res) => {
   const { source = 'real', topic = '', product_slug = '', note = '' } = req.body || {};
@@ -151,10 +184,20 @@ function hydrate(p) {
 }
 app.get('/api/posts', wrap(async (req, res) => {
   const st = String(req.query.status || '');
+  if (req.query.from && req.query.to) {
+    const rows = db.prepare(`SELECT * FROM posts WHERE status != 'rejected' AND COALESCE(published_at, scheduled_at) >= ? AND COALESCE(published_at, scheduled_at) < ?
+      ORDER BY COALESCE(published_at, scheduled_at)`).all(new Date(req.query.from).toISOString(), new Date(req.query.to).toISOString());
+    return res.json(rows.map(hydrate));
+  }
   const rows = st
     ? db.prepare(`SELECT * FROM posts WHERE status IN (${st.split(',').map(() => '?').join(',')}) ORDER BY scheduled_at ${st.includes('published') ? 'DESC' : 'ASC'} LIMIT 200`).all(...st.split(','))
     : db.prepare(`SELECT * FROM posts ORDER BY scheduled_at DESC LIMIT 200`).all();
   res.json(rows.map(hydrate));
+}));
+app.get('/api/posts/:id(\\d+)', wrap(async (req, res) => {
+  const p = db.prepare('SELECT * FROM posts WHERE id = ?').get(req.params.id);
+  if (!p) throw Object.assign(new Error('Không tìm thấy bài'), { status: 404 });
+  res.json(hydrate(p));
 }));
 app.post('/api/posts/generate', wrap(async (req, res) => {
   const b = req.body || {};

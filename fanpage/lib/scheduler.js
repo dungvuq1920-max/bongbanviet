@@ -123,8 +123,8 @@ async function tick() {
       }
     }
     // 3. Chuẩn bị bài cho các khung sắp tới (mỗi lượt tối đa 1 bài để tiết kiệm)
-    // Chỉ tự viết khi có API key Claude — bài viết theo mẫu chỉ dùng khi bạn bấm tay "Viết bài mới"
-    if (get('auto_generate') === '1' && get('anthropic_key') && Date.now() > genPauseUntil) {
+    // Chỉ tự viết khi có Claude (Claude Code trên máy hoặc API key) — bài theo mẫu chỉ dùng khi bạn bấm tay "Viết bài mới"
+    if (get('auto_generate') === '1' && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
       const lead = Math.min(14, Math.max(1, Number(get('lead_days')) || 3));
       for (const at of slotsAhead(lead)) {
         if (postAtSlot(at) || countOnDay(at) >= (Number(get('max_per_day')) || 2)) continue;

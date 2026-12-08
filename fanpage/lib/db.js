@@ -73,7 +73,11 @@ CREATE TABLE IF NOT EXISTS log (
 
 const DEFAULTS = {
   page_id: '', page_token: '', graph_version: 'v24.0',
+  page_name: '', page_picture: '', page_link: '',
+  app_id: '', app_secret: '',     // ứng dụng Facebook — để đổi token sang dài hạn và kiểm tra hạn token
   anthropic_key: '', claude_model: 'claude-opus-5-5',
+  writer_engine: 'auto',          // auto | claude-code (tài khoản Claude trên máy, không cần API key) | api
+  claude_cli_path: '',            // để trống = tự tìm claude trong ~/.local/bin
   site_url: 'https://bongbanviet.com',
   post_times: '19:30',            // giờ đăng mỗi ngày, cách nhau bằng dấu phẩy
   post_days: '1,2,3,4,5,6,0',     // 0 = Chủ nhật
