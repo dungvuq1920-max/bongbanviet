@@ -44,7 +44,9 @@ Mọi trang storefront mới có `<html data-bbv-shell>`. Khi thấy thuộc tí
 ```
 /
 ├── server.js / db.js / db-seed.json
-├── index.html               # Trang chủ mới (hero "pha bóng", danh mục cuộn ngang, nổi bật + Flip, combo xếp chồng…)
+├── index.html               # Trang chủ (css/front.css + js/home.js): hero canvas mặt bàn phối cảnh + pha bóng, tuyên ngôn chữ sáng theo cuộn,
+│                            #   danh mục bento, "Tìm vợt theo lối chơi" (bản đồ Tốc độ × Kiểm soát), băng nổi bật kéo ngang,
+│                            #   combo xếp chồng, kiến thức, ghé cửa hàng. Section xếp lớp kiểu "sheet" bo góc trên. /demo → 301 về /
 ├── danh-muc.html            # MỘT template cho mọi danh mục: /cot-vot.html, /cot-vot/butterfly.html, /combo-vot.html, /do-cu.html
 ├── san-pham.html            # Chi tiết sản phẩm: /{danh-muc}/{hang}/{slug} hoặc /san-pham.html?id={slug}
 ├── kien-thuc.html           # Thư viện bài viết (tìm kiếm, accordion, deep link #slug)
@@ -58,10 +60,11 @@ Mọi trang storefront mới có `<html data-bbv-shell>`. Khi thấy thuộc tí
 ├── scripts/pull-production.js # Kéo dữ liệu công khai từ bongbanviet.com về DB local (--apply, có sao lưu)
 ├── css/
 │   ├── bbv.css              # Design system: tokens, header, footer, product card, reveal, view transitions
-│   ├── home.css / catalog.css / product.css / page.css
+│   ├── front.css            # Riêng trang chủ
+│   ├── home.css / catalog.css / product.css / page.css   # home.css vẫn dùng cho các trang phụ (kien-thuc, lien-he…)
 ├── js/
 │   ├── bbv.js               # Shell dùng chung: header/footer/menu/search, Lenis, hiệu ứng, BBV.card(), cờ checkout
-│   ├── home.js / catalog.js / product.js / page.js
+│   ├── home.js / catalog.js / product.js / page.js   # home.js = logic trang chủ mới
 │   ├── chat.js              # Khung chat trên web (bbv.js tự tải; chỉ hiện khi admin bật chatbot) + css/chat.css
 │   ├── admin.js / admin-tools.js
 │   └── storefront.js        # Giỏ hàng/checkout CŨ — đang tắt bằng cờ (giữ code)

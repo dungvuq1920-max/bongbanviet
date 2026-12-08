@@ -401,11 +401,6 @@ function injectSeoMeta(html, req, filePath, metaName) {
   html = html.replace(/src=(["'])logo_bongbanviet\.png\1/g, 'src=$1/logo_bongbanviet.png$1');
   html = html.replace(/href=(["'])\/favicon\.png\1/g, 'href=$1/images/optimized/favicon-96.png$1');
   html = html.replace(/href=(["'])\/?favicon\.png\1/g, 'href=$1/images/optimized/favicon-96.png$1');
-  if (fileName === 'index.html') {
-    html = upsertHeadTag(html, /rel=["']preload["'][^>]+banner-homepage/i,
-      '<link rel="preload" as="image" href="/images/optimized/banner-homepage-1600.webp" media="(min-width: 861px)" fetchpriority="high">\n  <link rel="preload" as="image" href="/images/optimized/banner-homepage-900.webp" media="(max-width: 860px)" fetchpriority="high">');
-  }
-
   if (/<title>.*?<\/title>/is.test(html)) {
     html = html.replace(/<title>.*?<\/title>/is, `<title>${escapeHtmlAttr(title)}</title>`);
   } else {
@@ -530,11 +525,8 @@ app.get(['/', '/index.html'], (req, res) => {
   sendThemedHtml(req, res, path.join(__dirname, 'index.html'));
 });
 
-// Bản thử giao diện trang chủ mới (noindex)
-app.get(['/demo', '/demo.html'], (_req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  res.sendFile(path.join(__dirname, 'demo.html'));
-});
+// Bản thử trang chủ cũ đã thành trang chủ chính thức
+app.get(['/demo', '/demo.html'], (_req, res) => res.redirect(301, '/'));
 
 // Trang chi tiết sản phẩm: /{danh-muc}/{hang}/{slug}
 app.get(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu)\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)(?:\.html)?$/, (req, res) => {
