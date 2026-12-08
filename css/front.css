@@ -28,7 +28,7 @@ html.dm-intro .hx [data-hx], html.dm-intro .hx__in { opacity: 0; }
 .dm-label::before { content: ''; width: 28px; height: 1.5px; background: currentColor; opacity: .6; }
 .on-dark .dm-label, .dm-manifesto .dm-label { color: #9CC4F2; }
 .dm-head { margin-bottom: clamp(2.2rem, 5vw, 3.6rem); }
-.dm-head h2 { font-size: clamp(2.3rem, 5.4vw, 5rem); line-height: .95; letter-spacing: -.035em; max-width: 16ch; }
+.dm-head h2 { font-size: clamp(1.9rem, 3.2vw, 3.2rem); line-height: .97; letter-spacing: -.03em; max-width: 22ch; font-variation-settings: 'wdth' 110; }
 .dm-head__sub { color: var(--mute); font-size: 1.05rem; max-width: 46ch; margin: 1rem 0 0; }
 .on-dark .dm-head__sub { color: rgba(255,255,255,.62); }
 .dm-head--split { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem 3rem; flex-wrap: wrap; }
@@ -111,7 +111,7 @@ html.dm-intro .hx [data-hx], html.dm-intro .hx__in { opacity: 0; }
 .bento__tile--d { grid-column: span 3; }
 .bento__tile--e { grid-column: span 7; }
 .bento__tile--f { grid-column: span 5; }
-.bento__cursor { position: fixed; left: 0; top: 0; z-index: 60; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: var(--rubber); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .9rem; pointer-events: none; transform: scale(0); }
+.bento__cursor { position: fixed; left: 0; top: 0; z-index: 60; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--rubber); color: #fff; display: grid; place-items: center; font-size: 1.3rem; line-height: 1; pointer-events: none; transform: scale(0); }
 @media (max-width: 860px) {
   .bento { grid-template-columns: 1fr 1fr; grid-auto-rows: 190px; }
   .bento__tile { cursor: pointer; }

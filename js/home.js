@@ -300,15 +300,14 @@
 
     var cur = $('.bento__cursor');
     if (!FINE || !cur) return;
-    var xTo = gsap.quickTo(cur, 'x', { duration: .45, ease: 'power3.out' });
-    var yTo = gsap.quickTo(cur, 'y', { duration: .45, ease: 'power3.out' });
+    var xTo = gsap.quickTo(cur, 'x', { duration: .12, ease: 'power2.out' });
+    var yTo = gsap.quickTo(cur, 'y', { duration: .12, ease: 'power2.out' });
     grid.addEventListener('pointermove', function (e) { xTo(e.clientX); yTo(e.clientY); });
     grid.addEventListener('pointerover', function (e) {
       var t = e.target.closest('.bento__tile'); if (!t) return;
-      cur.textContent = 'Xem ' + $('h3', t).textContent.toLowerCase();
-      gsap.to(cur, { scale: 1, duration: .4, ease: 'back.out(2)' });
+      gsap.to(cur, { scale: 1, duration: .25, ease: 'back.out(2)' });
     });
-    grid.addEventListener('pointerleave', function () { gsap.to(cur, { scale: 0, duration: .3, ease: 'power2.in' }); });
+    grid.addEventListener('pointerleave', function () { gsap.to(cur, { scale: 0, duration: .2, ease: 'power2.in' }); });
   }
 
   /* ======================================================================
