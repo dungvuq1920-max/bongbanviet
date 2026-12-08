@@ -247,7 +247,7 @@
     return `<article class="post" data-id="${p.id}">
       <div class="post__meta">${o.select && EDITABLE.includes(p.status) ? `<label class="post__sel" title="Chọn"><input type="checkbox" data-sel="${p.id}"></label>` : ''}<span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="pl" data-p="${p.pillar}">${PILLAR[p.pillar]}</span><span class="chip">${FORMAT[p.format] || p.format}</span>${p.writer === 'mau' ? '<span class="chip chip--draft" title="Viết theo mẫu vì chưa kết nối Claude">mẫu</span>' : ''}${creativeChip(p)}${p.idea ? `<span class="chip chip--ai" title="${esc(p.idea.title)}">${ic('bulb', 'ic--sm')}nghiên cứu</span>` : ''}<time>${ic('clock', 'ic--sm')}${fmtDT(p.published_at || p.scheduled_at)}</time></div>
       ${p.subject ? `<div class="post__about">Về: <b>${esc(p.subject.name)}</b>${p.subject.price ? ' · ' + esc(p.subject.price) : ''}</div>` : ''}
-      ${p.error ? `<div class="post__err">${ic('alert')}<span>${esc(p.error)}</span></div>` : ''}
+      ${p.error ? `<div class="post__err">${ic('alert')}<span>${esc(p.error)}</span>${p.status === 'draft' && /^Chưa tự duyệt/.test(p.error) ? `<button class="btn btn--sm" data-a="autofix" title="Claude sửa đúng các lỗi này, kiểm tra lại, đạt thì tự duyệt" style="margin-left:auto;flex:none">${ic('sparkle')}Claude tự sửa</button>` : ''}</div>` : ''}
       <div class="post__body" data-open="${p.id}" title="Bấm để mở">${fbPreview(p)}</div>
       <div class="post__act">${acts}</div></article>`;
   }
@@ -263,7 +263,11 @@
     try {
       await busy(btn, async () => {
         if (a === 'delete') await api('/posts/' + id, { method: 'DELETE' });
-        else await api(`/posts/${id}/${a}`, { method: 'POST' });
+        else if (a === 'autofix') {
+          const r = await api(`/posts/${id}/autofix`, { method: 'POST' });
+          toast(r.ok ? (r.status === 'approved' ? 'Claude đã sửa xong — bài đã được duyệt' : 'Bài đã qua kiểm tra') : 'Claude chưa sửa được: ' + r.issues.join('; '), !r.ok);
+          return;
+        } else await api(`/posts/${id}/${a}`, { method: 'POST' });
         toast(ACT_MSG[a]);
       });
     } catch { /* đã báo lỗi */ }
@@ -1079,6 +1083,7 @@
       <div class="card"><div class="card__head"><h2>Chạy tự động</h2></div>
         ${optRow('run', 'Tự đăng lên Facebook', conn ? 'Tắt = tạm dừng: app vẫn viết bài nhưng không đăng.' : 'Cần kết nối Facebook page trước.', s.paused !== '1', !conn)}
         ${optRow('auto_generate', 'Claude tự viết bài cho các khung giờ sắp tới', s.engine !== 'template' ? 'Mỗi lượt một bài, chuẩn bị trước số ngày ở bên cạnh.' : 'Cần Claude Code trên máy hoặc API key — chưa có thì chỉ viết khi bạn bấm "Viết bài mới".', s.auto_generate === '1')}
+        ${optRow('auto_fix', 'Claude tự sửa bài bị giữ lại', 'Bài không qua kiểm tra (lời hứa tuyệt đối, giá lệch web…) được Claude viết lại đúng chỗ lỗi rồi kiểm tra lại, tối đa 2 lần; đạt thì tự duyệt, không đạt thì báo bạn.', s.auto_fix === '1')}
         ${optRow('auto_creative', 'Tự thiết kế ảnh & dựng reel', 'Bài thiếu ảnh thật sẽ có ảnh thiết kế theo màu thương hiệu; mỗi tuần dựng vài reel hoạt cảnh từ ảnh sản phẩm.' + (s.has_ffmpeg ? '' : ' <b>Chưa thấy ffmpeg — chỉ làm được ảnh, chưa dựng được reel.</b>'), s.auto_creative === '1')}
         ${optRow('auto_research', 'Claude tự nghiên cứu xu hướng mỗi tuần', 'Tìm tin thi đấu, sản phẩm mới, kỹ thuật trên web (có nguồn) để viết bài Tin tức & xu hướng.', s.auto_research === '1')}
         ${optRow('auto_optimize', 'Tự điều chỉnh theo số liệu', 'Mỗi tuần phân tích bài đã đăng, chỉnh tỷ lệ chủ đề, giờ đăng (có giới hạn) và rút kinh nghiệm cho bài sau.', s.auto_optimize === '1')}
@@ -1114,6 +1119,7 @@
       return {
         post_times: tList.join(', '), post_days: fd.getAll('day').join(','),
         lead_days: fd.get('lead_days'), max_per_day: fd.get('max_per_day'), reels_per_week: fd.get('reels_per_week'), motion_reels_per_week: fd.get('motion_reels_per_week'),
+        auto_fix: form.elements.auto_fix.checked ? '1' : '0',
         auto_creative: form.elements.auto_creative.checked ? '1' : '0', auto_research: form.elements.auto_research.checked ? '1' : '0', auto_optimize: form.elements.auto_optimize.checked ? '1' : '0',
         auto_generate: form.elements.auto_generate.checked ? '1' : '0', auto_approve: form.elements.auto_approve.checked ? '1' : '0',
         link_in_comment: form.elements.link_in_comment.checked ? '1' : '0', paused: form.elements.run.checked ? '0' : '1',

@@ -346,6 +346,7 @@ app.post('/api/posts/:id/:action(approve|unapprove|reject|restore)', wrap(async 
   db.prepare(`UPDATE posts SET status=?, error=NULL, updated_at=datetime('now') WHERE id=?`).run(map[req.params.action], req.params.id);
   res.json({ ok: true });
 }));
+app.post('/api/posts/:id/autofix', wrap(async (req, res) => res.json(await scheduler.fixPost(Number(req.params.id), { manual: true }))));
 app.post('/api/posts/:id/rewrite', wrap(async (req, res) => {
   await scheduler.rewrite(Number(req.params.id));
   res.json(hydrate(db.prepare('SELECT * FROM posts WHERE id = ?').get(req.params.id)));

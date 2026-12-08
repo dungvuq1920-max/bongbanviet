@@ -65,8 +65,11 @@ Cài đặt → Kết nối → **Bot Telegram**: tạo bot ở @BotFather (`/ne
 - **Thiết kế** (`lib/creative.js`, sharp + ffmpeg): bài thiếu ảnh thật có ảnh 1080×1350 theo màu thương hiệu
   (ảnh sản phẩm thật + chữ Claude viết); mỗi tuần dựng vài **reel hoạt cảnh** 1080×1920 ~14 giây từ ảnh sản phẩm.
   Ảnh/video thật trong kho luôn được ưu tiên, không bị thay.
-- **Kiểm tra trước khi tự duyệt:** giá trong bài phải khớp web, không nhãn ngoặc vuông, không "tốt nhất/số 1/rẻ nhất",
-  không viết theo mẫu. Bài không qua bị giữ lại ở Hàng chờ kèm lý do.
+- **Kiểm tra trước khi tự duyệt:** giá trong bài phải khớp web, không nhãn ngoặc vuông, không "tốt nhất/số 1/rẻ nhất"
+  (thứ hạng có thật như "hạt giống số 1", "số 1 thế giới" không tính; số hotline không bị coi là giá), không viết theo mẫu.
+- **Claude tự sửa** (Lịch & tự động → "Claude tự sửa bài bị giữ lại", mặc định bật): bài không qua kiểm tra được Claude viết lại
+  đúng chỗ lỗi (giữ ý và dữ kiện), kiểm tra lại, tối đa 2 vòng; đạt thì tự duyệt, không đạt thì giữ ở Hàng chờ và báo Telegram.
+  Bài đang bị giữ cũng được tự sửa dần (mỗi phút 1 bài). Trên thẻ bài có nút **Claude tự sửa** để chạy ngay.
 - **Nghiên cứu** (`lib/brain.js`, mỗi tuần): Claude tìm tư liệu trên web theo **kế hoạch nội dung** (`lib/topics.js`),
   lưu ý tưởng có dữ kiện + URL nguồn + sản phẩm liên quan.
 

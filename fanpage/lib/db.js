@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS log (
 `);
 
 // Nâng cấp bảng cũ
-for (const col of ['creative TEXT', 'idea_id INTEGER']) {
+for (const col of ['creative TEXT', 'idea_id INTEGER', 'fix_tries INTEGER DEFAULT 0']) {
   try { db.exec('ALTER TABLE posts ADD COLUMN ' + col); } catch { /* đã có */ }
 }
 // Ý tưởng: mảng đề tài + link nguồn chính thống dùng làm ảnh xem trước
@@ -134,6 +134,7 @@ const DEFAULTS = {
   last_research_at: '', last_analysis_at: '', last_news_at: '',
   // Bot Telegram báo tình hình (token lấy từ @BotFather, chỉ lưu trên máy)
   tg_token: '', tg_chat_id: '', tg_chat_name: '',
+  auto_fix: '1',                  // bài không qua kiểm tra → Claude tự sửa đúng lỗi rồi kiểm tra lại (tối đa 2 lần)
   tg_alerts: '1',                 // báo ngay khi đăng bài, lỗi, bài bị giữ lại, tin nóng
   tg_daily_time: '21:00',         // giờ gửi báo cáo cuối ngày ('' = tắt)
   tg_offset: '', tg_last_daily: '',

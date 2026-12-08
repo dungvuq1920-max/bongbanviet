@@ -51,25 +51,87 @@ async function createPost({ slot, force, breaking } = {}) {
   if (!c) throw new Error('Chưa đủ dữ liệu để viết bài mới: hãy thêm ảnh/video thật vào Kho media hoặc đồng bộ dữ liệu web');
   // Bổ sung ảnh thật: album sản phẩm, ảnh hãng, ảnh tư liệu Wikimedia Commons
   c = await images.enrich(c);
-  const w = await writer.write(c);
+  let w = await writer.write(c);
   // Thiết kế ảnh / sơ đồ / dựng reel khi bài thiếu ảnh thật
   let cr = null;
   try { cr = await creative.forPost(c, w.overlay, w.diagram); } catch (e) { log('warn', 'Thiết kế ảnh lỗi: ' + e.message); }
   if (cr) { c.media = cr.media; c.format = cr.format; }
   else if (c.motion) { c.format = (c.media || []).length ? 'photo' : 'text'; }
-  const issues = writer.qa(c, w);
+  let issues = writer.qa(c, w);
   const auto = (get('auto_approve') === '1' || get('autopilot') === '1') && (!force || breaking);
+  let fixedNote = '';
+  if (auto && issues.length) {
+    const r = await claudeFix(c, w, issues);
+    if (r.fixed) fixedNote = ` (Claude đã tự sửa: ${issues.join('; ')})`;
+    w = { ...w, title: r.w.title, message: r.w.message, link: r.w.link, writer: r.w.writer };
+    issues = r.issues;
+  }
   const status = auto && !issues.length ? 'approved' : 'draft';
   const info = db.prepare(`INSERT INTO posts (pillar, format, status, title, message, link, product_slug, article_slug, media, scheduled_at, writer, creative, idea_id, error)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(c.pillar, c.format, status, w.title, w.message, w.link, c.product_slug || '', c.article_slug || '',
     JSON.stringify(c.media || []), at.toISOString(), w.writer, JSON.stringify(cr ? cr.creative : { kind: 'none', overlay: w.overlay }), c.idea_id || null,
     auto && issues.length ? 'Chưa tự duyệt: ' + issues.join('; ') : null);
   if (c.idea_id) db.prepare(`UPDATE ideas SET status='used' WHERE id=?`).run(c.idea_id);
-  if (auto && issues.length) tg().notify(`⚠️ Bài #${info.lastInsertRowid} (${at.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}) chưa tự duyệt: ${issues.join('; ')}
-Mở app → Hàng chờ để sửa.`);
+  if (auto && issues.length) tg().notify(`⚠️ Bài #${info.lastInsertRowid} (${whenVN(at)}) vẫn chưa qua kiểm tra sau khi Claude tự sửa: ${issues.join('; ')}
+Mở app → Hàng chờ để xem.`);
   log(auto && issues.length ? 'warn' : 'info', `Đã viết bài #${info.lastInsertRowid} (${writer.PILLARS[c.pillar].label}, ${FMT[c.format] || c.format}${cr ? ', ' + ({ reel: 'reel hoạt cảnh', diagram: 'sơ đồ' }[cr.creative.kind] || 'ảnh thiết kế') : ''}) cho ${at.toLocaleString('vi-VN')} — `
-    + (status === 'approved' ? 'tự duyệt' : auto ? 'giữ lại chờ duyệt: ' + issues.join('; ') : 'chờ duyệt'));
+    + (status === 'approved' ? 'tự duyệt' + fixedNote : auto ? 'giữ lại chờ duyệt: ' + issues.join('; ') : 'chờ duyệt'));
   return info.lastInsertRowid;
+}
+
+const whenVN = d => { const x = new Date(new Date(d).getTime() + 7 * 3600e3); return `${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')} ${x.getUTCDate()}/${x.getUTCMonth() + 1}`; };
+
+// Claude tự sửa bài không qua kiểm tra: viết lại kèm đúng lỗi bị chặn, kiểm tra lại; tối đa `rounds` vòng
+async function claudeFix(c, w, issues, rounds = 2) {
+  if (get('auto_fix') !== '1' || writer.engine() === 'template' || !issues.length) return { w, issues, fixed: false };
+  let cur = w, iss = issues;
+  for (let i = 0; i < rounds && iss.length; i++) {
+    try {
+      const w2 = await writer.write({ ...c, fix: { issues: iss, message: cur.message } });
+      const i2 = writer.qa(c, w2);
+      log('info', `Claude tự sửa (vòng ${i + 1}): ${iss.join('; ')} → ${i2.length ? 'còn: ' + i2.join('; ') : 'đạt'}`);
+      cur = w2; iss = i2;
+    } catch (e) { log('warn', 'Claude tự sửa lỗi: ' + e.message); break; }
+  }
+  return { w: cur, issues: iss, fixed: !iss.length };
+}
+
+// Dựng lại ngữ cảnh viết bài từ một bài đã lưu (dùng cho viết lại / tự sửa)
+function contextOf(p) {
+  const c = { pillar: p.pillar, format: p.format, product_slug: p.product_slug, article_slug: p.article_slug, media: JSON.parse(p.media || '[]'),
+    link: p.product_slug ? (catalog.item(...p.product_slug.split(':')) || {}).url : p.article_slug ? (catalog.item('article', p.article_slug) || {}).url : p.pillar === 'khuyen-mai' ? '/' : '' };
+  c.idea_id = p.idea_id;
+  c.part = writer.dayPart(p.scheduled_at || new Date());
+  if (p.idea_id) {
+    const idea = db.prepare('SELECT topic FROM ideas WHERE id = ?').get(p.idea_id);
+    c.topic = idea ? idea.topic : '';
+    if (p.link && !p.link.startsWith(get('site_url').replace(/\/$/, ''))) { c.link = p.link; c.external = true; }
+  }
+  return c;
+}
+
+// Bài đang bị giữ lại: kiểm tra lại (luật mới có thể đã hết lỗi) → Claude tự sửa → đạt thì tự duyệt
+async function fixPost(id, { manual } = {}) {
+  const p = db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
+  if (!p) throw new Error('Không tìm thấy bài');
+  if (!['draft', 'failed'].includes(p.status)) throw new Error('Chỉ sửa được bài chờ duyệt hoặc bị lỗi');
+  db.prepare('UPDATE posts SET fix_tries = COALESCE(fix_tries, 0) + 1 WHERE id = ?').run(id);
+  const c = contextOf(p);
+  const w0 = { title: p.title, message: p.message, link: p.link, writer: p.writer };
+  let issues = writer.qa(c, w0);
+  let r = { w: w0, issues, fixed: false };
+  if (issues.length) r = await claudeFix(c, w0, issues);
+  const ok = !r.issues.length;
+  const autoMode = get('auto_approve') === '1' || get('autopilot') === '1';
+  // Bài đăng lỗi do Facebook (không phải nội dung) thì không tự duyệt lại ở đây
+  const status = ok && p.status === 'draft' && (autoMode || manual) ? 'approved' : p.status;
+  db.prepare(`UPDATE posts SET title=?, message=?, link=?, writer=?, status=?, error=?, updated_at=datetime('now') WHERE id=?`)
+    .run(r.w.title, r.w.message, r.w.link, r.w.writer || p.writer, status, ok ? (p.status === 'failed' ? p.error : null) : 'Chưa tự duyệt: ' + r.issues.join('; '), id);
+  const msg = ok ? (issues.length ? `🛠 Claude đã tự sửa bài #${id} (${issues.join('; ')})` : `✔️ Bài #${id} đã qua kiểm tra`) + (status === 'approved' ? ` — đã duyệt, đăng lúc ${whenVN(p.scheduled_at)}` : '')
+    : `⚠️ Bài #${id} (${whenVN(p.scheduled_at)}) Claude chưa sửa được: ${r.issues.join('; ')}. Mở app → Hàng chờ để xem.`;
+  log(ok ? 'info' : 'warn', msg.replace(/^\S+\s/, ''));
+  tg().notify(msg);
+  return { ok, status, issues: r.issues, fixed: r.fixed };
 }
 
 const FMT = { photo: 'ảnh', album: 'album', reel: 'reel', video: 'video', text: 'chữ', link: 'link nguồn' };
@@ -98,15 +160,7 @@ async function redesign(id, kind) {
 async function rewrite(id) {
   const p = db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
   if (!p) throw new Error('Không tìm thấy bài');
-  const c = { pillar: p.pillar, format: p.format, product_slug: p.product_slug, article_slug: p.article_slug, media: JSON.parse(p.media || '[]'),
-    link: p.product_slug ? (catalog.item(...p.product_slug.split(':')) || {}).url : p.article_slug ? (catalog.item('article', p.article_slug) || {}).url : p.pillar === 'khuyen-mai' ? '/' : '' };
-  c.idea_id = p.idea_id;
-  if (p.idea_id) {
-    const idea = db.prepare('SELECT topic FROM ideas WHERE id = ?').get(p.idea_id);
-    c.topic = idea ? idea.topic : '';
-    // Bài dẫn link nguồn ngoài: giữ nguyên link bài gốc
-    if (p.link && !p.link.startsWith(get('site_url').replace(/\/$/, ''))) { c.link = p.link; c.external = true; }
-  }
+  const c = contextOf(p);
   const w = await writer.write(c);
   const cr0 = p.creative ? JSON.parse(p.creative) : {};
   db.prepare(`UPDATE posts SET title=?, message=?, link=?, writer=?, creative=?, status=CASE WHEN status='failed' THEN 'draft' ELSE status END, updated_at=datetime('now') WHERE id=?`)
@@ -178,9 +232,15 @@ async function tick() {
         if (get('paused') === '1') break;
       }
     }
+    // 3·. Bài bị giữ lại (sắp tới, chưa tự sửa quá 2 lần) → Claude tự sửa, mỗi lượt 1 bài
+    let fixedOne = false;
+    if (get('auto_fix') === '1' && get('autopilot') === '1' && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
+      const held = db.prepare(`SELECT id FROM posts WHERE status = 'draft' AND error LIKE 'Chưa tự duyệt:%' AND COALESCE(fix_tries, 0) < 2 AND scheduled_at > ? ORDER BY scheduled_at LIMIT 1`).get(new Date(Date.now() + 15 * 60e3).toISOString());
+      if (held) { fixedOne = true; await fixPost(held.id).catch(e => log('warn', `Tự sửa bài #${held.id}: ${e.message}`)); }
+    }
     // 3a. Tin nóng mới nghiên cứu → chèn vào khung gần nhất (bài đang ở đó dời sang khung trống kế tiếp)
-    let inserted = false;
-    if ((get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
+    let inserted = fixedOne;
+    if (!fixedOne && (get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
       inserted = await insertBreaking().catch(e => { genPauseUntil = Date.now() + 30 * 60e3; log('warn', 'Chèn tin nóng: ' + e.message); return false; });
     }
     // 3. Chuẩn bị bài cho các khung sắp tới (mỗi lượt tối đa 1 bài để tiết kiệm)
@@ -252,4 +312,4 @@ function start() {
   setInterval(tick, 60e3);
 }
 
-module.exports = { start, tick, createPost, rewrite, redesign, publishPost, refreshMetrics, slotsAhead, nextFreeSlot };
+module.exports = { start, tick, createPost, fixPost, claudeFix, contextOf, rewrite, redesign, publishPost, refreshMetrics, slotsAhead, nextFreeSlot };

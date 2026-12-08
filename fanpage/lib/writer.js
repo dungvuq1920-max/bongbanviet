@@ -109,16 +109,33 @@ function ideaCandidate(pillars) {
   return null;
 }
 
-// Trùng chủ đề với bài đã/sắp đăng trong ±21 ngày (so từ khoá trong tiêu đề ý tưởng gốc + tiêu đề bài)
+// Trùng chủ đề với bài đã/sắp đăng trong ±21 ngày: so TÊN RIÊNG (người, giải, hãng — chữ viết hoa) và con số trong tiêu đề
 const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-const keyWords = t => new Set(fold(t).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !STOP.has(w)));
-const STOP = new Set(['the', 'and', 'cho', 'cua', 'voi', 'khi', 'nam', 'giai', 'bong', 'ban', 'tin', 'tuc', 'nhung', 'cac', 'mot', 'sau', 'lan', 'thu', 'tay', 'vot', 'kien', 'thuc', 'diem', 'lai', 'moi']);
+const COMMON = new Set(['kien', 'thuc', 'tin', 'tuc', 'review', 'trận', 'tran', 'kinh', 'dien', 'ky', 'thuat', 'so', 'sanh', 'giai', 'cup', 'the', 'gioi']);
+function properWords(t) {
+  const out = new Set();
+  const words = String(t || '').split(/[\s:,.!?()/–\-"“”]+/).filter(Boolean);
+  words.forEach((w, i) => {
+    const f = fold(w).replace(/[^a-z0-9]/g, '');
+    if (!f) return;
+    if (/^(19|20)\d\d$/.test(f)) return;                                      // năm: không phân biệt sự kiện
+    const upper = w[0] !== w[0].toLowerCase();
+    if (/^\d{2,}$/.test(f)) out.add(f);                                       // số (tỷ số, số tay vợt…)
+    else if (upper && i > 0 && f.length >= 2 && !COMMON.has(f)) out.add(f);   // tên riêng (bỏ chữ đầu câu)
+    else if (/^[A-Z0-9]{2,}$/.test(w)) out.add(f);                            // viết tắt: WTT, XIII, ALC
+  });
+  return out;
+}
 function dupIdea(idea) {
-  const k = keyWords(idea.title);
+  const k = properWords(idea.title);
   if (k.size < 2) return false;
   const rows = db.prepare(`SELECT p.title, i.title AS it FROM posts p LEFT JOIN ideas i ON i.id = p.idea_id
-    WHERE p.status NOT IN ('rejected','failed') AND COALESCE(p.scheduled_at, p.created_at) >= ?`).all(daysAgo(21));
-  return rows.some(r => [r.title, r.it].some(t => { const o = keyWords(t); let n = 0; for (const w of k) if (o.has(w)) n++; return n >= 3 || (o.size && n / Math.min(k.size, o.size) >= 0.6); }));
+    WHERE p.status NOT IN ('rejected','failed') AND (p.idea_id IS NULL OR p.idea_id != ?) AND COALESCE(p.scheduled_at, p.created_at) >= ?`).all(idea.id, daysAgo(21));
+  return rows.some(r => [r.title, r.it].some(t => {
+    const o = properWords(t); let n = 0;
+    for (const w of k) if (o.has(w)) n++;
+    return n >= 3 || (n >= 2 && n / Math.min(k.size, o.size || 1) >= 0.6);
+  }));
 }
 
 // Ý tưởng → bài: chọn ảnh THẬT theo chính sách của mảng đề tài (topics.js)
@@ -368,6 +385,11 @@ function buildBrief(c) {
   if (notes) parts.push(`BÀI HỌC TỪ SỐ LIỆU PAGE (áp dụng nếu hợp):\n${notes}`);
   const extra = get('extra_rules').trim();
   if (extra) parts.push(`YÊU CẦU THÊM CỦA CỬA HÀNG:\n${extra}`);
+  if (c.fix) {
+    // Vòng tự sửa: đưa bản trước + đúng lỗi bị chặn, yêu cầu sửa tối thiểu
+    const hint = c.fix.issues.map(i => '- ' + i + ((FIX_HINT.find(([re]) => re.test(i)) || [])[1] || '')).join('\n');
+    parts.push(`SỬA BÀI (bắt buộc): bản trước bị hệ thống kiểm tra chặn vì:\n${hint}\n\nBản trước:\n<<<\n${String(c.fix.message).slice(0, 2500)}\n>>>\nViết lại giữ nguyên ý, dữ kiện và giọng văn; chỉ sửa đúng các lỗi trên. Không thêm dữ kiện mới.`);
+  }
   return parts.join('\n\n');
 }
 
@@ -562,6 +584,15 @@ async function write(c) {
   return { title: String(out.title || '').slice(0, 80), message: composeMessage(out.message, out.hashtags, link, { source: src, preview: c.format === 'link' }), link, writer: out.writer, overlay, diagram: dg };
 }
 
+const FIX_HINT = [
+  [/tuyệt đối/, ' → bỏ hoặc thay bằng cách nói có căn cứ (ví dụ "được nhiều người chơi chọn", "nổi bật ở…"). Thứ hạng có thật thì ghi rõ "hạt giống số 1", "số 1 thế giới".'],
+  [/giá không khớp/, ' → chỉ dùng giá có trong DỮ LIỆU, không có thì ghi "liên hệ để được báo giá".'],
+  [/ngoặc vuông/, ' → bỏ nhãn trong ngoặc vuông.'],
+  [/quá ngắn/, ' → viết đủ 5–8 dòng.'],
+  [/quá dài/, ' → rút gọn còn 5–8 dòng.'],
+  [/nguồn/, ' → nhắc tên nguồn trong bài (hệ thống tự thêm dòng "Nguồn:").'],
+];
+
 // Kiểm tra trước khi tự duyệt: chặn bài có giá lạ, nhãn ngoặc vuông, quá ngắn/dài, viết theo mẫu
 function qa(c, w) {
   const issues = [];
@@ -570,10 +601,16 @@ function qa(c, w) {
   if (msg.length < 120) issues.push('nội dung quá ngắn');
   if (msg.length > 2200) issues.push('nội dung quá dài');
   if (/\[[^\]\n]{1,20}\]/.test(msg)) issues.push('còn nhãn trong ngoặc vuông');
-  if (/(tốt nhất|số 1|rẻ nhất)/i.test(msg)) issues.push('có lời hứa tuyệt đối');
+  // Bỏ các cụm thứ hạng có thật ("hạt giống số 1", "số 1 thế giới") trước khi bắt lời hứa tuyệt đối
+  const claim = msg.replace(/(hạt giống|tay vợt|vị trí|hạng|xếp hạng|thứ hạng|cặp|ngôi)\s+số\s*1/gi, '')
+    .replace(/số\s*1\s+(thế giới|châu|quốc gia|đông nam á|bxh|ittf|wtt|nhật|trung quốc|việt nam|đơn|đôi)/gi, '');
+  const abs = claim.match(/tốt nhất|số\s*1|rẻ nhất|đỉnh nhất/gi);
+  if (abs) issues.push('có lời hứa tuyệt đối: "' + [...new Set(abs.map(x => x.toLowerCase()))].join('", "') + '"');
   if (c.idea_id && !/\nNguồn: /.test(msg)) issues.push('thiếu dòng ghi nguồn');
   if (c.format === 'link' && !w.link) issues.push('thiếu link bài gốc');
-  const prices = (msg.match(/\d{1,3}(?:[.,]\d{3})+\s*(?:₫|đ|vnđ|vnd)/gi) || []).map(x => x.replace(/[^\d]/g, ''));
+  // Giá: số có dấu nghìn + đơn vị — bỏ số điện thoại; "đ" phải đứng riêng (không phải chữ "để", "đánh"…)
+  const noPhone = msg.replace(/0\d{2,3}[.\s]?\d{3,4}[.\s]?\d{3,4}/g, ' ');
+  const prices = (noPhone.match(/\d{1,3}(?:[.,]\d{3})+\s*(?:₫|vn[đd]|đồng|đ(?!\p{L}))/giu) || []).map(x => x.replace(/[^\d]/g, ''));
   if (prices.length) {
     let facts = '';
     if (c.product_slug) { const [k, s] = c.product_slug.split(':'); const f = catalog.factSheet(k, s); if (f) facts = f.text; }
@@ -586,4 +623,4 @@ function qa(c, w) {
   return issues;
 }
 
-module.exports = { PILLARS, URGENT_TOPICS, dupIdea, DAYPART_FIT, PART_LABEL, dayPart, plan, write, qa, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode, parseJsonLoose, recentPosts };
+module.exports = { PILLARS, URGENT_TOPICS, dupIdea, properWords, DAYPART_FIT, PART_LABEL, dayPart, plan, write, qa, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode, parseJsonLoose, recentPosts };
