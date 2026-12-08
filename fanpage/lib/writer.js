@@ -1,6 +1,7 @@
 // Lên kế hoạch bài (chọn chủ đề theo tỷ lệ) và viết nội dung bằng Claude — chỉ dựa trên dữ liệu thật của cửa hàng
 const { db, get, log } = require('./db');
 const catalog = require('./catalog');
+const topics = require('./topics');
 
 const PILLARS = {
   'kien-thuc': { label: 'Kiến thức & tư vấn', key: 'mix_kien_thuc' },
@@ -46,6 +47,8 @@ function mixStatus() {
 // Chọn nguồn cho từng chủ đề; trả null nếu chưa đủ dữ liệu thật
 function candidateFor(pillar) {
   if (pillar === 'review') {
+    // Bài đánh giá chi tiết có nghiên cứu thông số từ trang hãng
+    if (Math.random() < 0.4) { const ic = ideaCandidate(['review']); if (ic) return ic; }
     const prods = db.prepare(`SELECT * FROM catalog WHERE kind IN ('product','combo') AND in_stock = 1 AND image != ''`).all()
       .filter(p => !usedSince('product_slug', p.kind + ':' + p.slug, 30));
     if (!prods.length) return null;
@@ -61,7 +64,7 @@ function candidateFor(pillar) {
   if (pillar === 'tin-tuc') return ideaCandidate(['tin-tuc']);
   if (pillar === 'kien-thuc') {
     const arts = db.prepare(`SELECT * FROM catalog WHERE kind = 'article'`).all().filter(a => !usedSince('article_slug', a.slug, 120));
-    if (!arts.length || Math.random() < 0.3) { const ic = ideaCandidate(['kien-thuc']); if (ic) return ic; }
+    if (!arts.length || Math.random() < 0.6) { const ic = ideaCandidate(['kien-thuc']); if (ic) return ic; }
     if (!arts.length) return null;
     const a = pick(arts);
     const m = unusedMedia(`kind = 'image' AND topic = 'kien-thuc'`)[0];
@@ -90,11 +93,30 @@ function candidateFor(pillar) {
 function ideaCandidate(pillars) {
   const idea = db.prepare(`SELECT * FROM ideas WHERE status = 'new' AND pillar IN (${pillars.map(() => '?').join(',')})
     AND (expires_at IS NULL OR expires_at > ?) ORDER BY created_at LIMIT 1`).get(...pillars, new Date().toISOString());
-  if (!idea) return null;
+  return idea ? fromIdea(idea) : null;
+}
+
+// Ý tưởng → bài: chọn ảnh THẬT theo chính sách của mảng đề tài (topics.js)
+//  product: ảnh sản phẩm thật (kho cửa hàng trước, rồi ảnh trên web) · own: ảnh/video cửa hàng tự chụp
+//  link (và mọi trường hợp không có ảnh thật): đăng kèm link bài gốc, Facebook hiện ảnh của chính nguồn
+function fromIdea(idea) {
+  const t = topics.TOPICS[idea.topic] || {};
   const prods = JSON.parse(idea.products || '[]').filter(ref => { const [k, sl] = String(ref).split(':'); return catalog.item(k, sl); });
   const ref = prods[0] || '';
   const it = ref ? catalog.item(...ref.split(':')) : null;
-  return { pillar: idea.pillar, idea_id: idea.id, product_slug: ref, media: it && it.image ? [{ type: 'web', url: catalog.absUrl(it.image) }] : [], link: it ? it.url : '' };
+  const base = { pillar: idea.pillar, idea_id: idea.id, topic: idea.topic || '', product_slug: ref };
+  if (t.image === 'product' && it) {
+    const real = db.prepare(`SELECT id FROM media WHERE product_slug = ? AND kind = 'image' ORDER BY used_count LIMIT 4`).all(ref);
+    const media = real.length ? real.map(m => ({ type: 'media', id: m.id })) : it.image ? [{ type: 'web', url: catalog.absUrl(it.image) }] : [];
+    if (media.length) return { ...base, media, link: it.url };
+  }
+  if (t.image === 'own') {
+    const m = unusedMedia(`source = 'real' AND topic = 'kien-thuc'`)[0];
+    if (m) return { ...base, media: [{ type: 'media', id: m.id }], link: idea.source_url || '', external: true };
+  }
+  const src = idea.source_url || (JSON.parse(idea.sources || '[]')[0] || {}).url || '';
+  if (src) return { ...base, format: 'link', media: [], link: src, external: true };
+  return null;
 }
 
 function weekCount(slotDate, where) {
@@ -129,10 +151,8 @@ function videoCandidate(slotDate) {
 function plan(slotDate = new Date(), force = {}) {
   if (force.idea_id) {
     const r = db.prepare('SELECT * FROM ideas WHERE id = ?').get(force.idea_id);
-    if (!r) return null;
-    const prods = JSON.parse(r.products || '[]').filter(ref => catalog.item(...String(ref).split(':')));
-    const it = prods[0] ? catalog.item(...prods[0].split(':')) : null;
-    return finalizeFormat({ pillar: r.pillar, idea_id: r.id, product_slug: prods[0] || '', media: it && it.image ? [{ type: 'web', url: catalog.absUrl(it.image) }] : [], link: it ? it.url : '' });
+    const c = r && fromIdea(r);
+    return c ? finalizeFormat(c) : null;
   }
   if (force.pillar || force.product_slug || force.article_slug || (force.media && force.media.length)) {
     const c = force.pillar ? (candidateFor(force.pillar) || { pillar: force.pillar, media: [] }) : { pillar: 'review', media: [] };
@@ -191,8 +211,22 @@ const PILLAR_BRIEF = {
   'kien-thuc': 'Bài kiến thức/tư vấn dựa trên bài viết trên website. Rút ra 1 ý chính hữu ích, giải thích ngắn gọn dễ áp dụng, mời đọc bài đầy đủ trên web.',
   'cong-dong': 'Bài cộng đồng dựa trên ảnh/video thật tại cửa hàng hoặc sân chơi. Chỉ kể đúng những gì có trong ghi chú ảnh; không có ghi chú thì viết về không khí chơi bóng/cửa hàng một cách chung chung, không bịa người hay sự kiện.',
   'tin-tuc': 'Bài tin tức/xu hướng bóng bàn dựa trên phần NGHIÊN CỨU (đã có nguồn). Tóm tắt điều đáng chú ý, vì sao người chơi phong trào nên quan tâm, liên hệ tự nhiên tới dụng cụ/lối chơi nếu hợp lý (không ép bán). Nhắc tên nguồn (ví dụ "theo WTT") khi nêu số liệu, kết quả.',
-  'khuyen-mai': 'Bài khuyến mãi thẳng. Chỉ nói đúng nội dung khuyến mãi được cung cấp, rõ điều kiện và thời hạn nếu có, kêu gọi nhắn tin.',
 };
+
+// Hướng dẫn riêng cho từng mảng đề tài (khi bài dựa trên ý tưởng đã nghiên cứu)
+const TOPIC_BRIEF = {
+  'ky-thuat': 'Giải thích 1 kỹ thuật: lỗi hay gặp → cách sửa → 1 bài tập cụ thể. Dễ áp dụng cho người chơi phong trào.',
+  'chien-thuat': 'Phân tích 1 mẫu chiến thuật qua pha bóng/trận có thật trong dữ liệu; rút ra cách người chơi phong trào áp dụng.',
+  'lich-su': 'Kể 1 mốc phát triển của bóng bàn như một câu chuyện ngắn, có năm và tên cụ thể, nói nó thay đổi cách chơi ngày nay thế nào.',
+  'tran-kinh-dien': 'Kể lại trận đấu: bối cảnh, tỷ số, bước ngoặt, điều đáng học. Đúng tỷ số và tên như dữ liệu.',
+  'van-dong-vien': 'Chân dung tay vợt: thứ hạng (ghi rõ thời điểm), thành tích, lối chơi, dụng cụ theo công bố. Không bàn đời tư.',
+  'giai-trong-nuoc': 'Tin giải đấu trong nước: thời gian, địa điểm, kết quả/nhà vô địch đúng như nguồn; chúc mừng, cổ vũ phong trào.',
+  'giai-quoc-te': 'Tin giải quốc tế: kết quả/lịch nổi bật, điều bất ngờ, liên hệ tay vợt Việt Nam nếu có.',
+  'dung-cu': 'Kiến thức dụng cụ có căn cứ (quy định ITTF, cấu tạo, bảo quản). Dùng đúng thuật ngữ, nêu con số từ nguồn.',
+  'san-pham-moi': 'Giới thiệu sản phẩm mới theo thông tin hãng: ra mắt khi nào, công nghệ, thông số. Nếu cửa hàng chưa có hàng, mời nhắn tin để đặt/tư vấn, không hứa ngày về.',
+  'danh-gia': 'Đánh giá chi tiết: thông số hãng công bố, so sánh bằng số với sản phẩm cùng phân khúc, hợp lối chơi/trình độ nào, ai không nên chọn. Cảm nhận thực tế chỉ khi có trong ghi chú ảnh/video.',
+};
+PILLAR_BRIEF['khuyen-mai'] = 'Bài khuyến mãi thẳng. Chỉ nói đúng nội dung khuyến mãi được cung cấp, rõ điều kiện và thời hạn nếu có, kêu gọi nhắn tin.';
 
 const SCHEMA = {
   type: 'object',
@@ -229,7 +263,8 @@ function mediaNotes(media) {
 
 function buildBrief(c) {
   const parts = [`LOẠI BÀI: ${PILLARS[c.pillar].label}. ${PILLAR_BRIEF[c.pillar]}`];
-  parts.push(`ĐỊNH DẠNG: ${c.motion ? 'Caption cho Reel hoạt cảnh dựng từ ảnh sản phẩm — ngắn, 3–5 dòng. Phần overlay là chữ của từng cảnh trong reel' : c.format === 'reel' ? 'Caption cho Reel (video ngắn) — ngắn hơn, 3–5 dòng' : c.format === 'album' ? 'Bài nhiều ảnh' : c.format === 'photo' ? 'Bài 1 ảnh' : 'Bài chữ có link xem trước'}`);
+  if (c.topic && TOPIC_BRIEF[c.topic]) parts.push(`MẢNG ĐỀ TÀI: ${topics.TOPICS[c.topic].label}. ${TOPIC_BRIEF[c.topic]}`);
+  parts.push(`ĐỊNH DẠNG: ${c.format === 'link' ? 'Bài chữ kèm link bài gốc của nguồn chính thống (Facebook hiện ảnh và tiêu đề của bài gốc bên dưới) — đừng mô tả ảnh' : c.motion ?'Caption cho Reel hoạt cảnh dựng từ ảnh sản phẩm — ngắn, 3–5 dòng. Phần overlay là chữ của từng cảnh trong reel' : c.format === 'reel' ? 'Caption cho Reel (video ngắn) — ngắn hơn, 3–5 dòng' : c.format === 'album' ? 'Bài nhiều ảnh' : c.format === 'photo' ? 'Bài 1 ảnh' : 'Bài chữ có link xem trước'}`);
   let facts = '';
   if (c.product_slug) { const [k, s] = c.product_slug.split(':'); const f = catalog.factSheet(k, s); if (f) facts += f.text + '\n'; }
   if (c.article_slug) { const f = catalog.factSheet('article', c.article_slug); if (f) facts += f.text + '\n'; }
@@ -245,7 +280,8 @@ function buildBrief(c) {
   if (mn) facts += `Ảnh/video đi kèm:\n${mn}\n`;
   parts.push(`DỮ LIỆU:\n${facts || '(không có dữ liệu cụ thể — viết chung, không bịa)'}`);
   // Nói đúng link kèm bài dẫn tới đâu (tránh mời "đọc bài" khi link là trang sản phẩm)
-  const lk = c.article_slug ? 'bài viết trên website (có thể mời đọc bài đầy đủ)'
+  const lk = c.external ? 'bài gốc của nguồn chính thống (có thể nói "xem bài gốc bên dưới"); hệ thống tự thêm dòng "Nguồn:" cuối bài'
+    : c.article_slug ?'bài viết trên website (có thể mời đọc bài đầy đủ)'
     : c.product_slug ? 'trang sản phẩm trên website (mời xem giá/chi tiết, KHÔNG nói là bài viết)'
       : c.link ? 'trang chủ website' : 'không có link — đừng nhắc "link" hay "xem trên website"';
   parts.push(`LINK KÈM BÀI: ${lk}.`);
@@ -415,16 +451,27 @@ function finalHashtags(list) {
   return [...new Set(all)].slice(0, 5);
 }
 
-function composeMessage(body, hashtags, link) {
-  let msg = String(body || '').trim().replace(/\[[^\]\n]{1,20}\]\s*/g, '');
-  if (link && get('link_in_comment') !== '1') msg += `\n\nXem chi tiết: ${link}`;
+function composeMessage(body, hashtags, link, opt = {}) {
+  let msg = String(body || '').trim().replace(/\[[^\]\n]{1,20}\]\s*/g, '').replace(/\n*Nguồn:[^\n]*$/i, '');
+  if (opt.source) msg += `\n\n${opt.source}`;
+  if (link && !opt.preview && get('link_in_comment') !== '1') msg += `\n\nXem chi tiết: ${link}`;
   const tags = finalHashtags(hashtags);
   if (tags.length) msg += '\n\n' + tags.join(' ');
   return msg;
 }
 
+// Dòng ghi nguồn tự động cho bài dựa trên nghiên cứu (không để Claude tự viết)
+function sourceLine(c) {
+  if (!c.idea_id) return '';
+  const idea = db.prepare('SELECT sources FROM ideas WHERE id = ?').get(c.idea_id);
+  const names = [...new Set(JSON.parse((idea && idea.sources) || '[]').map(s => {
+    try { return new URL(s.url).hostname.replace(/^www\./, ''); } catch { return ''; }
+  }).filter(Boolean))].slice(0, 3);
+  return names.length ? 'Nguồn: ' + names.join(', ') : '';
+}
+
 async function write(c) {
-  const link = c.link ? catalog.trackedLink(c.link, c.pillar) : '';
+  const link = !c.link ? '' : c.external ? c.link : catalog.trackedLink(c.link, c.pillar);
   const eng = engine();
   const out = eng === 'claude-code' ? await callClaudeCode(buildBrief(c))
     : eng === 'api' ? await callClaude(buildBrief(c))
@@ -432,7 +479,7 @@ async function write(c) {
   const ov = out.overlay || {};
   const overlay = { headline: String(ov.headline || out.title || '').slice(0, 60), sub: String(ov.sub || '').slice(0, 80),
     points: (Array.isArray(ov.points) ? ov.points : []).map(x => String(x).slice(0, 70)).filter(Boolean).slice(0, 4) };
-  return { title: String(out.title || '').slice(0, 80), message: composeMessage(out.message, out.hashtags, link), link, writer: out.writer, overlay };
+  return { title: String(out.title || '').slice(0, 80), message: composeMessage(out.message, out.hashtags, link, { source: sourceLine(c), preview: c.format === 'link' }), link, writer: out.writer, overlay };
 }
 
 // Kiểm tra trước khi tự duyệt: chặn bài có giá lạ, nhãn ngoặc vuông, quá ngắn/dài, viết theo mẫu
@@ -444,6 +491,8 @@ function qa(c, w) {
   if (msg.length > 2200) issues.push('nội dung quá dài');
   if (/\[[^\]\n]{1,20}\]/.test(msg)) issues.push('còn nhãn trong ngoặc vuông');
   if (/(tốt nhất|số 1|rẻ nhất)/i.test(msg)) issues.push('có lời hứa tuyệt đối');
+  if (c.idea_id && !/\nNguồn: /.test(msg)) issues.push('thiếu dòng ghi nguồn');
+  if (c.format === 'link' && !w.link) issues.push('thiếu link bài gốc');
   const prices = (msg.match(/\d{1,3}(?:[.,]\d{3})+\s*(?:₫|đ|vnđ|vnd)/gi) || []).map(x => x.replace(/[^\d]/g, ''));
   if (prices.length) {
     let facts = '';

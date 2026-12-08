@@ -14,6 +14,7 @@ const writer = require('./lib/writer');
 const fb = require('./lib/facebook');
 const scheduler = require('./lib/scheduler');
 const brain = require('./lib/brain');
+const topicsLib = require('./lib/topics');
 const creative = require('./lib/creative');
 const os = require('os');
 let HAS_FFMPEG = false;
@@ -141,6 +142,10 @@ app.get('/api/autopilot', wrap(async (req, res) => {
     busy: brain.busy(),
     research: brain.lastReport('research'), analysis: brain.lastReport('analysis'),
     ideas,
+    topics: Object.entries(topicsLib.TOPICS).map(([id, t]) => ({ id, label: t.label, pillar: t.pillar, image: t.image, sources: t.sources, find: t.find,
+      weight: topicsLib.weightOf(id), def: t.weight,
+      open: db.prepare(`SELECT COUNT(*) n FROM ideas WHERE topic = ? AND status = 'new' AND (expires_at IS NULL OR expires_at > ?)`).get(id, now).n,
+      posted: db.prepare(`SELECT COUNT(*) n FROM posts p JOIN ideas i ON i.id = p.idea_id WHERE i.topic = ? AND p.status = 'published'`).get(id).n })),
     week: {
       written: n(`SELECT COUNT(*) n FROM posts WHERE created_at >= ?`),
       designed: n(`SELECT COUNT(*) n FROM posts WHERE created_at >= ? AND creative LIKE '%"kind":"image"%'`),

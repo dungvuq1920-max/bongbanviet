@@ -65,7 +65,7 @@ async function createPost({ slot, force } = {}) {
   return info.lastInsertRowid;
 }
 
-const FMT = { photo: 'ảnh', album: 'album', reel: 'reel', video: 'video', text: 'chữ' };
+const FMT = { photo: 'ảnh', album: 'album', reel: 'reel', video: 'video', text: 'chữ', link: 'link nguồn' };
 
 // Tạo lại / tạo mới ảnh thiết kế hoặc reel cho bài có sẵn
 async function redesign(id, kind) {
@@ -94,6 +94,12 @@ async function rewrite(id) {
   const c = { pillar: p.pillar, format: p.format, product_slug: p.product_slug, article_slug: p.article_slug, media: JSON.parse(p.media || '[]'),
     link: p.product_slug ? (catalog.item(...p.product_slug.split(':')) || {}).url : p.article_slug ? (catalog.item('article', p.article_slug) || {}).url : p.pillar === 'khuyen-mai' ? '/' : '' };
   c.idea_id = p.idea_id;
+  if (p.idea_id) {
+    const idea = db.prepare('SELECT topic FROM ideas WHERE id = ?').get(p.idea_id);
+    c.topic = idea ? idea.topic : '';
+    // Bài dẫn link nguồn ngoài: giữ nguyên link bài gốc
+    if (p.link && !p.link.startsWith(get('site_url').replace(/\/$/, ''))) { c.link = p.link; c.external = true; }
+  }
   const w = await writer.write(c);
   const cr0 = p.creative ? JSON.parse(p.creative) : {};
   db.prepare(`UPDATE posts SET title=?, message=?, link=?, writer=?, creative=?, status=CASE WHEN status='failed' THEN 'draft' ELSE status END, updated_at=datetime('now') WHERE id=?`)

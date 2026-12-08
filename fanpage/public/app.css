@@ -623,3 +623,11 @@ a.ap-req__it, label.ap-req__it { cursor: pointer; }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 1280px) { .pipe { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pipe__step::after { display: none; } }
 @media (max-width: 900px) { .ap-req { grid-template-columns: 1fr 1fr; } .pipe { grid-template-columns: 1fr 1fr; } .ap-hero__main { flex-wrap: wrap; } }
+
+/* Kế hoạch nội dung (10 mảng đề tài) */
+.tplan { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.tplan__it { border: 1px solid var(--line, #e3e8ef); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
+.tplan__it.is-dim { opacity: .55; }
+.tplan__h { display: flex; align-items: center; gap: 8px; }
+.tplan__h .sp { flex: 1; }
+.inp--sm { padding: 3px 8px; font-size: 12px; width: auto; height: auto; }

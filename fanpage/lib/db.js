@@ -97,6 +97,10 @@ CREATE TABLE IF NOT EXISTS log (
 for (const col of ['creative TEXT', 'idea_id INTEGER']) {
   try { db.exec('ALTER TABLE posts ADD COLUMN ' + col); } catch { /* đã có */ }
 }
+// Ý tưởng: mảng đề tài + link nguồn chính thống dùng làm ảnh xem trước
+for (const col of [`topic TEXT DEFAULT ''`, `source_url TEXT DEFAULT ''`]) {
+  try { db.exec('ALTER TABLE ideas ADD COLUMN ' + col); } catch { /* đã có */ }
+}
 
 const DEFAULTS = {
   page_id: '', page_token: '', graph_version: 'v24.0',
@@ -130,6 +134,8 @@ const DEFAULTS = {
   last_research_at: '', last_analysis_at: '',
   insight_notes: '',              // bài học rút ra từ số liệu, đưa vào brief cho người viết
 };
+// Trọng số từng mảng đề tài trong kế hoạch nội dung (lib/topics.js); '' = mặc định, 0 = tắt
+for (const t of ['ky-thuat', 'chien-thuat', 'lich-su', 'tran-kinh-dien', 'van-dong-vien', 'giai-trong-nuoc', 'giai-quoc-te', 'dung-cu', 'san-pham-moi', 'danh-gia']) DEFAULTS['topic_w_' + t] = '';
 const getStmt = db.prepare('SELECT value FROM settings WHERE key = ?');
 const setStmt = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
 

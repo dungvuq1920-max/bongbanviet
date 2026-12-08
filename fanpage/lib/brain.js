@@ -3,6 +3,7 @@
 const { db, get, set, log } = require('./db');
 const writer = require('./writer');
 const catalog = require('./catalog');
+const topics = require('./topics');
 
 const SHOP = `BÓNG BÀN VIỆT — cửa hàng dụng cụ bóng bàn chính hãng, 286 Nguyễn Xiển, Thanh Liệt, Hà Nội. Hotline/Zalo 096.1269.386. Web bongbanviet.com.
 Slogan "Tư vấn chuẩn - Hàng chính hãng". Bán cốt vợt, mặt vợt (Butterfly, Tibhar, Yinhe, Unrex...), bóng, bàn, giày, trang phục, combo vợt, đồ cũ; có bài kiến thức trên web.
@@ -46,15 +47,16 @@ const RESEARCH_SCHEMA = {
       items: {
         type: 'object',
         properties: {
-          pillar: { type: 'string', enum: ['tin-tuc', 'kien-thuc'] },
+          topic: { type: 'string', enum: Object.keys(topics.TOPICS) },
           title: { type: 'string', description: 'Chủ đề bài, tối đa 80 ký tự' },
           angle: { type: 'string', description: 'Góc viết hấp dẫn cho người chơi phong trào Việt Nam' },
           facts: { type: 'array', items: { type: 'string' }, description: '3–6 dữ kiện cụ thể đã kiểm chứng từ nguồn (tên, số liệu, ngày)' },
           sources: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' } }, required: ['title', 'url'], additionalProperties: false } },
+          source_url: { type: 'string', description: 'URL bài gốc tốt nhất của nguồn chính thống để đăng kèm (Facebook hiện ảnh của chính bài đó). Phải là một trong các URL ở "sources".' },
           products: { type: 'array', items: { type: 'string' }, description: 'Mã sản phẩm liên quan trong DANH SÁCH HÀNG (dạng product:slug hoặc combo:slug), có thể rỗng' },
-          expires_days: { type: 'integer', description: 'Sau bao nhiêu ngày thì tin này hết thời sự (3–60)' },
+          expires_days: { type: 'integer', description: 'Sau bao nhiêu ngày thì nội dung hết thời sự (3–365)' },
         },
-        required: ['pillar', 'title', 'angle', 'facts', 'sources', 'products', 'expires_days'],
+        required: ['topic', 'title', 'angle', 'facts', 'sources', 'source_url', 'products', 'expires_days'],
         additionalProperties: false,
       },
     },
@@ -63,43 +65,56 @@ const RESEARCH_SCHEMA = {
   additionalProperties: false,
 };
 
+const BLOCKED_SOURCE = /(facebook\.com|fb\.watch|tiktok\.com|instagram\.com|x\.com|twitter\.com|reddit\.com|quora\.com|wikipedia\.org|shopee\.|lazada\.|tiki\.vn|amazon\.|aliexpress\.|blogspot\.|wordpress\.com|mytabletennis\.net|tabletennisdaily\.com\/forum|ooakforum)/i;
+
 async function research() {
   const items = db.prepare(`SELECT kind, slug, name, brand, price FROM catalog WHERE kind IN ('product','combo') AND in_stock = 1 ORDER BY kind, brand, name`).all();
   const list = items.map(i => `${i.kind}:${i.slug} | ${i.name}${i.price ? ' | ' + i.price : ''}`).join('\n');
   const recent = db.prepare(`SELECT title FROM ideas WHERE created_at >= datetime('now','-90 days')`).all().map(r => '- ' + r.title).join('\n');
   const focus = get('research_focus').trim();
   const today = new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-  const prompt = `Hôm nay là ${today}. Hãy dùng công cụ tìm kiếm web để nghiên cứu những gì đáng chú ý về bóng bàn trong 2–3 tuần gần đây, phục vụ fanpage của cửa hàng dưới đây.
+  const picked = topics.pickForResearch(6);
+  const brief = picked.map((id, i) => { const t = topics.TOPICS[id];
+    return `${i + 1}. [${id}] ${t.label} — tìm: ${t.find}.\n   Nguồn được dùng: ${t.sources}.`; }).join('\n');
+  const prompt = `Hôm nay là ${today}. Hãy dùng công cụ tìm kiếm web để chuẩn bị tư liệu cho fanpage của cửa hàng dưới đây.
 
 CỬA HÀNG:
 ${SHOP}
 
-Cần tìm (ưu tiên nguồn chính thống: ittf.com, worldtabletennis.com, trang hãng Butterfly/Tibhar/Yinhe, báo thể thao Việt Nam):
-1. Tin thi đấu nổi bật: giải WTT/ITTF lớn, kết quả, tay vợt Việt Nam (đội tuyển, SEA Games, giải quốc gia).
-2. Sản phẩm mới hoặc đáng bàn của các hãng mà cửa hàng có bán.
-3. Xu hướng kỹ thuật/chiến thuật/luật mới mà người chơi phong trào quan tâm.
-${focus ? '4. Cửa hàng muốn ưu tiên: ' + focus : ''}
+ĐỢT NÀY CẦN 1–2 Ý TƯỞNG CHO MỖI MẢNG SAU (ghi đúng mã mảng vào "topic"):
+${brief}
+${focus ? '\nCửa hàng muốn ưu tiên thêm: ' + focus : ''}
 
-Trả về 5–8 ý tưởng bài. Mỗi ý tưởng phải có dữ kiện cụ thể lấy từ nguồn bạn đã mở và URL nguồn thật. Không bịa. Không đưa tin đồn.
-Khi tin liên quan tới mặt hàng cửa hàng có bán, ghi mã trong DANH SÁCH HÀNG vào "products" (chỉ dùng mã có trong danh sách).
-${recent ? 'Đã có các chủ đề này, đừng lặp lại:\n' + recent : ''}
+QUY TẮC NGUỒN (bắt buộc):
+- Chỉ dùng nguồn chính thống ở trên: liên đoàn (ITTF, WTT, ATTU, Liên đoàn Bóng bàn Việt Nam), cơ quan nhà nước, báo chí chính thống, trang chính thức của hãng. Không dùng diễn đàn, blog cá nhân, trang bán lẻ, mạng xã hội, Wikipedia (chỉ dùng để tìm đường tới nguồn gốc).
+- Mở và đọc trang nguồn trước khi ghi dữ kiện. Dữ kiện phải cụ thể (tên, tỷ số, thứ hạng, ngày, thông số) và ghi đúng như nguồn. Không suy đoán, không tin đồn, không chuyển nhượng/hợp đồng chưa công bố.
+- Tin giải đấu phải nằm trong 3 tuần gần đây hoặc sắp diễn ra; ghi rõ ngày. Thứ hạng ghi rõ "tính đến" tuần nào.
+- "source_url" là URL bài gốc tốt nhất (trang có ảnh thật của sự kiện/sản phẩm) — bài sẽ đăng kèm link này để Facebook hiện ảnh của chính nguồn.
+- Thông số sản phẩm chỉ lấy từ trang hãng. Với mảng danh-gia, chỉ chọn mặt hàng có trong DANH SÁCH HÀNG.
+- Khi nội dung liên quan tới mặt hàng cửa hàng có bán, ghi mã trong DANH SÁCH HÀNG vào "products" (chỉ dùng mã có trong danh sách).
+${recent ? '\nĐã có các chủ đề này, đừng lặp lại:\n' + recent : ''}
 
 DANH SÁCH HÀNG (mã | tên | giá):
 ${list}`;
   const t = Date.now();
   log('info', 'Bắt đầu nghiên cứu xu hướng bóng bàn trên web…');
   const { data, model } = await ask({ system: 'Bạn là trợ lý nghiên cứu nội dung cho một cửa hàng bóng bàn ở Việt Nam. Trả lời bằng tiếng Việt có dấu. Chỉ dùng thông tin bạn đã thật sự đọc được từ nguồn.', prompt, schema: RESEARCH_SCHEMA, tools: ['WebSearch', 'WebFetch'], timeout: 900000 });
-  const ins = db.prepare(`INSERT INTO ideas (pillar, title, angle, facts, sources, products, expires_at) VALUES (?,?,?,?,?,?,?)`);
-  let n = 0;
+  const ins = db.prepare(`INSERT INTO ideas (pillar, topic, title, angle, facts, sources, source_url, products, expires_at) VALUES (?,?,?,?,?,?,?,?,?)`);
+  let n = 0, dropped = 0;
   for (const i of (data.ideas || [])) {
-    const sources = (i.sources || []).filter(s => /^https?:\/\//.test(s.url || ''));
-    if (!sources.length || !(i.facts || []).length) continue;
+    const t = topics.TOPICS[i.topic];
+    // Bỏ nguồn không chính thống (mạng xã hội, diễn đàn, wiki, sàn bán lẻ)
+    const sources = (i.sources || []).filter(s => /^https?:\/\//.test(s.url || '') && !BLOCKED_SOURCE.test(s.url));
+    if (!t || !sources.length || !(i.facts || []).length) { dropped++; continue; }
     const products = (i.products || []).filter(ref => { const [k, s] = String(ref).split(':'); return (k === 'product' || k === 'combo') && catalog.item(k, s); });
-    const days = Math.min(60, Math.max(3, Number(i.expires_days) || 14));
-    ins.run(i.pillar === 'kien-thuc' ? 'kien-thuc' : 'tin-tuc', String(i.title).slice(0, 120), String(i.angle || ''), JSON.stringify(i.facts.slice(0, 8)),
-      JSON.stringify(sources.slice(0, 5)), JSON.stringify(products.slice(0, 3)), new Date(Date.now() + days * 864e5).toISOString());
+    if (i.topic === 'danh-gia' && !products.length) { dropped++; continue; }
+    const src = sources.find(s => s.url === i.source_url) ? i.source_url : sources[0].url;
+    const days = Math.min(t.days, Math.max(3, Number(i.expires_days) || t.days));
+    ins.run(t.pillar, i.topic, String(i.title).slice(0, 120), String(i.angle || ''), JSON.stringify(i.facts.slice(0, 8)),
+      JSON.stringify(sources.slice(0, 5)), src, JSON.stringify(products.slice(0, 3)), new Date(Date.now() + days * 864e5).toISOString());
     n++;
   }
+  if (dropped) log('info', `Nghiên cứu: bỏ ${dropped} ý tưởng thiếu nguồn chính thống/dữ kiện`);
   set('last_research_at', new Date().toISOString());
   const id = saveReport('research', { summary: data.summary || '', ideas: n, model, seconds: Math.round((Date.now() - t) / 1000) });
   log('info', `Nghiên cứu xong: ${n} ý tưởng bài mới (${Math.round((Date.now() - t) / 1000)} giây)`);

@@ -12,6 +12,8 @@
   const stale = seq => seq !== routeSeq;
 
   const PILLAR = { 'kien-thuc': 'Kiến thức', review: 'Review sản phẩm', 'tin-tuc': 'Tin tức & xu hướng', 'cong-dong': 'Cộng đồng', 'khuyen-mai': 'Khuyến mãi' };
+  const CTOPIC = { 'ky-thuat': 'Kỹ thuật', 'chien-thuat': 'Chiến thuật', 'lich-su': 'Quá trình phát triển', 'tran-kinh-dien': 'Trận kinh điển', 'van-dong-vien': 'Vận động viên',
+    'giai-trong-nuoc': 'Giải trong nước', 'giai-quoc-te': 'Giải quốc tế', 'dung-cu': 'Thiết bị thi đấu', 'san-pham-moi': 'Sản phẩm mới', 'danh-gia': 'Đánh giá chi tiết' };
   const PILLAR_DESC = { '': 'App chọn theo tỷ lệ và dữ liệu đang có', 'kien-thuc': 'Rút một ý hay từ bài viết trên web', review: 'Giới thiệu một sản phẩm đang bán', 'tin-tuc': 'Từ ý tưởng Claude nghiên cứu trên web', 'cong-dong': 'Dựa trên ảnh thật ở cửa hàng', 'khuyen-mai': 'Theo khuyến mãi bạn nhập ở Cài đặt' };
   const EFFORTS = [['low', 'Thấp — nhanh, tiết kiệm'], ['medium', 'Vừa — cân bằng (khuyên dùng)'], ['high', 'Cao — kỹ nhất, chậm hơn']];
   const SRC = { real: 'Thật', ai: 'AI', design: 'Thiết kế' };
@@ -1144,13 +1146,22 @@
       [s.has_ffmpeg, 'ffmpeg (dựng reel)', s.has_ffmpeg ? 'Có sẵn' : 'Chưa có — vẫn thiết kế ảnh được', ''],
     ];
     const ideaCard = i => `<article class="idea ${i.status !== 'new' || i.expired ? 'is-dim' : ''}" data-id="${i.id}">
-        <div class="post__meta"><span class="pl" data-p="${i.pillar}">${PILLAR[i.pillar] || i.pillar}</span>${i.status === 'used' ? `<span class="chip chip--approved">Đã viết${i.post_id ? ' #' + i.post_id : ''}</span>` : i.status === 'dismissed' ? '<span class="chip chip--rejected">Đã bỏ</span>' : i.expired ? '<span class="chip">Hết thời sự</span>' : ''}<time>${relTime(logDate(i.created_at))}</time></div>
+        <div class="post__meta"><span class="pl" data-p="${i.pillar}">${esc(CTOPIC[i.topic] || PILLAR[i.pillar] || i.pillar)}</span>${i.status === 'used' ? `<span class="chip chip--approved">Đã viết${i.post_id ? ' #' + i.post_id : ''}</span>` : i.status === 'dismissed' ? '<span class="chip chip--rejected">Đã bỏ</span>' : i.expired ? '<span class="chip">Hết thời sự</span>' : ''}<time>${relTime(logDate(i.created_at))}</time></div>
         <h3>${esc(i.title)}</h3><p class="muted small">${esc(i.angle)}</p>
         <details><summary>${i.facts.length} dữ kiện · ${i.sources.length} nguồn</summary><ul>${i.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
           <div class="idea__src">${i.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${ic('external', 'ic--sm')}${esc(x.title || x.url)}</a>`).join('')}</div></details>
         ${i.products.length ? `<div class="small">Liên quan: ${i.products.map(p => `<b>${esc(p.name)}</b>${p.price ? ' · ' + esc(p.price) : ''}`).join(', ')}</div>` : ''}
         <div class="post__act">${i.status === 'used' && i.post_id ? `<button class="btn btn--sm" data-open="${i.post_id}">${ic('eye')}Xem bài</button>` : `<button class="btn btn--sm btn--primary" data-iw="${i.id}" ${claude ? '' : 'disabled'}>${ic('sparkle')}Viết bài ngay</button>`}<span class="sp"></span>${i.status === 'dismissed' ? `<button class="btn btn--sm btn--ghost" data-ia="restore">Khôi phục</button>` : i.status === 'new' ? `<button class="btn btn--sm btn--danger-ghost" data-ia="dismiss">Bỏ</button>` : ''}</div></article>`;
     const list = arr => arr.length ? `<ul class="blist">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    const IMG = { link: 'Ảnh của bài gốc (link nguồn)', product: 'Ảnh sản phẩm thật', own: 'Ảnh/video cửa hàng tự quay' };
+    const WL = ['Tắt', 'Ít', 'Vừa', 'Nhiều'];
+    const planCard = `<div class="card" style="margin-bottom:16px"><div class="card__head"><h2>${ic('list')}Kế hoạch nội dung</h2><span class="muted">10 mảng · chỉ nguồn chính thống · chỉ ảnh thật</span></div>
+        <p class="hint" style="margin:0 0 10px">Mỗi đợt nghiên cứu Claude chọn ~6 mảng (ưu tiên mảng đang thiếu ý tưởng và có mức "Nhiều"), mở trang nguồn, ghi dữ kiện + URL. Bài luôn có dòng "Nguồn:". Không dùng ảnh AI, không tải lại ảnh báo chí: bài tin/trận đấu/tay vợt đăng kèm link bài gốc để Facebook hiện ảnh thật của chính nguồn.</p>
+        <div class="tplan">${(d.topics || []).map(t => `<div class="tplan__it ${t.weight ? '' : 'is-dim'}">
+          <div class="tplan__h"><b>${esc(t.label)}</b><span class="pl" data-p="${t.pillar}">${PILLAR[t.pillar] || t.pillar}</span><span class="sp"></span>
+            <select class="inp inp--sm" data-tw="${t.id}" aria-label="Mức ưu tiên ${esc(t.label)}">${WL.map((x, n) => `<option value="${n}" ${Number(t.weight) === n ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+          <div class="xs"><b>Ảnh:</b> ${IMG[t.image] || ''} · <b>${t.open}</b> ý tưởng chờ · ${t.posted} bài đã đăng</div>
+          <details class="xs"><summary class="muted">Tìm gì, nguồn nào</summary><p style="margin:4px 0">${esc(t.find)}</p><p style="margin:0"><b>Nguồn:</b> ${esc(t.sources)}</p></details></div>`).join('')}</div></div>`;
     view.innerHTML = `
       <div class="card ap-hero ${on ? 'is-on' : ''}">
         <div class="ap-hero__main">
@@ -1163,6 +1174,7 @@
       </div>
       ${d.busy ? `<div style="margin:16px 0">${note('info', `<b>Claude đang ${d.busy === 'research' ? 'nghiên cứu trên web' : 'phân tích số liệu'}…</b> Thường mất 2–8 phút. Trang tự cập nhật khi xong.`)}</div>` : ''}
       <div class="pipe">${stages.map((x, n) => `<div class="pipe__step"><span class="pipe__n">${ic(x.i)}</span><b>${n + 1}. ${x.t}</b><small>${x.d}</small>${x.s}</div>`).join('')}</div>
+      ${planCard}
       <div class="grid g-main">
         <div class="card"><div class="card__head"><h2>${ic('bulb')}Ý tưởng từ nghiên cứu</h2><span class="muted">${newIdeas.length} chờ viết</span></div>
           ${R && R.body.summary ? `<p class="ap-sum">${esc(R.body.summary)}</p>` : ''}
@@ -1204,6 +1216,10 @@
       toast('Đã viết bài #' + p.id + ' từ ý tưởng');
       await route(); openPost(p.id);
     }).catch(() => {}));
+    $$('[data-tw]', view).forEach(sel => sel.onchange = async () => {
+      try { await api('/settings', { method: 'PUT', body: { ['topic_w_' + sel.dataset.tw]: sel.value } }); sel.closest('.tplan__it').classList.toggle('is-dim', sel.value === '0'); toast('Đã lưu mức ưu tiên'); }
+      catch (er) { toast(er.message, true); }
+    });
     $$('[data-ia]', view).forEach(b => b.onclick = () => busy(b, async () => { await api(`/ideas/${b.closest('.idea').dataset.id}/${b.dataset.ia}`, { method: 'POST' }); route(); }).catch(() => {}));
     if (d.busy) apPoll = setTimeout(() => { if (CUR.v === 'autopilot' && !$('.drawer') && !$('dialog[open]')) route(); }, 6000);
   }

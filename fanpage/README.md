@@ -53,7 +53,21 @@ Mỗi phút app chạy một lượt:
   Ảnh/video thật trong kho luôn được ưu tiên, không bị thay.
 - **Kiểm tra trước khi tự duyệt:** giá trong bài phải khớp web, không nhãn ngoặc vuông, không "tốt nhất/số 1/rẻ nhất",
   không viết theo mẫu. Bài không qua bị giữ lại ở Hàng chờ kèm lý do.
-- **Nghiên cứu** (`lib/brain.js`, mỗi tuần): Claude tìm tin trên web, lưu 5–8 ý tưởng có dữ kiện + URL nguồn + sản phẩm liên quan.
+- **Nghiên cứu** (`lib/brain.js`, mỗi tuần): Claude tìm tư liệu trên web theo **kế hoạch nội dung** (`lib/topics.js`),
+  lưu ý tưởng có dữ kiện + URL nguồn + sản phẩm liên quan.
+
+## Kế hoạch nội dung (`lib/topics.js`)
+
+10 mảng: Kỹ thuật · Chiến thuật · Quá trình phát triển · Trận kinh điển · Vận động viên · Giải trong nước · Giải quốc tế ·
+Trang thiết bị thi đấu · Sản phẩm mới · Đánh giá chi tiết. Mỗi mảng ghi rõ cần tìm gì, nguồn được dùng và cách lấy ảnh thật.
+Mỗi đợt nghiên cứu chọn khoảng 6 mảng, ưu tiên mảng đang thiếu ý tưởng. Mức ưu tiên (Tắt/Ít/Vừa/Nhiều) chỉnh ở **Tự lái → Kế hoạch nội dung**.
+
+- **Nguồn:** chỉ nguồn chính thống: ITTF, WTT, ATTU, Liên đoàn Bóng bàn Việt Nam, Cục TDTT, báo chính thống, trang hãng.
+  App tự loại URL mạng xã hội, diễn đàn, Wikipedia và sàn bán lẻ. Bài dựa trên nghiên cứu luôn có dòng "Nguồn: …" do app tự thêm.
+- **Ảnh thật:** app không dùng ảnh AI và không tải lại ảnh báo chí.
+  - Bài tin, trận đấu, tay vợt, lịch sử: đăng kèm link bài gốc (định dạng "link nguồn"), Facebook hiện ảnh của chính nguồn.
+  - Sản phẩm mới, đánh giá, dụng cụ: ảnh sản phẩm thật từ kho cửa hàng hoặc bongbanviet.com.
+  - Kỹ thuật: ảnh/video cửa hàng tự quay (chủ đề Kiến thức trong Kho media); chưa có thì dùng link nguồn.
 - **Phân tích** (mỗi tuần): đọc số liệu bài đã đăng, viết báo cáo; khi có ≥ 6 bài có số liệu thì tự chỉnh tỷ lệ chủ đề
   (giới hạn, khuyến mãi ≤ 15%), số reel/tuần; ≥ 10 bài thì chỉnh cả giờ đăng. Bài học rút ra được đưa vào brief cho bài sau.
 - Số liệu bài đã đăng cập nhật 3 giờ/lần.

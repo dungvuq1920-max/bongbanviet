@@ -198,7 +198,8 @@ async function publish(post) {
   const media = JSON.parse(post.media || '[]');
   const files = [];
   for (const m of media) files.push(await localFile(m));
-  const linkInComment = get('link_in_comment') === '1' && post.link;
+  // Bài dạng "link nguồn": link nằm trong bài để Facebook hiện ảnh + tiêu đề của bài gốc
+  const linkInComment = get('link_in_comment') === '1' && post.link && post.format !== 'link';
   let res;
   const videos = files.filter(f => f.kind === 'video'), images = files.filter(f => f.kind === 'image');
   if (videos.length) {

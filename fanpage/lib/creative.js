@@ -258,6 +258,7 @@ async function makeReel(c, ov) {
 // Quyết định thiết kế cho bài: reel hoạt cảnh, ảnh sản phẩm thiết kế, hoặc thẻ chữ. Ảnh/video THẬT giữ nguyên.
 async function forPost(c, ov) {
   if (get('auto_creative') !== '1' || !ov || !ov.headline) return null;
+  if (c.format === 'link') return null; // ảnh thật lấy từ bài gốc của nguồn chính thống
   const media = c.media || [];
   const hasReal = media.some(m => m.type === 'media' && (db.prepare('SELECT source FROM media WHERE id = ?').get(m.id) || {}).source === 'real');
   if (c.motion) {
