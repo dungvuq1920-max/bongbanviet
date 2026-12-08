@@ -253,7 +253,11 @@ async function autoTick() {
   if (running || writer.engine() === 'template') return;
   const age = k => { const v = get(k); return v ? Date.now() - new Date(v).getTime() : Infinity; };
   try {
-    if (get('auto_research') === '1' && age('last_research_at') > 7 * 864e5) {
+    // Đăng nhiều bài/ngày thì ý tưởng hết nhanh hơn: 1 bài/ngày → 7 ngày/lần, 2 bài/ngày → 3,5 ngày/lần (tối thiểu 3 ngày)
+    const perDay = Math.max(1, get('post_times').split(',').filter(s => /^\d{1,2}:\d{2}$/.test(s.trim())).length);
+    const stock = db.prepare(`SELECT COUNT(*) n FROM ideas WHERE status = 'new' AND (expires_at IS NULL OR expires_at > ?)`).get(new Date().toISOString()).n;
+    const every = Math.max(3, 7 / perDay) * 864e5;
+    if (get('auto_research') === '1' && (age('last_research_at') > every || (stock < 3 && age('last_research_at') > 2 * 864e5))) {
       running = 'research'; await research();
     } else if (get('autopilot') === '1' && age('last_analysis_at') > 7 * 864e5) {
       running = 'analysis'; await analyze();

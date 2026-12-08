@@ -47,7 +47,11 @@ Mỗi phút app chạy một lượt:
 - Đồng bộ dữ liệu web (6 giờ/lần).
 - Đăng bài đã duyệt khi tới giờ; link web ở bình luận đầu, có mã utm.
 - Viết bài cho khung giờ trống trong N ngày tới (mỗi lượt 1 bài), theo tỷ lệ chủ đề
-  Kiến thức / Review / Tin tức & xu hướng / Cộng đồng / Khuyến mãi.
+  Kiến thức / Review / Tin tức & xu hướng / Cộng đồng / Khuyến mãi, có tính **khung giờ**:
+  - sáng (trước 11h, mặc định 8:30): ưu tiên tin mới và mẹo kỹ thuật ngắn, bài viết gọn 4–6 dòng, không xếp reel;
+  - trưa: kiến thức, cộng đồng;
+  - tối (mặc định 19:30): review sản phẩm, reel, ưu đãi, bài phân tích sâu.
+  Hai bài cùng ngày tránh trùng chuyên mục. Đăng 2 bài/ngày thì nghiên cứu web chạy 3,5 ngày/lần (hoặc sớm hơn khi hết ý tưởng).
 - **Thiết kế** (`lib/creative.js`, sharp + ffmpeg): bài thiếu ảnh thật có ảnh 1080×1350 theo màu thương hiệu
   (ảnh sản phẩm thật + chữ Claude viết); mỗi tuần dựng vài **reel hoạt cảnh** 1080×1920 ~14 giây từ ảnh sản phẩm.
   Ảnh/video thật trong kho luôn được ưu tiên, không bị thay.

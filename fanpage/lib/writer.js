@@ -172,16 +172,39 @@ function plan(slotDate = new Date(), force = {}) {
     if (force.media && force.media.length) c.media = force.media;
     return finalizeFormat(c);
   }
-  const v = videoCandidate(slotDate) || motionCandidate(slotDate);
-  if (v) return v;
+  const part = dayPart(slotDate);
+  // Reel/video để buổi tối (người xem rảnh, xem video lâu hơn); buổi sáng chỉ dùng khi không còn bài khác
+  const v = part !== 'sang' ? (videoCandidate(slotDate) || motionCandidate(slotDate)) : null;
+  if (v) return { ...v, part };
   const mix = mixStatus().pillars;
-  const order = Object.keys(PILLARS).sort((a, b) => (mix[b].target - mix[b].actual) - (mix[a].target - mix[a].actual));
+  // Điểm = phần còn thiếu so với tỷ lệ mục tiêu + mức hợp với khung giờ − trùng chuyên mục trong cùng ngày
+  const same = sameDayPillars(slotDate);
+  const score = p => (mix[p].target - mix[p].actual) + mix[p].target * ((DAYPART_FIT[part][p] || 1) - 1) - (same.has(p) ? 25 : 0);
+  const order = Object.keys(PILLARS).sort((a, b) => score(b) - score(a));
   for (const p of order) {
     if (!mix[p].target) continue;
     const c = candidateFor(p);
-    if (c) return finalizeFormat(c);
+    if (c) return { ...finalizeFormat(c), part };
   }
+  if (part === 'sang') { const v2 = videoCandidate(slotDate) || motionCandidate(slotDate); if (v2) return { ...v2, part }; }
   return null;
+}
+
+// Khung giờ trong ngày (giờ Việt Nam). Sáng: đọc nhanh trên đường đi làm → tin mới, mẹo ngắn.
+// Trưa: nghỉ ngơi → kiến thức, cộng đồng. Tối: thời gian rảnh, dễ ra quyết định mua → review, reel, ưu đãi, bài sâu.
+function dayPart(d) {
+  const h = Number(new Date(d).toLocaleString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', hour12: false }));
+  return h < 11 ? 'sang' : h < 17 ? 'trua' : 'toi';
+}
+const DAYPART_FIT = {
+  sang: { 'tin-tuc': 1.8, 'kien-thuc': 1.3, review: 0.4, 'cong-dong': 0.8, 'khuyen-mai': 0.3 },
+  trua: { 'kien-thuc': 1.3, 'cong-dong': 1.3, 'tin-tuc': 1.1, review: 0.9, 'khuyen-mai': 0.8 },
+  toi: { review: 1.5, 'khuyen-mai': 1.4, 'cong-dong': 1.2, 'kien-thuc': 1.0, 'tin-tuc': 0.6 },
+};
+const PART_LABEL = { sang: 'buổi sáng', trua: 'buổi trưa', toi: 'buổi tối' };
+function sameDayPillars(d) {
+  const x = new Date(d), s = new Date(x.getFullYear(), x.getMonth(), x.getDate()).toISOString(), e = new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1).toISOString();
+  return new Set(db.prepare(`SELECT pillar FROM posts WHERE status NOT IN ('rejected','failed') AND scheduled_at >= ? AND scheduled_at < ?`).all(s, e).map(r => r.pillar));
 }
 
 function finalizeFormat(c) {
@@ -289,6 +312,8 @@ function buildBrief(c) {
   const parts = [`LOẠI BÀI: ${PILLARS[c.pillar].label}. ${PILLAR_BRIEF[c.pillar]}`];
   if (c.topic && TOPIC_BRIEF[c.topic]) parts.push(`MẢNG ĐỀ TÀI: ${topics.TOPICS[c.topic].label}. ${TOPIC_BRIEF[c.topic]}`);
   parts.push(`ĐỊNH DẠNG: ${c.format === 'link' ? 'Bài chữ kèm link bài gốc của nguồn chính thống (Facebook hiện ảnh và tiêu đề của bài gốc bên dưới) — đừng mô tả ảnh' : c.motion ?'Caption cho Reel hoạt cảnh dựng từ ảnh sản phẩm — ngắn, 3–5 dòng. Phần overlay là chữ của từng cảnh trong reel' : c.format === 'reel' ? 'Caption cho Reel (video ngắn) — ngắn hơn, 3–5 dòng' : c.format === 'album' ? 'Bài nhiều ảnh' : c.format === 'photo' ? 'Bài 1 ảnh' : 'Bài chữ có link xem trước'}`);
+  if (c.part === 'sang') parts.push('KHUNG GIỜ: 8:30 sáng — người đọc lướt nhanh trên đường đi làm. Viết gọn hơn (4–6 dòng ngắn), một ý chính rõ ràng ngay câu đầu, câu hỏi cuối dễ trả lời. Không chào "buổi sáng" sáo rỗng.');
+  else if (c.part === 'toi') parts.push('KHUNG GIỜ: buổi tối — người đọc có thời gian, dễ cân nhắc mua. Có thể phân tích kỹ hơn và kêu gọi nhắn tin tư vấn rõ ràng.');
   let facts = '';
   if (c.product_slug) { const [k, s] = c.product_slug.split(':'); const f = catalog.factSheet(k, s); if (f) facts += f.text + '\n'; }
   if (c.article_slug) { const f = catalog.factSheet('article', c.article_slug); if (f) facts += f.text + '\n'; }
@@ -537,4 +562,4 @@ function qa(c, w) {
   return issues;
 }
 
-module.exports = { PILLARS, plan, write, qa, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode, parseJsonLoose, recentPosts };
+module.exports = { PILLARS, DAYPART_FIT, PART_LABEL, dayPart, plan, write, qa, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode, parseJsonLoose, recentPosts };
