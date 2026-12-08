@@ -70,8 +70,9 @@ Mọi trang storefront mới có `<html data-bbv-shell>`. Khi thấy thuộc tí
 │   └── storefront.js        # Giỏ hàng/checkout CŨ — đang tắt bằng cờ (giữ code)
 ├── vendor/                  # gsap.min.js, ScrollTrigger, SplitText, Flip, lenis (không phụ thuộc CDN)
 ├── images/ (products, banners, brand, optimized)
-├── fanpage/                 # App LOCAL (npm run fanpage → :24700, chỉ 127.0.0.1): Claude viết bài từ dữ liệu web + ảnh thật,
-│                            #   đăng page Facebook qua Graph API theo lịch. Token/DB/media ở fanpage/data (gitignore). Xem fanpage/README.md
+├── fanpage/                 # App LOCAL (npm run fanpage → :24700, chỉ 127.0.0.1): tự lái page Facebook — Claude Code trên máy
+│                            #   (Opus 5.5, effort medium, không cần API key) nghiên cứu web, viết bài, thiết kế ảnh/reel (sharp+ffmpeg),
+│                            #   tự duyệt qua kiểm tra, đăng qua Graph API, phân tích & tự chỉnh. Token/DB/media ở fanpage/data (gitignore). Xem fanpage/README.md
 ├── lichtap/                 # App lịch tập học viên (/lichtap) — dữ liệu lưu máy chủ qua /api/lichtap (cần đăng nhập admin)
 └── vandon/                  # Bản vận đơn độc lập cũ (localStorage), serve tại /vandon/
 ```

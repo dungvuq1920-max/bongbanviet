@@ -64,6 +64,28 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 CREATE INDEX IF NOT EXISTS posts_status ON posts(status, scheduled_at);
 
+-- Ý tưởng bài do Claude nghiên cứu trên web (tin tức, xu hướng) — có nguồn để kiểm chứng
+CREATE TABLE IF NOT EXISTS ideas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pillar TEXT NOT NULL,          -- tin-tuc | kien-thuc | review
+  title TEXT NOT NULL,
+  angle TEXT DEFAULT '',
+  facts TEXT DEFAULT '[]',       -- JSON [string] dữ kiện đã kiểm chứng
+  sources TEXT DEFAULT '[]',     -- JSON [{title,url}]
+  products TEXT DEFAULT '[]',    -- JSON [ref kind:slug] sản phẩm liên quan trong cửa hàng
+  status TEXT DEFAULT 'new',     -- new | used | dismissed
+  expires_at TEXT,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
+-- Báo cáo: nghiên cứu, phân tích hiệu quả, kiểm tra page
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,            -- research | analysis | audit
+  body TEXT,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   at TEXT DEFAULT (datetime('now')),
@@ -71,20 +93,26 @@ CREATE TABLE IF NOT EXISTS log (
 );
 `);
 
+// Nâng cấp bảng cũ
+for (const col of ['creative TEXT', 'idea_id INTEGER']) {
+  try { db.exec('ALTER TABLE posts ADD COLUMN ' + col); } catch { /* đã có */ }
+}
+
 const DEFAULTS = {
   page_id: '', page_token: '', graph_version: 'v24.0',
   page_name: '', page_picture: '', page_link: '',
   app_id: '', app_secret: '',     // ứng dụng Facebook — để đổi token sang dài hạn và kiểm tra hạn token
-  anthropic_key: '', claude_model: 'claude-opus-5-5',
+  anthropic_key: '', claude_model: 'claude-opus-5-5', claude_effort: 'medium', // low | medium | high
   writer_engine: 'auto',          // auto | claude-code (tài khoản Claude trên máy, không cần API key) | api
   claude_cli_path: '',            // để trống = tự tìm claude trong ~/.local/bin
+  ffmpeg_path: '',                // để trống = dùng ffmpeg trong PATH (dựng reel)
   site_url: 'https://bongbanviet.com',
   post_times: '19:30',            // giờ đăng mỗi ngày, cách nhau bằng dấu phẩy
   post_days: '1,2,3,4,5,6,0',     // 0 = Chủ nhật
   lead_days: '3',                 // chuẩn bị bài trước bao nhiêu ngày
   max_per_day: '2',
   reels_per_week: '3',
-  mix_kien_thuc: '40', mix_review: '30', mix_cong_dong: '20', mix_khuyen_mai: '10',
+  mix_kien_thuc: '35', mix_review: '30', mix_tin_tuc: '15', mix_cong_dong: '10', mix_khuyen_mai: '10',
   auto_generate: '1',
   auto_approve: '0',
   paused: '1',                    // mặc định TẠM DỪNG đăng cho tới khi bạn bật
@@ -92,6 +120,15 @@ const DEFAULTS = {
   base_hashtags: '#bongbanviet #bongban',
   promo_text: '',                 // khuyến mãi đang chạy — trống = không viết bài khuyến mãi
   extra_rules: '',
+  // Tự lái: Claude tự nghiên cứu → viết → thiết kế ảnh/reel → duyệt → đăng → phân tích → điều chỉnh
+  autopilot: '0',
+  auto_research: '1',             // mỗi tuần tìm tin tức/xu hướng bóng bàn trên web
+  research_focus: '',             // chủ đề muốn ưu tiên khi nghiên cứu
+  auto_creative: '1',             // tự thiết kế ảnh thương hiệu + reel hoạt cảnh khi bài thiếu ảnh/video
+  motion_reels_per_week: '2',     // số reel hoạt cảnh tự dựng mỗi tuần (từ ảnh sản phẩm)
+  auto_optimize: '1',             // mỗi tuần phân tích số liệu và tự chỉnh tỷ lệ chủ đề/giờ đăng
+  last_research_at: '', last_analysis_at: '',
+  insight_notes: '',              // bài học rút ra từ số liệu, đưa vào brief cho người viết
 };
 const getStmt = db.prepare('SELECT value FROM settings WHERE key = ?');
 const setStmt = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');

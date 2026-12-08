@@ -3,6 +3,8 @@ const { db, get, log } = require('./db');
 const writer = require('./writer');
 const fb = require('./facebook');
 const catalog = require('./catalog');
+const creative = require('./creative');
+const brain = require('./brain');
 
 const GRACE_MS = 6 * 3600e3;   // máy tắt quá 6 tiếng thì dời bài sang khung kế tiếp thay vì đăng muộn
 let busy = false;
@@ -45,12 +47,45 @@ async function createPost({ slot, force } = {}) {
   const c = writer.plan(at, force || {});
   if (!c) throw new Error('Chưa đủ dữ liệu để viết bài mới: hãy thêm ảnh/video thật vào Kho media hoặc đồng bộ dữ liệu web');
   const w = await writer.write(c);
-  const status = get('auto_approve') === '1' && !force ? 'approved' : 'draft';
-  const info = db.prepare(`INSERT INTO posts (pillar, format, status, title, message, link, product_slug, article_slug, media, scheduled_at, writer)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(c.pillar, c.format, status, w.title, w.message, w.link, c.product_slug || '', c.article_slug || '',
-    JSON.stringify(c.media || []), at.toISOString(), w.writer);
-  log('info', `Đã viết bài #${info.lastInsertRowid} (${writer.PILLARS[c.pillar].label}, ${c.format}) cho ${at.toLocaleString('vi-VN')} — ${status === 'approved' ? 'tự duyệt' : 'chờ duyệt'}`);
+  // Thiết kế ảnh / dựng reel khi bài thiếu ảnh thật
+  let cr = null;
+  try { cr = await creative.forPost(c, w.overlay); } catch (e) { log('warn', 'Thiết kế ảnh lỗi: ' + e.message); }
+  if (cr) { c.media = cr.media; c.format = cr.format; }
+  else if (c.motion) { c.format = (c.media || []).length ? 'photo' : 'text'; }
+  const issues = writer.qa(c, w);
+  const auto = (get('auto_approve') === '1' || get('autopilot') === '1') && !force;
+  const status = auto && !issues.length ? 'approved' : 'draft';
+  const info = db.prepare(`INSERT INTO posts (pillar, format, status, title, message, link, product_slug, article_slug, media, scheduled_at, writer, creative, idea_id, error)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(c.pillar, c.format, status, w.title, w.message, w.link, c.product_slug || '', c.article_slug || '',
+    JSON.stringify(c.media || []), at.toISOString(), w.writer, JSON.stringify(cr ? cr.creative : { kind: 'none', overlay: w.overlay }), c.idea_id || null,
+    auto && issues.length ? 'Chưa tự duyệt: ' + issues.join('; ') : null);
+  if (c.idea_id) db.prepare(`UPDATE ideas SET status='used' WHERE id=?`).run(c.idea_id);
+  log(auto && issues.length ? 'warn' : 'info', `Đã viết bài #${info.lastInsertRowid} (${writer.PILLARS[c.pillar].label}, ${FMT[c.format] || c.format}${cr ? ', ' + (cr.creative.kind === 'reel' ? 'reel hoạt cảnh' : 'ảnh thiết kế') : ''}) cho ${at.toLocaleString('vi-VN')} — `
+    + (status === 'approved' ? 'tự duyệt' : auto ? 'giữ lại chờ duyệt: ' + issues.join('; ') : 'chờ duyệt'));
   return info.lastInsertRowid;
+}
+
+const FMT = { photo: 'ảnh', album: 'album', reel: 'reel', video: 'video', text: 'chữ' };
+
+// Tạo lại / tạo mới ảnh thiết kế hoặc reel cho bài có sẵn
+async function redesign(id, kind) {
+  const p = db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
+  if (!p) throw new Error('Không tìm thấy bài');
+  const cr0 = p.creative ? JSON.parse(p.creative) : {};
+  const ov = { headline: p.title, sub: '', points: [], ...(cr0.overlay || {}) };
+  if (!ov.points || !ov.points.length) {
+    // Bài cũ chưa có chữ cho ảnh: rút các câu ngắn trong nội dung làm ý chính
+    ov.points = String(p.message || '').split(/\n|(?<=[.!])\s+/).map(x => x.replace(/^[•\-\s]+/, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim())
+      .filter(x => x.length >= 14 && x.length <= 60 && !x.startsWith('#') && !/\?$/.test(x)).slice(0, 3);
+  }
+  const old = JSON.parse(p.media || '[]');
+  const c = { pillar: p.pillar, product_slug: p.product_slug, article_slug: p.article_slug, idea_id: p.idea_id,
+    media: old.filter(m => !(m.type === 'media' && (db.prepare('SELECT source FROM media WHERE id=?').get(m.id) || {}).source === 'design')) };
+  const mid = kind === 'reel' ? await creative.makeReel({ ...c, motion: true }, ov) : await creative.makeImage(c, ov);
+  const media = [{ type: 'media', id: mid }];
+  const format = kind === 'reel' ? 'reel' : 'photo';
+  db.prepare(`UPDATE posts SET media=?, format=?, creative=?, updated_at=datetime('now') WHERE id=?`).run(JSON.stringify(media), format, JSON.stringify({ kind, overlay: ov }), id);
+  log('info', `Bài #${id}: đã ${kind === 'reel' ? 'dựng reel hoạt cảnh' : 'thiết kế ảnh'} mới`);
 }
 
 async function rewrite(id) {
@@ -58,9 +93,12 @@ async function rewrite(id) {
   if (!p) throw new Error('Không tìm thấy bài');
   const c = { pillar: p.pillar, format: p.format, product_slug: p.product_slug, article_slug: p.article_slug, media: JSON.parse(p.media || '[]'),
     link: p.product_slug ? (catalog.item(...p.product_slug.split(':')) || {}).url : p.article_slug ? (catalog.item('article', p.article_slug) || {}).url : p.pillar === 'khuyen-mai' ? '/' : '' };
+  c.idea_id = p.idea_id;
   const w = await writer.write(c);
-  db.prepare(`UPDATE posts SET title=?, message=?, link=?, writer=?, status=CASE WHEN status='failed' THEN 'draft' ELSE status END, updated_at=datetime('now') WHERE id=?`)
-    .run(w.title, w.message, w.link, w.writer, id);
+  const cr0 = p.creative ? JSON.parse(p.creative) : {};
+  db.prepare(`UPDATE posts SET title=?, message=?, link=?, writer=?, creative=?, status=CASE WHEN status='failed' THEN 'draft' ELSE status END, updated_at=datetime('now') WHERE id=?`)
+    .run(w.title, w.message, w.link, w.writer, JSON.stringify({ ...cr0, overlay: w.overlay }), id);
+  if (cr0.kind === 'image' || cr0.kind === 'reel') await redesign(id, cr0.kind).catch(e => log('warn', `Bài #${id}: thiết kế lại lỗi (${e.message})`));
 }
 
 async function publishPost(id) {
@@ -124,7 +162,7 @@ async function tick() {
     }
     // 3. Chuẩn bị bài cho các khung sắp tới (mỗi lượt tối đa 1 bài để tiết kiệm)
     // Chỉ tự viết khi có Claude (Claude Code trên máy hoặc API key) — bài theo mẫu chỉ dùng khi bạn bấm tay "Viết bài mới"
-    if (get('auto_generate') === '1' && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
+    if ((get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
       const lead = Math.min(14, Math.max(1, Number(get('lead_days')) || 3));
       for (const at of slotsAhead(lead)) {
         if (postAtSlot(at) || countOnDay(at) >= (Number(get('max_per_day')) || 2)) continue;
@@ -132,7 +170,9 @@ async function tick() {
         break;
       }
     }
-    // 4. Số liệu mỗi 3 giờ
+    // 4. Nghiên cứu (mỗi tuần) và phân tích (mỗi tuần khi tự lái) — chạy nền, không chặn đăng bài
+    brain.autoTick().catch(() => {});
+    // 5. Số liệu mỗi 3 giờ
     if (get('page_token') && Date.now() - lastMetrics > 3 * 3600e3) {
       lastMetrics = Date.now();
       await refreshMetrics().catch(() => {});
@@ -145,4 +185,4 @@ function start() {
   setInterval(tick, 60e3);
 }
 
-module.exports = { start, tick, createPost, rewrite, publishPost, refreshMetrics, slotsAhead, nextFreeSlot };
+module.exports = { start, tick, createPost, rewrite, redesign, publishPost, refreshMetrics, slotsAhead, nextFreeSlot };

@@ -57,7 +57,7 @@ async function raw(url, params = {}) {
 }
 
 const NEED_SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts'];
-const NICE_SCOPES = ['read_insights', 'publish_video', 'pages_read_user_content'];
+const NICE_SCOPES = ['read_insights', 'publish_video', 'pages_read_user_content', 'pages_manage_metadata'];
 
 // Từ token người dùng (Graph API Explorer) → đổi sang dài hạn nếu có App ID/Secret → danh sách page kèm Page token
 async function listPages(userToken) {
@@ -261,4 +261,28 @@ async function metrics(post) {
   return out;
 }
 
-module.exports = { check, publish, metrics, listPages };
+// Thông tin page để kiểm tra/tối ưu (trường nào không có quyền thì bỏ qua)
+async function pageInfo() {
+  const { pageId } = creds();
+  const base = 'id,name,username,link,category,fan_count,followers_count,picture{url},cover{source}';
+  const extra = ['about', 'description', 'website', 'phone', 'emails', 'single_line_address', 'hours', 'overall_star_rating', 'rating_count', 'is_verified', 'instagram_business_account'];
+  let info;
+  try { info = await call(G(pageId), { params: { fields: base + ',' + extra.join(',') } }); }
+  catch { info = await call(G(pageId), { params: { fields: base } }); for (const f of extra) { try { Object.assign(info, await call(G(pageId), { params: { fields: f } })); } catch { /* không có quyền */ } } }
+  try {
+    const posts = await call(G(`${pageId}/posts`), { params: { fields: 'created_time', limit: '50', since: String(Math.floor(Date.now() / 1000) - 30 * 86400) } });
+    info.posts_last_30_days = (posts.data || []).length;
+  } catch { /* bỏ qua */ }
+  info.picture = info.picture?.data?.url || ''; info.cover = info.cover?.source || '';
+  return info;
+}
+async function updatePage(field, value) {
+  const { pageId } = creds();
+  try { return await call(G(pageId), { method: 'POST', params: { [field]: value } }); }
+  catch (e) {
+    if (e.fb && [200, 10, 3].includes(e.fb.code)) e.message = 'Token chưa có quyền sửa thông tin page (cần pages_manage_metadata). Lấy token mới có tích quyền này rồi kết nối lại. Chi tiết: ' + e.message;
+    throw e;
+  }
+}
+
+module.exports = { check, publish, metrics, listPages, localFile, pageInfo, updatePage };

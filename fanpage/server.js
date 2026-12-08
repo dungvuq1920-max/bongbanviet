@@ -13,6 +13,11 @@ const catalog = require('./lib/catalog');
 const writer = require('./lib/writer');
 const fb = require('./lib/facebook');
 const scheduler = require('./lib/scheduler');
+const brain = require('./lib/brain');
+const creative = require('./lib/creative');
+const os = require('os');
+let HAS_FFMPEG = false;
+creative.hasFfmpeg().then(v => { HAS_FFMPEG = v; });
 
 const PORT = Number(process.env.FANPAGE_PORT) || 24700;
 const APP_TOKEN = crypto.randomBytes(18).toString('hex'); // chống trang web lạ gọi API localhost
@@ -40,6 +45,7 @@ const wrap = fn => (req, res) => Promise.resolve(fn(req, res)).catch(e => {
 });
 
 // ---------- Trạng thái & cài đặt ----------
+const STARTUP_FILE = path.join(process.env.APPDATA || os.homedir(), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'BBV-Fanpage.vbs');
 const tail = v => (v ? '••••' + String(v).slice(-4) : '');
 function publicSettings() {
   const s = all();
@@ -47,6 +53,8 @@ function publicSettings() {
   s.env_anthropic = !!process.env.ANTHROPIC_API_KEY;
   s.engine = writer.engine();
   s.cli_path = writer.claudeBin();
+  s.has_ffmpeg = HAS_FFMPEG;
+  s.autostart = fs.existsSync(STARTUP_FILE);
   return s;
 }
 app.get('/api/state', wrap(async (req, res) => {
@@ -73,7 +81,13 @@ app.put('/api/settings', wrap(async (req, res) => {
   if (body.clear_page_token) { for (const k of ['page_token', 'page_name', 'page_picture', 'page_link']) set(k, ''); set('paused', '1'); }
   if (body.clear_anthropic_key) set('anthropic_key', '');
   if (body.clear_app_secret) set('app_secret', '');
-  log('info', 'Đã lưu cài đặt' + (body.paused === '0' || body.paused === false ? ' — BẬT tự đăng' : body.paused === '1' || body.paused === true ? ' — tạm dừng tự đăng' : ''));
+  // Bật tự lái = bật cả chuỗi: tự viết, tự thiết kế, tự nghiên cứu, tự tối ưu, tự duyệt (qua kiểm tra) và tự đăng (nếu đã kết nối page)
+  const ap = body.autopilot === '1' || body.autopilot === true ? 1 : body.autopilot === '0' || body.autopilot === false ? 0 : -1;
+  if (ap === 1) {
+    for (const k of ['auto_generate', 'auto_creative', 'auto_research', 'auto_optimize']) set(k, '1');
+    if (get('page_id') && get('page_token')) set('paused', '0');
+  }
+  log('info', (ap === 1 ? 'BẬT chế độ tự lái hoàn toàn. ' : ap === 0 ? 'Tắt chế độ tự lái. ' : '') + 'Đã lưu cài đặt' + (body.paused === '0' || body.paused === false ? ' — BẬT tự đăng' : body.paused === '1' || body.paused === true ? ' — tạm dừng tự đăng' : ''));
   res.json({ ok: true, settings: publicSettings() });
 }));
 app.post('/api/fb/check', wrap(async (req, res) => res.json(await fb.check())));
@@ -91,6 +105,7 @@ app.post('/api/fb/connect', wrap(async (req, res) => {
   set('page_id', p.id); set('page_token', p.token);
   set('page_name', p.name); set('page_picture', p.picture); set('page_link', p.link);
   pendingPages.clear();
+  if (get('autopilot') === '1') set('paused', '0'); // đang tự lái thì bắt đầu đăng ngay khi có page
   log('info', `Đã kết nối page "${p.name}"`);
   res.json(await fb.check());
 }));
@@ -110,6 +125,84 @@ app.post('/api/claude/test', wrap(async (req, res) => {
   const client = new Client({ apiKey: get('anthropic_key'), timeout: 30000, maxRetries: 0 });
   const r = await client.messages.create({ model: get('claude_model'), max_tokens: 30, messages: [{ role: 'user', content: 'Trả lời đúng một chữ: OK' }] });
   res.json({ ok: true, model: r.model });
+}));
+
+// ---------- Tự lái: nghiên cứu, phân tích, ý tưởng ----------
+app.get('/api/autopilot', wrap(async (req, res) => {
+  const now = new Date().toISOString();
+  const ideas = db.prepare(`SELECT i.*, (SELECT id FROM posts WHERE idea_id = i.id ORDER BY id DESC LIMIT 1) post_id FROM ideas i
+    WHERE i.status != 'dismissed' OR i.created_at >= datetime('now','-14 days') ORDER BY i.id DESC LIMIT 60`).all()
+    .map(i => ({ ...i, facts: JSON.parse(i.facts || '[]'), sources: JSON.parse(i.sources || '[]'),
+      products: JSON.parse(i.products || '[]').map(ref => { const it = catalog.item(...String(ref).split(':')); return it ? { ref, name: it.name, price: it.price } : null; }).filter(Boolean),
+      expired: !!(i.expires_at && i.expires_at < now) }));
+  const week = new Date(Date.now() - 7 * 864e5).toISOString();
+  const n = sql => db.prepare(sql).get(week).n;
+  res.json({
+    busy: brain.busy(),
+    research: brain.lastReport('research'), analysis: brain.lastReport('analysis'),
+    ideas,
+    week: {
+      written: n(`SELECT COUNT(*) n FROM posts WHERE created_at >= ?`),
+      designed: n(`SELECT COUNT(*) n FROM posts WHERE created_at >= ? AND creative LIKE '%"kind":"image"%'`),
+      reels: n(`SELECT COUNT(*) n FROM posts WHERE created_at >= ? AND creative LIKE '%"kind":"reel"%'`),
+      published: n(`SELECT COUNT(*) n FROM posts WHERE status='published' AND published_at >= ?`),
+      held: db.prepare(`SELECT COUNT(*) n FROM posts WHERE status='draft' AND error LIKE 'Chưa tự duyệt%'`).get().n,
+    },
+  });
+}));
+app.post('/api/brain/:kind(research|analyze)', wrap(async (req, res) => {
+  if (brain.busy()) throw Object.assign(new Error('Đang chạy một việc khác, đợi xong đã'), { status: 409 });
+  const kind = req.params.kind === 'research' ? 'research' : 'analysis';
+  brain.runNow(kind).catch(e => log('error', (kind === 'research' ? 'Nghiên cứu' : 'Phân tích') + ' lỗi: ' + e.message));
+  res.json({ started: kind });
+}));
+app.post('/api/ideas/:id/:action(dismiss|restore|write)', wrap(async (req, res) => {
+  const id = Number(req.params.id);
+  if (req.params.action === 'write') {
+    const pid = await scheduler.createPost({ force: { idea_id: id } });
+    return res.json(hydrate(db.prepare('SELECT * FROM posts WHERE id = ?').get(pid)));
+  }
+  db.prepare('UPDATE ideas SET status=? WHERE id=?').run(req.params.action === 'dismiss' ? 'dismissed' : 'new', id);
+  res.json({ ok: true });
+}));
+
+// ---------- Tối ưu page ----------
+app.get('/api/page/audit', wrap(async (req, res) => res.json(brain.lastReport('audit'))));
+app.post('/api/page/audit', wrap(async (req, res) => {
+  const info = await fb.pageInfo();
+  await brain.audit(info);
+  res.json({ ...brain.lastReport('audit'), info });
+}));
+app.post('/api/page/update', wrap(async (req, res) => {
+  const { field, value } = req.body || {};
+  if (!brain.EDITABLE[field]) throw Object.assign(new Error('Trường này không sửa được qua API'), { status: 400 });
+  await fb.updatePage(field, String(value || '').slice(0, 5000));
+  log('info', `Đã cập nhật "${brain.EDITABLE[field]}" của page`);
+  res.json({ ok: true });
+}));
+app.get('/api/page/cover.jpg', wrap(async (req, res) => {
+  res.set('Content-Disposition', 'attachment; filename="anh-bia-bong-ban-viet.jpg"').type('jpg').send(await creative.coverImage());
+}));
+
+// ---------- Tự chạy khi mở máy (Windows): file .vbs trong thư mục Startup, chạy ẩn ----------
+app.post('/api/system/autostart', wrap(async (req, res) => {
+  if (process.platform !== 'win32') throw Object.assign(new Error('Chỉ hỗ trợ Windows'), { status: 400 });
+  if ((req.body || {}).enable) {
+    const q = s => '""' + s + '""';
+    const vbs = [
+      "' BONG BAN VIET - tu mo app fanpage khi dang nhap Windows (chay an)",
+      'Set sh = CreateObject("WScript.Shell")',
+      `sh.CurrentDirectory = "${path.join(__dirname, '..')}"`,
+      `sh.Run "${q(process.execPath)} ${q(path.join(__dirname, 'server.js'))}", 0, False`,
+    ].join('\r\n') + '\r\n';
+    fs.mkdirSync(path.dirname(STARTUP_FILE), { recursive: true });
+    fs.writeFileSync(STARTUP_FILE, vbs, 'utf8');
+    log('info', 'Bật tự chạy app khi mở máy');
+  } else {
+    fs.rmSync(STARTUP_FILE, { force: true });
+    log('info', 'Tắt tự chạy app khi mở máy');
+  }
+  res.json({ ok: true, settings: publicSettings() });
 }));
 
 // ---------- Dữ liệu web ----------
@@ -180,7 +273,9 @@ function hydrate(p) {
   let subject = null;
   if (p.product_slug) { const [k, s] = p.product_slug.split(':'); const it = catalog.item(k, s); if (it) subject = { kind: k, name: it.name, price: it.price, url: catalog.absUrl(it.url) }; }
   if (p.article_slug) { const it = catalog.item('article', p.article_slug); if (it) subject = { kind: 'article', name: it.name, url: catalog.absUrl(it.url) }; }
-  return { ...p, media, subject, metrics: p.metrics ? JSON.parse(p.metrics) : null };
+  let idea = null;
+  if (p.idea_id) { const i = db.prepare('SELECT id, title, sources FROM ideas WHERE id = ?').get(p.idea_id); if (i) idea = { id: i.id, title: i.title, sources: JSON.parse(i.sources || '[]') }; }
+  return { ...p, media, subject, idea, creative: p.creative ? JSON.parse(p.creative) : null, metrics: p.metrics ? JSON.parse(p.metrics) : null };
 }
 app.get('/api/posts', wrap(async (req, res) => {
   const st = String(req.query.status || '');
@@ -247,11 +342,22 @@ app.delete('/api/posts/:id', wrap(async (req, res) => {
   db.prepare('DELETE FROM posts WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
 }));
+app.post('/api/posts/:id/redesign', wrap(async (req, res) => {
+  const p = db.prepare('SELECT status FROM posts WHERE id = ?').get(req.params.id);
+  if (!p) throw Object.assign(new Error('Không tìm thấy bài'), { status: 404 });
+  if (p.status === 'published' || p.status === 'publishing') throw Object.assign(new Error('Bài đã đăng'), { status: 409 });
+  await scheduler.redesign(Number(req.params.id), (req.body || {}).kind === 'reel' ? 'reel' : 'image');
+  res.json(hydrate(db.prepare('SELECT * FROM posts WHERE id = ?').get(req.params.id)));
+}));
 app.post('/api/metrics/refresh', wrap(async (req, res) => res.json({ updated: await scheduler.refreshMetrics(60) })));
 app.post('/api/tick', wrap(async (req, res) => { await scheduler.tick(); res.json({ ok: true }); }));
 
-app.listen(PORT, '127.0.0.1', () => {
+const server = app.listen(PORT, '127.0.0.1', () => {
   console.log(`Fanpage app: http://localhost:${PORT}`);
   log('info', 'Khởi động app fanpage');
   scheduler.start();
+});
+server.on('error', e => {
+  if (e.code === 'EADDRINUSE') { console.log(`App fanpage đã chạy sẵn — mở http://localhost:${PORT}`); process.exit(0); }
+  throw e;
 });

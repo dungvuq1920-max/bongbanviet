@@ -5,6 +5,7 @@ const catalog = require('./catalog');
 const PILLARS = {
   'kien-thuc': { label: 'Kiến thức & tư vấn', key: 'mix_kien_thuc' },
   review: { label: 'Review sản phẩm', key: 'mix_review' },
+  'tin-tuc': { label: 'Tin tức & xu hướng', key: 'mix_tin_tuc' },
   'cong-dong': { label: 'Cộng đồng', key: 'mix_cong_dong' },
   'khuyen-mai': { label: 'Khuyến mãi', key: 'mix_khuyen_mai' },
 };
@@ -57,8 +58,10 @@ function candidateFor(pillar) {
     const media = real.length ? real.map(m => ({ type: 'media', id: m.id })) : [{ type: 'web', url: catalog.absUrl(p.image) }];
     return { pillar, product_slug: ref, media, link: p.url };
   }
+  if (pillar === 'tin-tuc') return ideaCandidate(['tin-tuc']);
   if (pillar === 'kien-thuc') {
     const arts = db.prepare(`SELECT * FROM catalog WHERE kind = 'article'`).all().filter(a => !usedSince('article_slug', a.slug, 120));
+    if (!arts.length || Math.random() < 0.3) { const ic = ideaCandidate(['kien-thuc']); if (ic) return ic; }
     if (!arts.length) return null;
     const a = pick(arts);
     const m = unusedMedia(`kind = 'image' AND topic = 'kien-thuc'`)[0];
@@ -83,6 +86,32 @@ function candidateFor(pillar) {
   return null;
 }
 
+// Ý tưởng Claude đã nghiên cứu trên web (còn hạn, chưa dùng)
+function ideaCandidate(pillars) {
+  const idea = db.prepare(`SELECT * FROM ideas WHERE status = 'new' AND pillar IN (${pillars.map(() => '?').join(',')})
+    AND (expires_at IS NULL OR expires_at > ?) ORDER BY created_at LIMIT 1`).get(...pillars, new Date().toISOString());
+  if (!idea) return null;
+  const prods = JSON.parse(idea.products || '[]').filter(ref => { const [k, sl] = String(ref).split(':'); return catalog.item(k, sl); });
+  const ref = prods[0] || '';
+  const it = ref ? catalog.item(...ref.split(':')) : null;
+  return { pillar: idea.pillar, idea_id: idea.id, product_slug: ref, media: it && it.image ? [{ type: 'web', url: catalog.absUrl(it.image) }] : [], link: it ? it.url : '' };
+}
+
+function weekCount(slotDate, where) {
+  const ws = weekStart(slotDate), we = new Date(ws.getTime() + 7 * 864e5);
+  return db.prepare(`SELECT COUNT(*) n FROM posts WHERE ${where} AND status != 'rejected' AND scheduled_at >= ? AND scheduled_at < ?`).get(ws.toISOString(), we.toISOString()).n;
+}
+
+// Reel hoạt cảnh dựng từ ảnh sản phẩm (khi chưa có video thật) — chỉ khi bật tự thiết kế
+function motionCandidate(slotDate) {
+  if (get('auto_creative') !== '1') return null;
+  const target = Number(get('motion_reels_per_week')) || 0;
+  if (!target || weekCount(slotDate, `format = 'reel' AND creative LIKE '%"reel"%'`) >= target) return null;
+  const c = candidateFor('review');
+  if (!c) return null;
+  return { ...c, format: 'reel', motion: true };
+}
+
 function videoCandidate(slotDate) {
   const target = Number(get('reels_per_week')) || 0;
   if (!target) return null;
@@ -98,6 +127,13 @@ function videoCandidate(slotDate) {
 }
 
 function plan(slotDate = new Date(), force = {}) {
+  if (force.idea_id) {
+    const r = db.prepare('SELECT * FROM ideas WHERE id = ?').get(force.idea_id);
+    if (!r) return null;
+    const prods = JSON.parse(r.products || '[]').filter(ref => catalog.item(...String(ref).split(':')));
+    const it = prods[0] ? catalog.item(...prods[0].split(':')) : null;
+    return finalizeFormat({ pillar: r.pillar, idea_id: r.id, product_slug: prods[0] || '', media: it && it.image ? [{ type: 'web', url: catalog.absUrl(it.image) }] : [], link: it ? it.url : '' });
+  }
   if (force.pillar || force.product_slug || force.article_slug || (force.media && force.media.length)) {
     const c = force.pillar ? (candidateFor(force.pillar) || { pillar: force.pillar, media: [] }) : { pillar: 'review', media: [] };
     if (force.product_slug) {
@@ -114,7 +150,7 @@ function plan(slotDate = new Date(), force = {}) {
     if (force.media && force.media.length) c.media = force.media;
     return finalizeFormat(c);
   }
-  const v = videoCandidate(slotDate);
+  const v = videoCandidate(slotDate) || motionCandidate(slotDate);
   if (v) return v;
   const mix = mixStatus().pillars;
   const order = Object.keys(PILLARS).sort((a, b) => (mix[b].target - mix[b].actual) - (mix[a].target - mix[a].actual));
@@ -150,9 +186,11 @@ Quy tắc bắt buộc:
 - Không hứa hẹn tuyệt đối ("tốt nhất", "số 1", "rẻ nhất") và không so sánh hạ thấp cửa hàng khác.`;
 
 const PILLAR_BRIEF = {
+  // (overlay: chữ in lên ảnh thiết kế — luôn viết kèm, app tự dùng khi cần)
   review: 'Bài review/giới thiệu một sản phẩm thật đang bán. Nêu nó hợp với ai, lối chơi nào, 2–3 điểm đáng chú ý lấy từ dữ liệu, giá, và mời nhắn Zalo/inbox để được tư vấn chọn đúng.',
   'kien-thuc': 'Bài kiến thức/tư vấn dựa trên bài viết trên website. Rút ra 1 ý chính hữu ích, giải thích ngắn gọn dễ áp dụng, mời đọc bài đầy đủ trên web.',
   'cong-dong': 'Bài cộng đồng dựa trên ảnh/video thật tại cửa hàng hoặc sân chơi. Chỉ kể đúng những gì có trong ghi chú ảnh; không có ghi chú thì viết về không khí chơi bóng/cửa hàng một cách chung chung, không bịa người hay sự kiện.',
+  'tin-tuc': 'Bài tin tức/xu hướng bóng bàn dựa trên phần NGHIÊN CỨU (đã có nguồn). Tóm tắt điều đáng chú ý, vì sao người chơi phong trào nên quan tâm, liên hệ tự nhiên tới dụng cụ/lối chơi nếu hợp lý (không ép bán). Nhắc tên nguồn (ví dụ "theo WTT") khi nêu số liệu, kết quả.',
   'khuyen-mai': 'Bài khuyến mãi thẳng. Chỉ nói đúng nội dung khuyến mãi được cung cấp, rõ điều kiện và thời hạn nếu có, kêu gọi nhắn tin.',
 };
 
@@ -162,8 +200,19 @@ const SCHEMA = {
     title: { type: 'string', description: 'Tiêu đề nội bộ ngắn để quản lý, tối đa 60 ký tự' },
     message: { type: 'string', description: 'Nội dung bài đăng, không có hashtag và link' },
     hashtags: { type: 'array', items: { type: 'string' } },
+    overlay: {
+      type: 'object',
+      description: 'Chữ in lên ảnh/reel thiết kế. Ngắn, mạnh, tiếng Việt có dấu, không emoji.',
+      properties: {
+        headline: { type: 'string', description: 'Tiêu đề lớn trên ảnh, tối đa 42 ký tự' },
+        sub: { type: 'string', description: 'Dòng phụ, tối đa 60 ký tự' },
+        points: { type: 'array', items: { type: 'string' }, description: '3 ý ngắn, mỗi ý tối đa 48 ký tự, lấy từ dữ liệu' },
+      },
+      required: ['headline', 'sub', 'points'],
+      additionalProperties: false,
+    },
   },
-  required: ['title', 'message', 'hashtags'],
+  required: ['title', 'message', 'hashtags', 'overlay'],
   additionalProperties: false,
 };
 
@@ -180,16 +229,30 @@ function mediaNotes(media) {
 
 function buildBrief(c) {
   const parts = [`LOẠI BÀI: ${PILLARS[c.pillar].label}. ${PILLAR_BRIEF[c.pillar]}`];
-  parts.push(`ĐỊNH DẠNG: ${c.format === 'reel' ? 'Caption cho Reel (video ngắn) — ngắn hơn, 3–5 dòng' : c.format === 'album' ? 'Bài nhiều ảnh' : c.format === 'photo' ? 'Bài 1 ảnh' : 'Bài chữ có link xem trước'}`);
+  parts.push(`ĐỊNH DẠNG: ${c.motion ? 'Caption cho Reel hoạt cảnh dựng từ ảnh sản phẩm — ngắn, 3–5 dòng. Phần overlay là chữ của từng cảnh trong reel' : c.format === 'reel' ? 'Caption cho Reel (video ngắn) — ngắn hơn, 3–5 dòng' : c.format === 'album' ? 'Bài nhiều ảnh' : c.format === 'photo' ? 'Bài 1 ảnh' : 'Bài chữ có link xem trước'}`);
   let facts = '';
   if (c.product_slug) { const [k, s] = c.product_slug.split(':'); const f = catalog.factSheet(k, s); if (f) facts += f.text + '\n'; }
   if (c.article_slug) { const f = catalog.factSheet('article', c.article_slug); if (f) facts += f.text + '\n'; }
   if (c.pillar === 'khuyen-mai') facts += `Khuyến mãi đang chạy: ${get('promo_text')}\n`;
+  if (c.idea_id) {
+    const idea = db.prepare('SELECT * FROM ideas WHERE id = ?').get(c.idea_id);
+    if (idea) {
+      facts += `NGHIÊN CỨU (Claude đã tìm trên web, chỉ dùng các dữ kiện này):\nChủ đề: ${idea.title}\nGóc viết: ${idea.angle}\n`
+        + JSON.parse(idea.facts || '[]').map(f => '- ' + f).join('\n') + '\nNguồn: ' + JSON.parse(idea.sources || '[]').map(x => x.title || x.url).join('; ') + '\n';
+    }
+  }
   const mn = mediaNotes(c.media);
   if (mn) facts += `Ảnh/video đi kèm:\n${mn}\n`;
   parts.push(`DỮ LIỆU:\n${facts || '(không có dữ liệu cụ thể — viết chung, không bịa)'}`);
+  // Nói đúng link kèm bài dẫn tới đâu (tránh mời "đọc bài" khi link là trang sản phẩm)
+  const lk = c.article_slug ? 'bài viết trên website (có thể mời đọc bài đầy đủ)'
+    : c.product_slug ? 'trang sản phẩm trên website (mời xem giá/chi tiết, KHÔNG nói là bài viết)'
+      : c.link ? 'trang chủ website' : 'không có link — đừng nhắc "link" hay "xem trên website"';
+  parts.push(`LINK KÈM BÀI: ${lk}.`);
   const recent = recentPosts(10).map(p => (p.message || '').split('\n')[0]).filter(Boolean);
   if (recent.length) parts.push(`Các câu mở đầu gần đây (đừng lặp lại kiểu mở bài này):\n${recent.map(r => '- ' + r.slice(0, 120)).join('\n')}`);
+  const notes = get('insight_notes').trim();
+  if (notes) parts.push(`BÀI HỌC TỪ SỐ LIỆU PAGE (áp dụng nếu hợp):\n${notes}`);
   const extra = get('extra_rules').trim();
   if (extra) parts.push(`YÊU CẦU THÊM CỦA CỬA HÀNG:\n${extra}`);
   return parts.join('\n\n');
@@ -213,11 +276,11 @@ async function callClaude(brief) {
   };
   let res;
   try {
-    res = await client.messages.create({ ...params, output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } } });
+    res = await client.messages.create({ ...params, output_config: { effort: get('claude_effort') || 'medium', format: { type: 'json_schema', schema: SCHEMA } } });
   } catch (e) {
     if (e && e.status === 400) {
       // Model/API không hỗ trợ structured output → yêu cầu JSON bằng lời
-      res = await client.messages.create({ ...params, messages: [{ role: 'user', content: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags"}.' }] });
+      res = await client.messages.create({ ...params, messages: [{ role: 'user', content: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags","overlay":{"headline","sub","points"}}.' }] });
     } else throw e;
   }
   if (res.stop_reason === 'refusal') throw new Error('Claude từ chối viết bài này');
@@ -252,19 +315,26 @@ function engine() {
 
 // Chạy `claude -p` ở thư mục tạm (ngoài repo để không kích hoạt hook git của dự án), không công cụ, trả JSON theo schema
 // Claude Code còn gọi model nhỏ cho việc phụ — lấy model viết ra nhiều chữ nhất
-function mainModel(usage) {
+function mainModel(usage, want) {
+  const keys = Object.keys(usage || {});
+  const hit = want && keys.find(k => k.startsWith(want));
+  if (hit) return hit.replace(/\[.*\]$/, '');
   let best = '', n = -1;
   for (const [k, v] of Object.entries(usage || {})) { const t = (v && v.outputTokens) || 0; if (t > n) { n = t; best = k; } }
   return best.replace(/\[.*\]$/, '');
 }
 
-function runClaudeCode({ prompt, system, schema, model, timeout = 240000 }) {
+// tools: [] = không công cụ (viết bài); ['WebSearch','WebFetch'] = cho phép tìm web (nghiên cứu xu hướng)
+function runClaudeCode({ prompt, system, schema, model, effort, tools = [], timeout = 240000 }) {
   const bin = claudeBin();
   if (!bin) return Promise.reject(new Error('Không tìm thấy Claude Code trên máy. Cài Claude Code hoặc nhập đường dẫn ở Cài đặt → Kết nối.'));
   const cwd = path.join(os.tmpdir(), 'bbv-fanpage-writer');
   fs.mkdirSync(cwd, { recursive: true });
-  const args = ['-p', '--output-format', 'json', '--tools', '', '--setting-sources', 'user', '--strict-mcp-config', '--no-session-persistence'];
+  const args = ['-p', '--output-format', 'json', '--tools', tools.join(','), '--setting-sources', 'user', '--strict-mcp-config', '--no-session-persistence'];
+  if (tools.length) args.push('--allowedTools', ...tools);
   if (model) args.push('--model', model);
+  const eff = effort || get('claude_effort');
+  if (eff) args.push('--effort', eff);
   if (system) args.push('--system-prompt', system);
   if (schema) args.push('--json-schema', JSON.stringify(schema));
   const env = { ...process.env };
@@ -286,14 +356,14 @@ function runClaudeCode({ prompt, system, schema, model, timeout = 240000 }) {
         const msg = String(j.result || j.subtype || 'lỗi không rõ');
         return reject(new Error(/login|api key|auth/i.test(msg) ? 'Claude Code chưa đăng nhập — mở Claude Code và đăng nhập tài khoản Claude của bạn (' + msg.slice(0, 120) + ')' : 'Claude Code: ' + msg.slice(0, 300)));
       }
-      resolve({ data: j.structured_output ?? null, text: String(j.result || ''), model: mainModel(j.modelUsage) || model || '' });
+      resolve({ data: j.structured_output ?? null, text: String(j.result || ''), model: mainModel(j.modelUsage, model) || model || '' });
     });
     child.stdin.end(prompt);
   });
 }
 
 async function callClaudeCode(brief) {
-  const r = await runClaudeCode({ prompt: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags"}.', system: SYSTEM, schema: SCHEMA, model: get('claude_model') });
+  const r = await runClaudeCode({ prompt: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags","overlay"}.', system: SYSTEM, schema: SCHEMA, model: get('claude_model') });
   const out = r.data && r.data.message ? r.data : parseJsonLoose(r.text);
   return { ...out, writer: (r.model || 'claude') + ' · Claude Code' };
 }
@@ -333,7 +403,8 @@ function templateWrite(c) {
     message = ['Một góc ở Bóng Bàn Việt hôm nay.', '', n || 'Cửa hàng ở 286 Nguyễn Xiển luôn sẵn sàng để bạn ghé thử cốt, thử mặt.', '', 'Cuối tuần này bạn có lịch đánh bóng không?'].join('\n');
     tags = ['bongbanhanoi'];
   }
-  return { title, message, hashtags: tags, writer: 'mau' };
+  const lines = message.split('\n').map(l => l.replace(/^[•\-\s]+/, '').trim()).filter(l => l && l.length <= 48);
+  return { title, message, hashtags: tags, writer: 'mau', overlay: { headline: title.slice(0, 42), sub: 'Tư vấn chuẩn - Hàng chính hãng', points: lines.slice(1, 4) } };
 }
 
 function finalHashtags(list) {
@@ -358,7 +429,32 @@ async function write(c) {
   const out = eng === 'claude-code' ? await callClaudeCode(buildBrief(c))
     : eng === 'api' ? await callClaude(buildBrief(c))
       : templateWrite(c);
-  return { title: String(out.title || '').slice(0, 80), message: composeMessage(out.message, out.hashtags, link), link, writer: out.writer };
+  const ov = out.overlay || {};
+  const overlay = { headline: String(ov.headline || out.title || '').slice(0, 60), sub: String(ov.sub || '').slice(0, 80),
+    points: (Array.isArray(ov.points) ? ov.points : []).map(x => String(x).slice(0, 70)).filter(Boolean).slice(0, 4) };
+  return { title: String(out.title || '').slice(0, 80), message: composeMessage(out.message, out.hashtags, link), link, writer: out.writer, overlay };
 }
 
-module.exports = { PILLARS, plan, write, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode };
+// Kiểm tra trước khi tự duyệt: chặn bài có giá lạ, nhãn ngoặc vuông, quá ngắn/dài, viết theo mẫu
+function qa(c, w) {
+  const issues = [];
+  const msg = String(w.message || '');
+  if (w.writer === 'mau') issues.push('viết theo mẫu, cần người xem lại');
+  if (msg.length < 120) issues.push('nội dung quá ngắn');
+  if (msg.length > 2200) issues.push('nội dung quá dài');
+  if (/\[[^\]\n]{1,20}\]/.test(msg)) issues.push('còn nhãn trong ngoặc vuông');
+  if (/(tốt nhất|số 1|rẻ nhất)/i.test(msg)) issues.push('có lời hứa tuyệt đối');
+  const prices = (msg.match(/\d{1,3}(?:[.,]\d{3})+\s*(?:₫|đ|vnđ|vnd)/gi) || []).map(x => x.replace(/[^\d]/g, ''));
+  if (prices.length) {
+    let facts = '';
+    if (c.product_slug) { const [k, s] = c.product_slug.split(':'); const f = catalog.factSheet(k, s); if (f) facts = f.text; }
+    if (c.pillar === 'khuyen-mai') facts += get('promo_text');
+    if (c.idea_id) { const i = db.prepare('SELECT facts FROM ideas WHERE id = ?').get(c.idea_id); if (i) facts += i.facts; }
+    const known = new Set((facts.match(/\d{1,3}(?:[.,]\d{3})+/g) || []).map(x => x.replace(/[^\d]/g, '')));
+    const odd = prices.filter(x => !known.has(x));
+    if (odd.length) issues.push('giá không khớp dữ liệu web: ' + odd.join(', '));
+  }
+  return issues;
+}
+
+module.exports = { PILLARS, plan, write, qa, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode, parseJsonLoose, recentPosts };

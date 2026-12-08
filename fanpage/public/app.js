@@ -11,13 +11,15 @@
   let routeSeq = 0;
   const stale = seq => seq !== routeSeq;
 
-  const PILLAR = { 'kien-thuc': 'Kiến thức', review: 'Review sản phẩm', 'cong-dong': 'Cộng đồng', 'khuyen-mai': 'Khuyến mãi' };
-  const PILLAR_DESC = { '': 'App chọn theo tỷ lệ và dữ liệu đang có', 'kien-thuc': 'Rút một ý hay từ bài viết trên web', review: 'Giới thiệu một sản phẩm đang bán', 'cong-dong': 'Dựa trên ảnh thật ở cửa hàng', 'khuyen-mai': 'Theo khuyến mãi bạn nhập ở Cài đặt' };
+  const PILLAR = { 'kien-thuc': 'Kiến thức', review: 'Review sản phẩm', 'tin-tuc': 'Tin tức & xu hướng', 'cong-dong': 'Cộng đồng', 'khuyen-mai': 'Khuyến mãi' };
+  const PILLAR_DESC = { '': 'App chọn theo tỷ lệ và dữ liệu đang có', 'kien-thuc': 'Rút một ý hay từ bài viết trên web', review: 'Giới thiệu một sản phẩm đang bán', 'tin-tuc': 'Từ ý tưởng Claude nghiên cứu trên web', 'cong-dong': 'Dựa trên ảnh thật ở cửa hàng', 'khuyen-mai': 'Theo khuyến mãi bạn nhập ở Cài đặt' };
+  const EFFORTS = [['low', 'Thấp — nhanh, tiết kiệm'], ['medium', 'Vừa — cân bằng (khuyên dùng)'], ['high', 'Cao — kỹ nhất, chậm hơn']];
+  const SRC = { real: 'Thật', ai: 'AI', design: 'Thiết kế' };
   const FORMAT = { photo: '1 ảnh', album: 'Album', reel: 'Reel', video: 'Video', text: 'Chữ + link' };
   const STATUS = { draft: 'Chờ duyệt', approved: 'Đã duyệt', publishing: 'Đang đăng', published: 'Đã đăng', failed: 'Lỗi', rejected: 'Đã bỏ' };
   const TOPIC = { review: 'Sản phẩm', 'kien-thuc': 'Kiến thức', 'cong-dong': 'Cộng đồng/khách', 'cua-hang': 'Cửa hàng', 'khuyen-mai': 'Khuyến mãi', '': 'Chưa phân loại' };
   const MODELS = [['claude-opus-5-5', 'Claude Opus 5.5 — viết hay nhất'], ['claude-sonnet-5-5', 'Claude Sonnet 5.5 — cân bằng'], ['claude-haiku-5-5', 'Claude Haiku 5.5 — nhanh, rẻ']];
-  const PERMS = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'read_insights', 'publish_video', 'pages_read_user_content'];
+  const PERMS = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'read_insights', 'publish_video', 'pages_read_user_content', 'pages_manage_metadata'];
   const EDITABLE = ['draft', 'approved', 'failed'];
 
   // ---------- Tiện ích ----------
@@ -148,6 +150,7 @@
     const s = STATE.settings, c = STATE.counts;
     $('#badgeQueue').textContent = c.draft || '';
     $('#badgeFail').textContent = c.failed || '';
+    $('#badgeAp').textContent = s.autopilot === '1' ? 'BẬT' : '';
     const conn = isConnected();
     $('#sbPage').innerHTML = conn
       ? `${s.page_picture ? `<img src="${esc(s.page_picture)}" alt="">` : `<span class="ph">${ic('fb', 'ic--sm')}</span>`}<span><b>${esc(pageName())}</b>${s.page_link ? `<a href="${esc(s.page_link)}" target="_blank" rel="noopener">Mở page ↗</a>` : 'Đã kết nối'}</span>`
@@ -155,7 +158,7 @@
     const on = s.paused !== '1';
     $('#runState').innerHTML = `<div class="tgl-row"><span><span class="dot ${on && conn ? 'dot--on' : on ? 'dot--warn' : 'dot--off'}"></span>&nbsp; Tự đăng</span>
       <label class="tgl"><input type="checkbox" id="runTgl" ${on ? 'checked' : ''} ${conn ? '' : 'disabled'} aria-label="Bật tự đăng"><i></i></label></div>
-      <div>${!conn ? 'Kết nối Facebook để bật.' : on ? `Đăng lúc ${esc(postTimes().join(', ') || '—')}. Giữ máy bật và app chạy.` : 'Đang tạm dừng — bài đã duyệt chưa được đăng.'}</div>`;
+      <div>${s.autopilot === '1' ? `<b style="color:#fff">${ic('zap', 'ic--sm')} Đang tự lái.</b> ` : ''}${!conn ? 'Kết nối Facebook để bật.' : on ? `Đăng lúc ${esc(postTimes().join(', ') || '—')}. Giữ máy bật và app chạy.` : 'Đang tạm dừng — bài đã duyệt chưa được đăng.'}</div>`;
     $('#runTgl').onchange = e => setRun(e.target.checked, e.target);
   }
   async function setRun(on, el) {
@@ -171,7 +174,7 @@
   }
 
   // ---------- Router ----------
-  const VIEWS = { home: viewHome, calendar: viewCalendar, queue: viewQueue, published: viewPublished, media: viewMedia, settings: viewSettings, log: viewLog };
+  const VIEWS = { home: viewHome, autopilot: viewAutopilot, page: viewPage, calendar: viewCalendar, queue: viewQueue, published: viewPublished, media: viewMedia, settings: viewSettings, log: viewLog };
   const skeleton = () => `<div class="grid g4" style="margin-bottom:16px">${'<div class="sk" style="height:104px"></div>'.repeat(4)}</div><div class="sk" style="height:340px"></div>`;
   async function route() {
     const parts = location.hash.replace(/^#\/?/, '').split('/');
@@ -240,11 +243,15 @@
       publishing: '<span class="muted small">Đang tải lên Facebook…</span>',
     }[p.status] || '';
     return `<article class="post" data-id="${p.id}">
-      <div class="post__meta">${o.select && EDITABLE.includes(p.status) ? `<label class="post__sel" title="Chọn"><input type="checkbox" data-sel="${p.id}"></label>` : ''}<span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="pl" data-p="${p.pillar}">${PILLAR[p.pillar]}</span><span class="chip">${FORMAT[p.format] || p.format}</span>${p.writer === 'mau' ? '<span class="chip chip--draft" title="Viết theo mẫu vì chưa kết nối Claude">mẫu</span>' : ''}<time>${ic('clock', 'ic--sm')}${fmtDT(p.published_at || p.scheduled_at)}</time></div>
+      <div class="post__meta">${o.select && EDITABLE.includes(p.status) ? `<label class="post__sel" title="Chọn"><input type="checkbox" data-sel="${p.id}"></label>` : ''}<span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="pl" data-p="${p.pillar}">${PILLAR[p.pillar]}</span><span class="chip">${FORMAT[p.format] || p.format}</span>${p.writer === 'mau' ? '<span class="chip chip--draft" title="Viết theo mẫu vì chưa kết nối Claude">mẫu</span>' : ''}${creativeChip(p)}${p.idea ? `<span class="chip chip--ai" title="${esc(p.idea.title)}">${ic('bulb', 'ic--sm')}nghiên cứu</span>` : ''}<time>${ic('clock', 'ic--sm')}${fmtDT(p.published_at || p.scheduled_at)}</time></div>
       ${p.subject ? `<div class="post__about">Về: <b>${esc(p.subject.name)}</b>${p.subject.price ? ' · ' + esc(p.subject.price) : ''}</div>` : ''}
       ${p.error ? `<div class="post__err">${ic('alert')}<span>${esc(p.error)}</span></div>` : ''}
       <div class="post__body" data-open="${p.id}" title="Bấm để mở">${fbPreview(p)}</div>
       <div class="post__act">${acts}</div></article>`;
+  }
+  function creativeChip(p) {
+    const k = p.creative && p.creative.kind;
+    return k === 'reel' ? `<span class="chip chip--design">${ic('film', 'ic--sm')}reel hoạt cảnh</span>` : k === 'image' ? `<span class="chip chip--design">${ic('image', 'ic--sm')}ảnh thiết kế</span>` : '';
   }
   const ACT_MSG = { approve: 'Đã duyệt — sẽ đăng đúng giờ', publish: 'Đã đăng lên Facebook', rewrite: 'Claude đã viết lại bài', reject: 'Đã bỏ bài', restore: 'Đã khôi phục về Chờ duyệt', unapprove: 'Đã huỷ duyệt', delete: 'Đã xoá bài' };
   async function postAction(id, a, btn) {
@@ -275,6 +282,8 @@
         <dt>Về</dt><dd>${p.subject ? `<a href="${esc(p.subject.url)}" target="_blank" rel="noopener">${esc(p.subject.name)}</a>${p.subject.price ? ' · ' + esc(p.subject.price) : ''}` : '—'}</dd>
         <dt>Link web</dt><dd>${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link.replace(/\?.*$/, ''))}</a> <span class="faint">(${s.link_in_comment === '1' ? 'ở bình luận đầu' : 'cuối bài'}, có mã theo dõi)</span>` : '—'}</dd>
         <dt>Người viết</dt><dd>${p.writer === 'mau' ? 'Mẫu có sẵn (chưa kết nối Claude)' : esc(p.writer || '—')}</dd>
+        ${p.idea ? `<dt>Nghiên cứu</dt><dd>${esc(p.idea.title)}<br>${p.idea.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title || x.url)}</a>`).join(' · ')}</dd>` : ''}
+        ${p.creative && p.creative.overlay && p.creative.overlay.headline ? `<dt>Chữ trên ảnh</dt><dd><b>${esc(p.creative.overlay.headline)}</b>${(p.creative.overlay.points || []).map(x => '<br>· ' + esc(x)).join('')}</dd>` : ''}
         ${p.published_at ? `<dt>Đã đăng</dt><dd>${fmtDT(p.published_at)}</dd>` : ''}
       </dl></div>`;
     let left;
@@ -293,6 +302,8 @@
     const foot = editable ? `<div class="drawer__foot">
         ${p.status === 'rejected' ? `<button class="btn btn--danger-ghost" data-do="delete">${ic('trash')}Xoá hẳn</button>` : `<button class="btn btn--danger-ghost" data-do="reject">Bỏ bài</button>`}
         <span class="sp"></span>
+        <button class="btn btn--ghost" data-do="design" title="Tạo ảnh thiết kế 1080×1350 từ ảnh sản phẩm + chữ Claude viết">${ic('image')}Thiết kế ảnh</button>
+        ${p.product_slug ? `<button class="btn btn--ghost" data-do="reel" title="Dựng reel 9:16 khoảng 14 giây từ ảnh sản phẩm">${ic('film')}Dựng reel</button>` : ''}
         <button class="btn btn--ghost" data-do="rewrite">${ic('sparkle')}Viết lại bằng Claude</button>
         <button class="btn" data-save data-do="save">Lưu</button>
         ${p.status === 'draft' ? `<button class="btn btn--ok" data-do="approve">${ic('check')}Lưu &amp; duyệt</button>` : ''}
@@ -340,13 +351,14 @@
           else if (a === 'approve') { await save(); await api(`/posts/${p.id}/approve`, { method: 'POST' }); toast(`Đã duyệt — đăng lúc ${fmtDT(cur().scheduled_at)}`); }
           else if (a === 'publish') { if (dirty) await save(); await api(`/posts/${p.id}/publish`, { method: 'POST' }); toast('Đã đăng lên Facebook'); }
           else if (a === 'rewrite') { await api(`/posts/${p.id}/rewrite`, { method: 'POST' }); dirty = false; toast('Claude đã viết lại bài'); }
+          else if (a === 'design' || a === 'reel') { if (dirty) await save(); await api(`/posts/${p.id}/redesign`, { method: 'POST', body: { kind: a === 'reel' ? 'reel' : 'image' } }); dirty = false; toast(a === 'reel' ? 'Đã dựng reel hoạt cảnh' : 'Đã thiết kế ảnh mới'); }
           else if (a === 'delete') await api('/posts/' + p.id, { method: 'DELETE' });
           else { await api(`/posts/${p.id}/${a}`, { method: 'POST' }); toast(ACT_MSG[a]); }
         });
       } catch { if (a !== 'publish') return; }
       await dr.close(true);
       route();
-      if (a === 'rewrite' || a === 'restore') openPost(p.id);
+      if (['rewrite', 'restore', 'design', 'reel'].includes(a)) openPost(p.id);
     });
   }
 
@@ -372,7 +384,7 @@
   function tileHtml(m, o = {}) {
     return `<button type="button" class="tile ${o.on ? 'is-on' : ''}" data-id="${m.id}"><div class="tile__img">${m.kind === 'video'
       ? `<video src="${esc(m.url)}#t=0.5" muted preload="metadata"></video><div class="tile__play"><span>${ic('play')}</span></div>`
-      : `<img src="${esc(m.url)}" loading="lazy" alt="">`}<div class="tile__badges"><span class="chip chip--${m.source}">${m.source === 'real' ? 'Thật' : 'AI'}</span>${m.used_count ? `<span class="chip chip--dark r">Đã đăng ${m.used_count}</span>` : ''}</div>${o.check ? `<span class="tile__check">${ic('check')}</span>` : ''}</div>
+      : `<img src="${esc(m.url)}" loading="lazy" alt="">`}<div class="tile__badges"><span class="chip chip--${m.source}">${SRC[m.source] || m.source}</span>${m.used_count ? `<span class="chip chip--dark r">Đã đăng ${m.used_count}</span>` : ''}</div>${o.check ? `<span class="tile__check">${ic('check')}</span>` : ''}</div>
       <div class="tile__body"><b>${esc(m.product_name || TOPIC[m.topic] || 'Chưa phân loại')}</b><span>${esc(m.note || (m.product_name ? TOPIC[m.topic] : '') || 'Chưa có ghi chú')}</span></div></button>`;
   }
 
@@ -494,7 +506,7 @@
       { ok: s.engine !== 'template', t: 'Kết nối Claude viết bài', d: 'Dùng Claude Code trên máy — không cần API key', href: '#/settings/ket-noi' },
       { ok: (m.r || 0) >= 10, t: 'Thêm ảnh/video thật', d: `${m.r || 0}/10 file — tránh bị gắn nhãn AI`, href: '#/media' },
       { ok: (c.approved || 0) + (c.published || 0) > 0, t: 'Duyệt bài đầu tiên', d: 'Xem trước đúng như trên Facebook', href: '#/queue/draft' },
-      { ok: s.paused !== '1', t: 'Bật tự đăng', d: 'App đăng đúng giờ khi máy bật', href: '#/settings/lich' },
+      { ok: s.autopilot === '1', t: 'Bật tự lái', d: 'Claude tự nghiên cứu, viết, thiết kế, đăng và tối ưu', href: '#/autopilot' },
     ];
   }
   function timeline() {
@@ -960,7 +972,11 @@
           <input class="inp inp--sm" id="aiCliPath" value="${esc(s.claude_cli_path)}" placeholder="Đường dẫn claude.exe (để trống = tự tìm)"></div>
         <div id="aiKeyBox"><label class="field"><span>API key Anthropic ${s.has_anthropic_key && s.anthropic_key_tail ? `<span class="chip">${esc(s.anthropic_key_tail)}</span>` : ''}</span><input class="inp" type="password" id="aiKey" autocomplete="off" placeholder="${s.has_anthropic_key ? 'Để trống = giữ key cũ' : 'sk-ant-… (không bắt buộc)'}">
           <small>Chỉ cần khi chọn "API key". Lấy ở <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.${s.env_anthropic ? ' Đang có key trong biến môi trường ANTHROPIC_API_KEY.' : ''}</small></label></div>
-        <label class="field"><span>Model</span><select class="inp" id="aiModel">${models.map(([v, l]) => `<option value="${esc(v)}" ${v === s.claude_model ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><small>1–2 bài/ngày dùng rất ít hạn mức.</small></label>
+        <div class="row">
+          <label class="field"><span>Model</span><select class="inp" id="aiModel">${models.map(([v, l]) => `<option value="${esc(v)}" ${v === s.claude_model ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+          <label class="field"><span>Mức suy nghĩ (effort)</span><select class="inp" id="aiEffort">${EFFORTS.map(([v, l]) => `<option value="${v}" ${v === (s.claude_effort || 'medium') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        </div>
+        <small class="hint" style="margin-top:-6px">Dùng cho cả viết bài, nghiên cứu và phân tích. 1–2 bài/ngày + 1 lần nghiên cứu/tuần dùng ít hạn mức.</small>
         <div class="inline"><button class="btn btn--sm btn--primary" id="aiSave">Lưu</button><button class="btn btn--sm" id="aiTest">${ic('zap')}Thử viết</button>${s.has_anthropic_key && !s.env_anthropic ? '<button class="btn btn--sm btn--danger-ghost" id="aiClear">Xoá key</button>' : ''}</div>
       </div>`;
     let pick = eng;
@@ -972,7 +988,7 @@
     hint();
     $$('#aiEng button', el).forEach(b => b.onclick = () => { pick = b.dataset.v; $$('#aiEng button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); hint(); });
     const save = async () => {
-      const body = { claude_model: $('#aiModel').value, writer_engine: pick, claude_cli_path: $('#aiCliPath').value.trim() };
+      const body = { claude_model: $('#aiModel').value, claude_effort: $('#aiEffort').value, writer_engine: pick, claude_cli_path: $('#aiCliPath').value.trim() };
       if ($('#aiKey').value.trim()) body.anthropic_key = $('#aiKey').value.trim();
       await api('/settings', { method: 'PUT', body });
       await loadState();
@@ -1008,6 +1024,9 @@
       <div class="card"><div class="card__head"><h2>Chạy tự động</h2></div>
         ${optRow('run', 'Tự đăng lên Facebook', conn ? 'Tắt = tạm dừng: app vẫn viết bài nhưng không đăng.' : 'Cần kết nối Facebook page trước.', s.paused !== '1', !conn)}
         ${optRow('auto_generate', 'Claude tự viết bài cho các khung giờ sắp tới', s.engine !== 'template' ? 'Mỗi lượt một bài, chuẩn bị trước số ngày ở bên cạnh.' : 'Cần Claude Code trên máy hoặc API key — chưa có thì chỉ viết khi bạn bấm "Viết bài mới".', s.auto_generate === '1')}
+        ${optRow('auto_creative', 'Tự thiết kế ảnh & dựng reel', 'Bài thiếu ảnh thật sẽ có ảnh thiết kế theo màu thương hiệu; mỗi tuần dựng vài reel hoạt cảnh từ ảnh sản phẩm.' + (s.has_ffmpeg ? '' : ' <b>Chưa thấy ffmpeg — chỉ làm được ảnh, chưa dựng được reel.</b>'), s.auto_creative === '1')}
+        ${optRow('auto_research', 'Claude tự nghiên cứu xu hướng mỗi tuần', 'Tìm tin thi đấu, sản phẩm mới, kỹ thuật trên web (có nguồn) để viết bài Tin tức & xu hướng.', s.auto_research === '1')}
+        ${optRow('auto_optimize', 'Tự điều chỉnh theo số liệu', 'Mỗi tuần phân tích bài đã đăng, chỉnh tỷ lệ chủ đề, giờ đăng (có giới hạn) và rút kinh nghiệm cho bài sau.', s.auto_optimize === '1')}
         ${optRow('auto_approve', 'Tự duyệt bài', 'Bài viết xong được đăng luôn, không cần bạn xem trước. Chỉ bật khi đã hài lòng với chất lượng vài tuần.', s.auto_approve === '1')}
         ${optRow('link_in_comment', 'Đặt link website ở bình luận đầu', 'Thường ít bị giảm tiếp cận hơn link nằm trong bài.', s.link_in_comment === '1')}
       </div>
@@ -1018,7 +1037,8 @@
           <div class="row">
             <label class="field"><span>Chuẩn bị trước</span><select class="inp" name="lead_days">${Array.from({ length: 14 }, (_, i) => i + 1).map(n => `<option value="${n}" ${String(n) === String(s.lead_days) ? 'selected' : ''}>${n} ngày</option>`).join('')}</select></label>
             <label class="field"><span>Tối đa bài/ngày</span><input class="inp" type="number" min="1" max="5" name="max_per_day" value="${esc(s.max_per_day)}"></label>
-            <label class="field"><span>Reel mỗi tuần</span><input class="inp" type="number" min="0" max="14" name="reels_per_week" value="${esc(s.reels_per_week)}"><small>Cần video thật trong kho</small></label>
+            <label class="field"><span>Reel video thật/tuần</span><input class="inp" type="number" min="0" max="14" name="reels_per_week" value="${esc(s.reels_per_week)}"><small>Từ video trong kho</small></label>
+            <label class="field"><span>Reel hoạt cảnh/tuần</span><input class="inp" type="number" min="0" max="7" name="motion_reels_per_week" value="${esc(s.motion_reels_per_week)}"><small>Dựng từ ảnh sản phẩm</small></label>
           </div>
         </div></div></form>`;
     const form = $('#sf');
@@ -1038,7 +1058,8 @@
       const fd = new FormData(form);
       return {
         post_times: tList.join(', '), post_days: fd.getAll('day').join(','),
-        lead_days: fd.get('lead_days'), max_per_day: fd.get('max_per_day'), reels_per_week: fd.get('reels_per_week'),
+        lead_days: fd.get('lead_days'), max_per_day: fd.get('max_per_day'), reels_per_week: fd.get('reels_per_week'), motion_reels_per_week: fd.get('motion_reels_per_week'),
+        auto_creative: form.elements.auto_creative.checked ? '1' : '0', auto_research: form.elements.auto_research.checked ? '1' : '0', auto_optimize: form.elements.auto_optimize.checked ? '1' : '0',
         auto_generate: form.elements.auto_generate.checked ? '1' : '0', auto_approve: form.elements.auto_approve.checked ? '1' : '0',
         link_in_comment: form.elements.link_in_comment.checked ? '1' : '0', paused: form.elements.run.checked ? '0' : '1',
       };
@@ -1068,11 +1089,12 @@
       <div class="card"><div class="card__head"><h2>Tỷ lệ nội dung</h2><span class="muted">app ưu tiên loại đang thiếu nhiều nhất</span></div>
         <div class="sliders">${Object.keys(PILLAR).map(k => `<div class="slider" data-p="${k}"><label for="r-${k}"><span class="pl" data-p="${k}">${PILLAR[k]}</span></label><input type="range" min="0" max="100" step="5" id="r-${k}" name="${key(k)}" value="${esc(s[key(k)])}"><output id="o-${k}"></output></div>`).join('')}</div>
         <div class="mixbar" id="mixbar" style="margin-top:18px"></div>
-        <p class="hint" style="margin:12px 0 0">Tỷ lệ được quy đổi theo tổng, không cần cộng đúng 100. Bài <b>Cộng đồng</b> chỉ viết khi kho có ảnh thật chủ đề Cộng đồng/Cửa hàng; bài <b>Khuyến mãi</b> chỉ viết khi ô Khuyến mãi có nội dung.</p>
+        <p class="hint" style="margin:12px 0 0">${s.auto_optimize === '1' ? '<b>Đang bật tự điều chỉnh:</b> mỗi tuần app có thể chỉnh các tỷ lệ này theo số liệu. ' : ''}Tỷ lệ được quy đổi theo tổng, không cần cộng đúng 100. Bài <b>Tin tức & xu hướng</b> chỉ viết khi có ý tưởng Claude đã nghiên cứu. Bài <b>Cộng đồng</b> chỉ viết khi kho có ảnh thật chủ đề Cộng đồng/Cửa hàng; bài <b>Khuyến mãi</b> chỉ viết khi ô Khuyến mãi có nội dung.</p>
       </div>
       <div class="card"><div class="fields">
         <label class="field"><span>Khuyến mãi đang chạy</span><textarea class="inp" name="promo_text" rows="3" placeholder="VD: Giảm 10% mặt vợt Tibhar đến hết 31/12, miễn phí dán mặt.">${esc(s.promo_text)}</textarea><small>Để trống khi không có khuyến mãi — app không tự bịa khuyến mãi.</small></label>
         <label class="field"><span>Hashtag luôn có</span><input class="inp" name="base_hashtags" value="${esc(s.base_hashtags)}"><small>Cách nhau bằng dấu cách. Mỗi bài tối đa 5 hashtag.</small></label>
+        <label class="field"><span>Chủ đề muốn Claude nghiên cứu thêm</span><textarea class="inp" name="research_focus" rows="2" placeholder="VD: Kết quả đội tuyển Việt Nam, mặt vợt Trung Quốc mới, kỹ thuật giao bóng cho người mới.">${esc(s.research_focus)}</textarea><small>Để trống: Claude tự chọn tin thi đấu, sản phẩm mới và kỹ thuật đang được quan tâm.</small></label>
         <label class="field"><span>Yêu cầu thêm cho người viết</span><textarea class="inp" name="extra_rules" rows="4" placeholder="VD: Luôn nhắc dịch vụ dán mặt vợt miễn phí khi mua cốt + mặt. Không dùng từ &quot;siêu phẩm&quot;.">${esc(s.extra_rules)}</textarea><small>Claude đọc phần này mỗi lần viết bài.</small></label>
       </div></div></form>`;
     const form = $('#sf');
@@ -1090,10 +1112,151 @@
     const collect = () => {
       const fd = new FormData(form), o = {};
       for (const k of Object.keys(PILLAR)) o[key(k)] = fd.get(key(k));
-      for (const k of ['promo_text', 'base_hashtags', 'extra_rules']) o[k] = fd.get(k);
+      for (const k of ['promo_text', 'base_hashtags', 'extra_rules', 'research_focus']) o[k] = fd.get(k);
       return o;
     };
     trackForm(form, collect, body => api('/settings', { method: 'PUT', body }));
+  }
+
+  // ---------- Tự lái & nghiên cứu ----------
+  let apPoll = null;
+  async function viewAutopilot(_, seq) {
+    clearTimeout(apPoll);
+    const s = STATE.settings, conn = isConnected(), on = s.autopilot === '1', claude = s.engine !== 'template';
+    const d = await api('/autopilot');
+    if (stale(seq)) return;
+    setHead('Tự lái & nghiên cứu', 'Claude tự tìm tin, viết bài, thiết kế ảnh/reel, đăng theo lịch rồi đọc số liệu để làm tốt hơn tuần sau.',
+      `<button class="btn" id="apResearch" ${d.busy || !claude ? 'disabled' : ''}>${ic('search')}Nghiên cứu ngay</button><button class="btn" id="apAnalyze" ${d.busy || !claude ? 'disabled' : ''}>${ic('chart')}Phân tích ngay</button>`);
+    const R = d.research, A = d.analysis, W = d.week;
+    const newIdeas = d.ideas.filter(i => i.status === 'new' && !i.expired);
+    const st = (ok, txt) => `<span class="pipe__st ${ok ? 'is-ok' : 'is-off'}">${ok ? ic('check', 'ic--sm') : ''}${txt}</span>`;
+    const stages = [
+      { i: 'search', t: 'Nghiên cứu web', d: R ? `Lần cuối ${relTime(logDate(R.created_at))} · ${newIdeas.length} ý tưởng chờ viết` : 'Chưa chạy lần nào', s: st(s.auto_research === '1', s.auto_research === '1' ? 'mỗi tuần' : 'tắt') },
+      { i: 'sparkle', t: 'Viết bài', d: `${esc(s.claude_model)} · effort ${esc(s.claude_effort || 'medium')} · ${W.written} bài/7 ngày`, s: st(claude && (s.auto_generate === '1' || on), claude ? 'trước ' + esc(s.lead_days) + ' ngày' : 'chưa có Claude') },
+      { i: 'image', t: 'Thiết kế ảnh & reel', d: `${W.designed} ảnh · ${W.reels} reel trong 7 ngày${s.has_ffmpeg ? '' : ' · chưa có ffmpeg'}`, s: st(s.auto_creative === '1', s.auto_creative === '1' ? esc(s.motion_reels_per_week) + ' reel/tuần' : 'tắt') },
+      { i: 'check', t: 'Kiểm tra & duyệt', d: W.held ? `<a href="#/queue/draft">${W.held} bài bị giữ lại để bạn xem</a>` : 'Chặn giá sai, nhãn lạ, lời hứa tuyệt đối', s: st(on || s.auto_approve === '1', on || s.auto_approve === '1' ? 'tự duyệt' : 'bạn duyệt') },
+      { i: 'send', t: 'Đăng theo lịch', d: conn ? `${esc(postTimes().join(', ') || '—')} · ${W.published} bài/7 ngày` : '<a href="#/settings/ket-noi">Chưa kết nối Facebook</a>', s: st(conn && s.paused !== '1', conn && s.paused !== '1' ? 'đang chạy' : 'tạm dừng') },
+      { i: 'chart', t: 'Phân tích & tối ưu', d: A ? `Lần cuối ${relTime(logDate(A.created_at))}${A.body.applied && A.body.applied.length ? ' · đã chỉnh ' + A.body.applied.length + ' mục' : ''}` : 'Chưa chạy lần nào', s: st(s.auto_optimize === '1', s.auto_optimize === '1' ? 'mỗi tuần' : 'chỉ báo cáo') },
+    ];
+    const req = [
+      [claude, 'Claude viết bài', claude ? (s.engine === 'claude-code' ? 'Claude Code trên máy' : 'API key') : 'Chưa kết nối', '#/settings/ket-noi'],
+      [conn, 'Facebook page', conn ? esc(pageName()) : 'Chưa kết nối', '#/settings/ket-noi'],
+      [s.has_ffmpeg, 'ffmpeg (dựng reel)', s.has_ffmpeg ? 'Có sẵn' : 'Chưa có — vẫn thiết kế ảnh được', ''],
+    ];
+    const ideaCard = i => `<article class="idea ${i.status !== 'new' || i.expired ? 'is-dim' : ''}" data-id="${i.id}">
+        <div class="post__meta"><span class="pl" data-p="${i.pillar}">${PILLAR[i.pillar] || i.pillar}</span>${i.status === 'used' ? `<span class="chip chip--approved">Đã viết${i.post_id ? ' #' + i.post_id : ''}</span>` : i.status === 'dismissed' ? '<span class="chip chip--rejected">Đã bỏ</span>' : i.expired ? '<span class="chip">Hết thời sự</span>' : ''}<time>${relTime(logDate(i.created_at))}</time></div>
+        <h3>${esc(i.title)}</h3><p class="muted small">${esc(i.angle)}</p>
+        <details><summary>${i.facts.length} dữ kiện · ${i.sources.length} nguồn</summary><ul>${i.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+          <div class="idea__src">${i.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${ic('external', 'ic--sm')}${esc(x.title || x.url)}</a>`).join('')}</div></details>
+        ${i.products.length ? `<div class="small">Liên quan: ${i.products.map(p => `<b>${esc(p.name)}</b>${p.price ? ' · ' + esc(p.price) : ''}`).join(', ')}</div>` : ''}
+        <div class="post__act">${i.status === 'used' && i.post_id ? `<button class="btn btn--sm" data-open="${i.post_id}">${ic('eye')}Xem bài</button>` : `<button class="btn btn--sm btn--primary" data-iw="${i.id}" ${claude ? '' : 'disabled'}>${ic('sparkle')}Viết bài ngay</button>`}<span class="sp"></span>${i.status === 'dismissed' ? `<button class="btn btn--sm btn--ghost" data-ia="restore">Khôi phục</button>` : i.status === 'new' ? `<button class="btn btn--sm btn--danger-ghost" data-ia="dismiss">Bỏ</button>` : ''}</div></article>`;
+    const list = arr => arr.length ? `<ul class="blist">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    view.innerHTML = `
+      <div class="card ap-hero ${on ? 'is-on' : ''}">
+        <div class="ap-hero__main">
+          <div class="ap-hero__ic">${ic('zap')}</div>
+          <div><h2>Chế độ tự lái hoàn toàn</h2><p>${on ? 'Đang bật. Bạn không cần làm gì — chỉ thỉnh thoảng xem các bài bị giữ lại và báo cáo tuần.' : 'Bật để Claude quản lý page từ đầu đến cuối. Bạn vẫn sửa, bỏ hoặc đăng tay bất kỳ bài nào.'}</p></div>
+          <label class="tgl tgl--lg"><input type="checkbox" id="apTgl" ${on ? 'checked' : ''} ${claude ? '' : 'disabled'} aria-label="Bật tự lái"><i></i></label>
+        </div>
+        <div class="ap-req">${req.map(([ok, t, v, href]) => `<${href && !ok ? `a href="${href}"` : 'span'} class="ap-req__it ${ok ? 'is-ok' : 'is-bad'}">${ic(ok ? 'check' : 'alert', 'ic--sm')}<b>${t}</b><span>${v}</span></${href && !ok ? 'a' : 'span'}>`).join('')}
+          <label class="ap-req__it is-ok" title="Tạo lối tắt trong thư mục Startup của Windows để app tự chạy ẩn khi bạn đăng nhập máy"><span class="tgl"><input type="checkbox" id="apBoot" ${s.autostart ? 'checked' : ''}><i></i></span><b>Tự chạy khi mở máy</b><span>${s.autostart ? 'Đã bật' : 'Đang tắt'}</span></label></div>
+      </div>
+      ${d.busy ? `<div style="margin:16px 0">${note('info', `<b>Claude đang ${d.busy === 'research' ? 'nghiên cứu trên web' : 'phân tích số liệu'}…</b> Thường mất 2–8 phút. Trang tự cập nhật khi xong.`)}</div>` : ''}
+      <div class="pipe">${stages.map((x, n) => `<div class="pipe__step"><span class="pipe__n">${ic(x.i)}</span><b>${n + 1}. ${x.t}</b><small>${x.d}</small>${x.s}</div>`).join('')}</div>
+      <div class="grid g-main">
+        <div class="card"><div class="card__head"><h2>${ic('bulb')}Ý tưởng từ nghiên cứu</h2><span class="muted">${newIdeas.length} chờ viết</span></div>
+          ${R && R.body.summary ? `<p class="ap-sum">${esc(R.body.summary)}</p>` : ''}
+          ${d.ideas.length ? `<div class="stack" style="gap:10px">${d.ideas.map(ideaCard).join('')}</div>` : emptyState('bulb', 'Chưa có ý tưởng', claude ? 'Bấm "Nghiên cứu ngay" để Claude tìm tin thi đấu, sản phẩm mới và xu hướng kỹ thuật trên web.' : 'Kết nối Claude trước để nghiên cứu.')}
+        </div>
+        <div class="stack">
+          <div class="card"><div class="card__head"><h2>${ic('chart')}Báo cáo tuần</h2>${A ? `<span class="muted">${relTime(logDate(A.created_at))} · ${A.body.with_metrics}/${A.body.sample} bài có số liệu</span>` : ''}</div>
+            ${A ? `<p class="ap-sum">${esc(A.body.summary)}</p>
+              ${A.body.insights && A.body.insights.length ? `<div class="sec-title">Phát hiện</div>${list(A.body.insights)}` : ''}
+              ${A.body.actions && A.body.actions.length ? `<div class="sec-title">Nên làm tuần này</div>${list(A.body.actions)}` : ''}
+              ${A.body.applied && A.body.applied.length ? note('ok', '<b>Đã tự điều chỉnh:</b> ' + A.body.applied.map(esc).join('; ')) : A.body.with_metrics < 6 ? note('info', 'Chưa đủ 6 bài có số liệu nên app chưa tự chỉnh cài đặt — chỉ đưa gợi ý.') : ''}`
+              : emptyState('chart', 'Chưa có báo cáo', 'Báo cáo tự chạy mỗi tuần khi bật tự lái. Có thể bấm "Phân tích ngay".')}
+          </div>
+          <div class="card"><div class="card__head"><h2>Cách tự lái làm việc</h2></div>
+            <ol class="blist small">
+              <li>Mỗi tuần Claude đọc tin bóng bàn trên web (WTT, ITTF, hãng, báo Việt Nam) và ghi lại ý tưởng kèm nguồn.</li>
+              <li>Trước ${esc(s.lead_days)} ngày, Claude viết bài cho từng khung giờ theo tỷ lệ chủ đề, chỉ dùng dữ kiện từ web cửa hàng và nghiên cứu.</li>
+              <li>Bài thiếu ảnh thật được thiết kế ảnh theo màu thương hiệu; mỗi tuần dựng ${esc(s.motion_reels_per_week)} reel từ ảnh sản phẩm.</li>
+              <li>Bài qua kiểm tra (giá khớp web, không nhãn lạ, không viết theo mẫu) được tự duyệt; bài không qua bị giữ lại chờ bạn.</li>
+              <li>Đăng đúng giờ, link web ở bình luận đầu. Mỗi 3 giờ lấy số liệu; mỗi tuần phân tích và tự chỉnh.</li>
+            </ol>
+            <p class="hint" style="margin:8px 0 0">Cần máy bật và app chạy. Bật "Tự chạy khi mở máy" để khỏi phải mở tay.</p>
+          </div>
+        </div>
+      </div>`;
+    bindCommon(view);
+    $('#apTgl').onchange = async e => {
+      const want = e.target.checked;
+      if (want && !(await confirmDlg('Bật tự lái hoàn toàn?', `Claude sẽ tự nghiên cứu, viết, thiết kế và <b>tự đăng công khai</b> lên page theo lịch, đồng thời tự chỉnh tỷ lệ chủ đề và giờ đăng theo số liệu.${conn ? '' : '<br><br><b>Chưa kết nối Facebook:</b> app sẽ chuẩn bị bài trước, và bắt đầu đăng ngay sau khi bạn kết nối page.'}<br><br>Bài không qua kiểm tra sẽ bị giữ lại chờ bạn duyệt.`, 'Bật tự lái'))) { e.target.checked = false; return; }
+      try { await api('/settings', { method: 'PUT', body: { autopilot: want ? '1' : '0' } }); toast(want ? 'Đã bật tự lái' : 'Đã tắt tự lái — bài mới sẽ chờ bạn duyệt'); } catch (er) { toast(er.message, true); }
+      route();
+    };
+    $('#apBoot').onchange = e => busy(null, async () => { await api('/system/autostart', { method: 'POST', body: { enable: e.target.checked } }); toast(e.target.checked ? 'App sẽ tự chạy ẩn mỗi khi bạn đăng nhập Windows' : 'Đã tắt tự chạy khi mở máy'); route(); }).catch(() => route());
+    const start = kind => e => busy(e.currentTarget, async () => { await api('/brain/' + kind, { method: 'POST' }); toast(kind === 'research' ? 'Claude bắt đầu nghiên cứu — vài phút sẽ xong' : 'Claude bắt đầu phân tích'); route(); }).catch(() => {});
+    $('#apResearch').onclick = start('research');
+    $('#apAnalyze').onclick = start('analyze');
+    $$('[data-iw]', view).forEach(b => b.onclick = () => busy(b, async () => {
+      const p = await api(`/ideas/${b.dataset.iw}/write`, { method: 'POST' });
+      toast('Đã viết bài #' + p.id + ' từ ý tưởng');
+      await route(); openPost(p.id);
+    }).catch(() => {}));
+    $$('[data-ia]', view).forEach(b => b.onclick = () => busy(b, async () => { await api(`/ideas/${b.closest('.idea').dataset.id}/${b.dataset.ia}`, { method: 'POST' }); route(); }).catch(() => {}));
+    if (d.busy) apPoll = setTimeout(() => { if (CUR.v === 'autopilot' && !$('.drawer') && !$('dialog[open]')) route(); }, 6000);
+  }
+
+  // ---------- Tối ưu page ----------
+  async function viewPage(_, seq) {
+    const conn = isConnected(), claude = STATE.settings.engine !== 'template';
+    setHead('Tối ưu Page', 'Claude kiểm tra thông tin page so với cửa hàng thật và đề xuất sửa. Mục nào sửa được qua API thì bấm Áp dụng.',
+      `<button class="btn btn--primary" id="pgRun" ${conn && claude ? '' : 'disabled'}>${ic('search')}Kiểm tra page</button>`);
+    const rep = await api('/page/audit').catch(() => null);
+    if (stale(seq)) return;
+    const a = rep && rep.body;
+    const icon = { ok: 'check', warn: 'alert', bad: 'x' };
+    const score = a ? Number(a.score) || 0 : 0;
+    view.innerHTML = `
+      ${!conn ? `<div style="margin-bottom:16px">${note('warn', 'Kết nối Facebook page trước để Claude đọc được thông tin page. <a href="#/settings/ket-noi">Kết nối ngay →</a>')}</div>` : ''}
+      <div class="grid g-main">
+        <div class="card"><div class="card__head"><h2>Kết quả kiểm tra</h2>${rep ? `<span class="muted">${relTime(logDate(rep.created_at))}</span>` : ''}</div>
+          ${a ? `<div class="audit__top"><div class="score" style="--s:${score}"><b class="num">${score}</b><small>/100</small></div><p class="ap-sum" style="margin:0">${esc(a.summary)}</p></div>
+            <div class="audit">${(a.items || []).map((it, i) => `<div class="audit__it is-${it.status}"><span class="audit__ic">${ic(icon[it.status] || 'alert', 'ic--sm')}</span><div>
+                <b>${esc(it.label)}</b>${it.current ? `<div class="xs muted">Hiện tại: ${esc(it.current)}</div>` : ''}<p>${esc(it.suggestion)}</p>
+                ${it.field && it.status !== 'ok' ? `<textarea class="inp" rows="${it.field === 'description' ? 4 : 2}" data-f="${esc(it.field)}">${esc(it.value)}</textarea><div class="inline" style="margin-top:6px"><button class="btn btn--sm btn--fb" data-apply="${i}">${ic('send')}Áp dụng lên page</button><button class="btn btn--sm btn--ghost" data-copy="${esc(it.value)}">${ic('copy')}Copy</button></div>`
+                  : it.value && it.status !== 'ok' ? `<div class="inline"><code class="xs">${esc(it.value)}</code><button class="btn btn--sm btn--ghost" data-copy="${esc(it.value)}">${ic('copy')}Copy</button></div>` : ''}
+              </div></div>`).join('')}</div>`
+            : emptyState('search', 'Chưa kiểm tra lần nào', conn ? (claude ? 'Bấm "Kiểm tra page" — mất khoảng 1 phút.' : 'Cần kết nối Claude trước.') : 'Kết nối Facebook page trước.')}
+        </div>
+        <div class="stack">
+          <div class="card"><div class="card__head"><h2>${ic('image')}Ảnh bìa thương hiệu</h2></div>
+            <div class="cover"><img id="pgCover" alt="Ảnh bìa Bóng Bàn Việt"></div>
+            <p class="hint">1640×924, nội dung chính nằm giữa để không bị cắt trên điện thoại. Tải về rồi đổi ảnh bìa trên Facebook (API không cho đổi ảnh bìa page).</p>
+            <a class="btn btn--sm" id="pgDl" download="anh-bia-bong-ban-viet.jpg">${ic('download')}Tải ảnh bìa</a></div>
+          <div class="card"><div class="card__head"><h2>Việc nên làm tay một lần</h2></div>
+            <ol class="blist small">
+              <li>Thêm nút <b>Gửi tin nhắn</b> hoặc <b>Gọi</b> (096.1269.386) ở đầu page.</li>
+              <li>Ghim một bài giới thiệu cửa hàng: địa chỉ 286 Nguyễn Xiển, Zalo, các hãng đang bán.</li>
+              <li>Liên kết Instagram @bongbanviet và TikTok @bongbanviet trong phần Giới thiệu.</li>
+              <li>Bật trả lời tự động tin nhắn đầu tiên trong Meta Business Suite.</li>
+              <li>Mời khách quen để lại đánh giá — page có đánh giá được tin hơn.</li>
+            </ol></div>
+        </div>
+      </div>`;
+    bindCommon(view);
+    fetch('/api/page/cover.jpg', { headers: { 'x-app-token': window.APP_TOKEN } }).then(r => r.blob()).then(b => {
+      const u = URL.createObjectURL(b);
+      if ($('#pgCover')) { $('#pgCover').src = u; $('#pgDl').href = u; }
+    }).catch(() => {});
+    $('#pgRun').onclick = e => busy(e.currentTarget, async () => { await api('/page/audit', { method: 'POST' }); toast('Đã kiểm tra xong page'); route(); }).catch(() => {});
+    $$('[data-apply]', view).forEach(b => b.onclick = async () => {
+      const it = a.items[Number(b.dataset.apply)];
+      const val = $(`textarea[data-f="${it.field}"]`, b.closest('.audit__it')).value.trim();
+      if (!(await confirmDlg(`Cập nhật "${it.label}" trên page?`, `Nội dung mới sẽ hiện công khai trên page:<br><br><i>${esc(val)}</i>`, 'Cập nhật'))) return;
+      busy(b, async () => { await api('/page/update', { method: 'POST', body: { field: it.field, value: val } }); toast('Đã cập nhật ' + it.label); b.closest('.audit__it').className = 'audit__it is-ok'; }).catch(() => {});
+    });
   }
 
   // ---------- Nhật ký ----------

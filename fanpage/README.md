@@ -1,47 +1,61 @@
 # Fanpage tự động — BÓNG BÀN VIỆT
 
-App chạy trên máy để viết bài và đăng lên page facebook.com/bongbanviet.official.
+App chạy trên máy để quản lý page facebook.com/bongbanviet.official từ đầu đến cuối:
+nghiên cứu tin tức → viết bài → thiết kế ảnh / dựng reel → kiểm tra → đăng theo lịch → đọc số liệu → tự điều chỉnh.
 
-App lấy nội dung từ hai nguồn:
+Nguồn nội dung:
 - dữ liệu thật của bongbanviet.com (sản phẩm, combo, bài kiến thức);
+- ý tưởng Claude nghiên cứu trên web mỗi tuần (tin thi đấu, sản phẩm mới, kỹ thuật), luôn kèm nguồn;
 - ảnh và video thật bạn bỏ vào kho.
 
-Claude viết bài theo tỷ lệ nội dung. App đăng bài qua Graph API chính thức của Facebook, không bấm tay trên giao diện web.
+App đăng bài qua Graph API chính thức của Facebook, không bấm tay trên giao diện web.
 
 ## Chạy app
 
 ```
 npm run fanpage
 ```
-Lệnh này mở app tại http://localhost:24700. Trên Windows bạn cũng có thể nhấp đúp `fanpage/start-fanpage.bat`.
+Lệnh này mở app tại http://localhost:24700. Trên Windows bạn cũng có thể nhấp đúp `fanpage/start-fanpage.bat`,
+hoặc bật **Tự lái → Tự chạy khi mở máy** để app tự chạy ẩn mỗi khi đăng nhập Windows
+(tạo file `BBV-Fanpage.vbs` trong thư mục Startup; tắt công tắc là xoá file).
 
-App chỉ nhận kết nối từ chính máy này (127.0.0.1). Token, API key, bài viết và ảnh/video nằm ở `fanpage/data/`. Thư mục này đã gitignore, không lên GitHub.
+App chỉ nhận kết nối từ chính máy này (127.0.0.1). Token, bài viết, ảnh/video, ý tưởng và báo cáo nằm ở `fanpage/data/` (gitignore).
 
-**App chỉ đăng khi máy bật và app đang chạy.** Nếu máy tắt quá 6 tiếng, bài lỡ giờ sẽ được dời sang khung giờ trống tiếp theo, không đăng muộn.
+**App chỉ làm việc khi máy bật và app đang chạy.** Máy tắt quá 6 tiếng thì bài lỡ giờ được dời sang khung trống kế tiếp.
+
+## Claude — không cần API key
+
+Mặc định app dùng **Claude Code đã cài trên máy** (`~/.local/bin/claude.exe`), tức tài khoản Claude bạn đang đăng nhập.
+Model và mức suy nghĩ chọn ở Cài đặt → Kết nối (mặc định **Claude Opus 5.5, effort medium**).
+App gọi `claude -p` ở thư mục tạm ngoài repo (không kích hoạt hook git của dự án):
+- viết bài: không công cụ, trả JSON theo schema;
+- nghiên cứu: chỉ cho phép `WebSearch`, `WebFetch`.
+
+Vẫn có thể dùng API key Anthropic (Cài đặt → Kết nối → "API key").
 
 ## Thiết lập lần đầu
 
-1. **Cài đặt → Facebook Page:** làm theo 4 bước trong app để lấy Page ID và Page access token, rồi bấm "Kiểm tra kết nối".
-2. **Cài đặt → Claude:** dán API key từ console.anthropic.com. Chưa có key thì app không tự viết bài; bạn vẫn bấm "Viết bài mới" được, nhưng bài được viết theo mẫu có sẵn.
-3. **Kho ảnh/video:** thêm 20–30 ảnh hoặc video thật. Với mỗi file, gắn sản phẩm, chủ đề và ghi chú:
-   - Video dọc 9:16, dài 5–60 giây sẽ được đăng thành Reel.
-   - Bài "Cộng đồng" chỉ được viết khi có ảnh thật thuộc chủ đề Cộng đồng hoặc Cửa hàng.
-4. **Duyệt bài:** xem các bài trong Hàng chờ và bấm Duyệt. Sau đó vào Cài đặt, bật **Tự đăng**.
-5. Sau vài tuần, nếu hài lòng với chất lượng, có thể bật **Tự duyệt** để app chạy hoàn toàn tự động.
+1. **Cài đặt → Kết nối Facebook Page:** tạo ứng dụng Facebook (App ID + Secret), lấy token người dùng ở Graph API Explorer
+   (tích thêm `pages_manage_metadata` nếu muốn app sửa thông tin page), dán vào app, chọn page.
+2. **Kho ảnh/video:** thêm ảnh/video thật của cửa hàng. Bài "Cộng đồng" chỉ viết khi có ảnh thật chủ đề Cộng đồng/Cửa hàng.
+3. **Tự lái & nghiên cứu:** bật **Chế độ tự lái hoàn toàn**.
+4. **Tối ưu Page:** bấm "Kiểm tra page", áp dụng các đề xuất, tải ảnh bìa thương hiệu.
 
-## Cách app chạy
+## Tự lái làm gì
 
-Mỗi phút app kiểm tra một lần:
-- Đồng bộ dữ liệu web, 6 giờ một lần.
-- Đăng các bài đã duyệt khi tới giờ.
-- Viết bài cho các khung giờ trống trong N ngày tới, mỗi lần 1 bài.
-- Cập nhật tương tác và tiếp cận của bài đã đăng, 3 giờ một lần.
+Mỗi phút app chạy một lượt:
+- Đồng bộ dữ liệu web (6 giờ/lần).
+- Đăng bài đã duyệt khi tới giờ; link web ở bình luận đầu, có mã utm.
+- Viết bài cho khung giờ trống trong N ngày tới (mỗi lượt 1 bài), theo tỷ lệ chủ đề
+  Kiến thức / Review / Tin tức & xu hướng / Cộng đồng / Khuyến mãi.
+- **Thiết kế** (`lib/creative.js`, sharp + ffmpeg): bài thiếu ảnh thật có ảnh 1080×1350 theo màu thương hiệu
+  (ảnh sản phẩm thật + chữ Claude viết); mỗi tuần dựng vài **reel hoạt cảnh** 1080×1920 ~14 giây từ ảnh sản phẩm.
+  Ảnh/video thật trong kho luôn được ưu tiên, không bị thay.
+- **Kiểm tra trước khi tự duyệt:** giá trong bài phải khớp web, không nhãn ngoặc vuông, không "tốt nhất/số 1/rẻ nhất",
+  không viết theo mẫu. Bài không qua bị giữ lại ở Hàng chờ kèm lý do.
+- **Nghiên cứu** (`lib/brain.js`, mỗi tuần): Claude tìm tin trên web, lưu 5–8 ý tưởng có dữ kiện + URL nguồn + sản phẩm liên quan.
+- **Phân tích** (mỗi tuần): đọc số liệu bài đã đăng, viết báo cáo; khi có ≥ 6 bài có số liệu thì tự chỉnh tỷ lệ chủ đề
+  (giới hạn, khuyến mãi ≤ 15%), số reel/tuần; ≥ 10 bài thì chỉnh cả giờ đăng. Bài học rút ra được đưa vào brief cho bài sau.
+- Số liệu bài đã đăng cập nhật 3 giờ/lần.
 
-Cách chọn nội dung:
-- **Chủ đề bài:** chọn theo phần thiếu nhiều nhất so với tỷ lệ mục tiêu (40/30/20/10) trong 20 bài gần nhất.
-- **Sản phẩm:** không nhắc lại cùng sản phẩm trong 30 ngày, cùng bài kiến thức trong 120 ngày. Ưu tiên sản phẩm đã có ảnh thật trong kho.
-- **Ràng buộc nội dung:** Claude chỉ dùng dữ kiện có trong dữ liệu, không bịa giá, khuyến mãi hay khách hàng.
-- **Bài khuyến mãi:** chỉ viết khi ô "Khuyến mãi đang chạy" trong Cài đặt có nội dung.
-- **Link website:** đặt ở bình luận đầu, có gắn mã utm để đo lượng khách từ Facebook sang web.
-
-Khi token hết hạn hoặc bị thu hồi, app tự tạm dừng đăng và ghi lại vào Nhật ký.
+Khi token hết hạn hoặc bị thu hồi, app tự tạm dừng đăng và ghi vào Nhật ký.
