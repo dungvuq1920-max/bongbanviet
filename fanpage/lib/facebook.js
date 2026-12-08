@@ -216,7 +216,7 @@ async function publish(post) {
   const target = res.fb_post_id || res.fb_id;
   if (linkInComment && target) {
     try {
-      await call(G(`${target}/comments`), { method: 'POST', params: { message: `${post.product_slug ? 'Xem chi tiết và giá mới nhất' : 'Đọc thêm trên website'}: ${post.link}` } });
+      await call(G(`${target}/comments`), { method: 'POST', params: { message: `${post.product_slug ? 'Xem chi tiết và giá mới nhất' : /bongbanviet\.com/i.test(post.link) ? 'Đọc thêm trên website' : 'Bài gốc'}: ${post.link}` } });
     } catch (e) { log('warn', `Bài #${post.id}: không thêm được bình luận link (${e.message})`); }
   }
   try {

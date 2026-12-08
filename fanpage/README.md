@@ -64,10 +64,13 @@ Mỗi đợt nghiên cứu chọn khoảng 6 mảng, ưu tiên mảng đang thi�
 
 - **Nguồn:** chỉ nguồn chính thống: ITTF, WTT, ATTU, Liên đoàn Bóng bàn Việt Nam, Cục TDTT, báo chính thống, trang hãng.
   App tự loại URL mạng xã hội, diễn đàn, Wikipedia và sàn bán lẻ. Bài dựa trên nghiên cứu luôn có dòng "Nguồn: …" do app tự thêm.
-- **Ảnh thật:** app không dùng ảnh AI và không tải lại ảnh báo chí.
-  - Bài tin, trận đấu, tay vợt, lịch sử: đăng kèm link bài gốc (định dạng "link nguồn"), Facebook hiện ảnh của chính nguồn.
-  - Sản phẩm mới, đánh giá, dụng cụ: ảnh sản phẩm thật từ kho cửa hàng hoặc bongbanviet.com.
-  - Kỹ thuật: ảnh/video cửa hàng tự quay (chủ đề Kiến thức trong Kho media); chưa có thì dùng link nguồn.
+- **Ảnh thật** (`lib/images.js`): app không dùng ảnh AI và không tải lại ảnh báo chí. Ảnh/video cửa hàng tự chụp luôn được ưu tiên.
+  - **Album sản phẩm:** nhiều ảnh của cùng sản phẩm (hoặc mỗi sản phẩm một ảnh khi bài so sánh) lấy từ bongbanviet.com.
+  - **Wikimedia Commons:** bài tay vợt, trận kinh điển, lịch sử. Chỉ lấy ảnh có giấy phép dùng thương mại (CC BY, CC BY-SA, CC0, phạm vi công cộng),
+    không lấy ảnh có ghi chú hạn chế. Cuối bài tự ghi "Ảnh tư liệu: tác giả / Wikimedia Commons (giấy phép)". Ảnh được lưu vào Kho media (nguồn `licensed`).
+  - **Trang hãng:** bài sản phẩm mới/dụng cụ có nguồn là trang chính thức của hãng thì lấy ảnh đại diện của trang đó, ghi "Ảnh: <hãng>" (nguồn `brand`).
+  - **Sơ đồ mặt bàn:** bài kỹ thuật/chiến thuật chưa có ảnh thật: Claude mô tả đường bóng, di chuyển, vùng đánh; app vẽ sơ đồ 1080×1350.
+  - Tin giải đấu: đăng kèm link bài gốc (định dạng "link nguồn"), Facebook hiện ảnh của chính nguồn.
 - **Phân tích** (mỗi tuần): đọc số liệu bài đã đăng, viết báo cáo; khi có ≥ 6 bài có số liệu thì tự chỉnh tỷ lệ chủ đề
   (giới hạn, khuyến mãi ≤ 15%), số reel/tuần; ≥ 10 bài thì chỉnh cả giờ đăng. Bài học rút ra được đưa vào brief cho bài sau.
 - Số liệu bài đã đăng cập nhật 3 giờ/lần.

@@ -53,10 +53,11 @@ const RESEARCH_SCHEMA = {
           facts: { type: 'array', items: { type: 'string' }, description: '3–6 dữ kiện cụ thể đã kiểm chứng từ nguồn (tên, số liệu, ngày)' },
           sources: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' } }, required: ['title', 'url'], additionalProperties: false } },
           source_url: { type: 'string', description: 'URL bài gốc tốt nhất của nguồn chính thống để đăng kèm (Facebook hiện ảnh của chính bài đó). Phải là một trong các URL ở "sources".' },
+          image_query: { type: 'string', description: 'Tên tiếng Anh/Latin để tìm ảnh tư liệu trên Wikimedia Commons (vd. "Sora Matsushima", "Jun Mizutani") — chỉ cho mảng vận động viên, trận kinh điển, lịch sử; các mảng khác để rỗng.' },
           products: { type: 'array', items: { type: 'string' }, description: 'Mã sản phẩm liên quan trong DANH SÁCH HÀNG (dạng product:slug hoặc combo:slug), có thể rỗng' },
           expires_days: { type: 'integer', description: 'Sau bao nhiêu ngày thì nội dung hết thời sự (3–365)' },
         },
-        required: ['topic', 'title', 'angle', 'facts', 'sources', 'source_url', 'products', 'expires_days'],
+        required: ['topic', 'title', 'angle', 'facts', 'sources', 'source_url', 'image_query', 'products', 'expires_days'],
         additionalProperties: false,
       },
     },
@@ -99,7 +100,7 @@ ${list}`;
   const t = Date.now();
   log('info', 'Bắt đầu nghiên cứu xu hướng bóng bàn trên web…');
   const { data, model } = await ask({ system: 'Bạn là trợ lý nghiên cứu nội dung cho một cửa hàng bóng bàn ở Việt Nam. Trả lời bằng tiếng Việt có dấu. Chỉ dùng thông tin bạn đã thật sự đọc được từ nguồn.', prompt, schema: RESEARCH_SCHEMA, tools: ['WebSearch', 'WebFetch'], timeout: 900000 });
-  const ins = db.prepare(`INSERT INTO ideas (pillar, topic, title, angle, facts, sources, source_url, products, expires_at) VALUES (?,?,?,?,?,?,?,?,?)`);
+  const ins = db.prepare(`INSERT INTO ideas (pillar, topic, title, angle, facts, sources, source_url, products, expires_at, image_query) VALUES (?,?,?,?,?,?,?,?,?,?)`);
   let n = 0, dropped = 0;
   for (const i of (data.ideas || [])) {
     const t = topics.TOPICS[i.topic];
@@ -111,7 +112,8 @@ ${list}`;
     const src = sources.find(s => s.url === i.source_url) ? i.source_url : sources[0].url;
     const days = Math.min(t.days, Math.max(3, Number(i.expires_days) || t.days));
     ins.run(t.pillar, i.topic, String(i.title).slice(0, 120), String(i.angle || ''), JSON.stringify(i.facts.slice(0, 8)),
-      JSON.stringify(sources.slice(0, 5)), src, JSON.stringify(products.slice(0, 3)), new Date(Date.now() + days * 864e5).toISOString());
+      JSON.stringify(sources.slice(0, 5)), src, JSON.stringify(products.slice(0, 3)), new Date(Date.now() + days * 864e5).toISOString(),
+      String(i.image_query || '').replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 60));
     n++;
   }
   if (dropped) log('info', `Nghiên cứu: bỏ ${dropped} ý tưởng thiếu nguồn chính thống/dữ kiện`);

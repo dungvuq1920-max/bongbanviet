@@ -253,7 +253,7 @@
   }
   function creativeChip(p) {
     const k = p.creative && p.creative.kind;
-    return k === 'reel' ? `<span class="chip chip--design">${ic('film', 'ic--sm')}reel hoạt cảnh</span>` : k === 'image' ? `<span class="chip chip--design">${ic('image', 'ic--sm')}ảnh thiết kế</span>` : '';
+    return k === 'reel' ? `<span class="chip chip--design">${ic('film', 'ic--sm')}reel hoạt cảnh</span>` : k === 'image' ? `<span class="chip chip--design">${ic('image', 'ic--sm')}ảnh thiết kế</span>` : k === 'diagram' ? `<span class="chip chip--design">${ic('image', 'ic--sm')}sơ đồ</span>` : '';
   }
   const ACT_MSG = { approve: 'Đã duyệt — sẽ đăng đúng giờ', publish: 'Đã đăng lên Facebook', rewrite: 'Claude đã viết lại bài', reject: 'Đã bỏ bài', restore: 'Đã khôi phục về Chờ duyệt', unapprove: 'Đã huỷ duyệt', delete: 'Đã xoá bài' };
   async function postAction(id, a, btn) {

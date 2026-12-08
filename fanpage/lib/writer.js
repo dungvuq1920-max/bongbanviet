@@ -2,6 +2,7 @@
 const { db, get, log } = require('./db');
 const catalog = require('./catalog');
 const topics = require('./topics');
+const images = () => require('./images'); // nạp muộn (images → catalog → db)
 
 const PILLARS = {
   'kien-thuc': { label: 'Kiến thức & tư vấn', key: 'mix_kien_thuc' },
@@ -57,8 +58,9 @@ function candidateFor(pillar) {
     const pool = withReal.length && Math.random() < 0.75 ? withReal : prods.filter(p => p.price);
     const p = pick(pool.length ? pool : prods);
     const ref = p.kind + ':' + p.slug;
-    const real = db.prepare(`SELECT * FROM media WHERE product_slug = ? AND kind = 'image' ORDER BY used_count, created_at LIMIT 4`).all(ref);
-    const media = real.length ? real.map(m => ({ type: 'media', id: m.id })) : [{ type: 'web', url: catalog.absUrl(p.image) }];
+    const real = db.prepare(`SELECT * FROM media WHERE product_slug = ? AND kind = 'image' AND source != 'design' ORDER BY used_count, created_at LIMIT 4`).all(ref);
+    // Không có ảnh kho thì đăng album các ảnh sản phẩm trên web (nhiều góc chụp)
+    const media = real.length ? real.map(m => ({ type: 'media', id: m.id })) : images().productGallery(ref, 4);
     return { pillar, product_slug: ref, media, link: p.url };
   }
   if (pillar === 'tin-tuc') return ideaCandidate(['tin-tuc']);
@@ -106,8 +108,8 @@ function fromIdea(idea) {
   const it = ref ? catalog.item(...ref.split(':')) : null;
   const base = { pillar: idea.pillar, idea_id: idea.id, topic: idea.topic || '', product_slug: ref };
   if (t.image === 'product' && it) {
-    const real = db.prepare(`SELECT id FROM media WHERE product_slug = ? AND kind = 'image' ORDER BY used_count LIMIT 4`).all(ref);
-    const media = real.length ? real.map(m => ({ type: 'media', id: m.id })) : it.image ? [{ type: 'web', url: catalog.absUrl(it.image) }] : [];
+    const real = db.prepare(`SELECT id FROM media WHERE product_slug = ? AND kind = 'image' AND source != 'design' ORDER BY used_count LIMIT 4`).all(ref);
+    const media = real.length ? real.map(m => ({ type: 'media', id: m.id })) : images().productGallery(ref, 4);
     if (media.length) return { ...base, media, link: it.url };
   }
   if (t.image === 'own') {
@@ -159,8 +161,8 @@ function plan(slotDate = new Date(), force = {}) {
     if (force.product_slug) {
       const [kind, slug] = force.product_slug.split(':');
       const it = catalog.item(kind, slug);
-      if (it) { c.product_slug = force.product_slug; c.link = it.url; c.article_slug = ''; c.media = it.image ? [{ type: 'web', url: catalog.absUrl(it.image) }] : []; }
-      const real = db.prepare(`SELECT id FROM media WHERE product_slug = ? AND kind='image' ORDER BY used_count LIMIT 4`).all(force.product_slug);
+      if (it) { c.product_slug = force.product_slug; c.link = it.url; c.article_slug = ''; c.media = images().productGallery(force.product_slug, 4); }
+      const real = db.prepare(`SELECT id FROM media WHERE product_slug = ? AND kind='image' AND source != 'design' ORDER BY used_count LIMIT 4`).all(force.product_slug);
       if (real.length) c.media = real.map(m => ({ type: 'media', id: m.id }));
     }
     if (force.article_slug) {
@@ -245,8 +247,26 @@ const SCHEMA = {
       required: ['headline', 'sub', 'points'],
       additionalProperties: false,
     },
+    diagram: {
+      type: 'object',
+      description: 'Sơ đồ mặt bàn nhìn từ trên xuống để minh hoạ kỹ thuật/chiến thuật. Toạ độ: x từ 0 (mép trái) đến 1 (mép phải); y từ 0 (cuối bàn phía BẠN, ở dưới) đến 1 (cuối bàn phía ĐỐI THỦ, ở trên); lưới ở y=0.5. Được dùng giá trị ngoài bàn (-0.2..1.2) cho vị trí đứng/di chuyển.',
+      properties: {
+        use: { type: 'boolean', description: 'true chỉ khi bài nói về đường bóng, vị trí trên bàn hoặc di chuyển mà sơ đồ giúp hiểu rõ hơn' },
+        title: { type: 'string', description: 'Tiêu đề sơ đồ, tối đa 40 ký tự' },
+        shots: { type: 'array', items: { type: 'object', properties: {
+          from: { type: 'array', items: { type: 'number' }, description: '[x, y]' }, to: { type: 'array', items: { type: 'number' }, description: '[x, y]' },
+          kind: { type: 'string', enum: ['ball', 'move'], description: 'ball = đường bóng (đỏ), move = di chuyển của người chơi (trắng)' },
+          label: { type: 'string', description: 'Nhãn ngắn ≤ 18 ký tự, ví dụ "1. Đối thủ giật"' } }, required: ['from', 'to', 'kind', 'label'], additionalProperties: false },
+          description: '2–5 mũi tên theo thứ tự diễn biến' },
+        zones: { type: 'array', items: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, label: { type: 'string', description: '≤ 16 ký tự' } },
+          required: ['x', 'y', 'label'], additionalProperties: false }, description: '0–3 vùng cần chú ý' },
+        note: { type: 'string', description: 'Một câu chú thích dưới sơ đồ, tối đa 90 ký tự' },
+      },
+      required: ['use', 'title', 'shots', 'zones', 'note'],
+      additionalProperties: false,
+    },
   },
-  required: ['title', 'message', 'hashtags', 'overlay'],
+  required: ['title', 'message', 'hashtags', 'overlay', 'diagram'],
   additionalProperties: false,
 };
 
@@ -256,8 +276,12 @@ function mediaNotes(media) {
     if (m.type !== 'media') continue;
     const r = db.prepare('SELECT * FROM media WHERE id = ?').get(m.id);
     if (!r) continue;
+    if (r.source === 'licensed') { notes.push(`- Ảnh tư liệu từ Wikimedia Commons (KHÔNG phải ảnh của sự kiện trong bài — đừng mô tả như ảnh sự kiện, đừng viết lời bình về ảnh): ${String(r.note).split(' — ')[1] || ''}`); continue; }
+    if (r.source === 'brand') { notes.push('- Ảnh sản phẩm từ trang chính thức của hãng'); continue; }
     notes.push(`- ${r.kind === 'video' ? 'Video' : 'Ảnh'} ${r.source === 'real' ? 'chụp/quay thật' : 'infographic'}${r.note ? ': ' + r.note : ''}`);
   }
+  const web = (media || []).filter(m => m.type === 'web').length;
+  if (web) notes.push(`- ${web} ảnh sản phẩm chụp thật trên website cửa hàng${web > 1 ? ' (album nhiều góc)' : ''}`);
   return notes.join('\n');
 }
 
@@ -285,6 +309,10 @@ function buildBrief(c) {
     : c.product_slug ? 'trang sản phẩm trên website (mời xem giá/chi tiết, KHÔNG nói là bài viết)'
       : c.link ? 'trang chủ website' : 'không có link — đừng nhắc "link" hay "xem trên website"';
   parts.push(`LINK KÈM BÀI: ${lk}.`);
+  const hasPic = (c.media || []).length > 0;
+  parts.push(c.pillar === 'kien-thuc' && !hasPic && c.format !== 'link'
+    ? 'SƠ ĐỒ: bài này chưa có ảnh thật. Nếu nội dung có đường bóng, vị trí trên bàn hoặc di chuyển, hãy điền "diagram" (use=true) — app sẽ vẽ sơ đồ mặt bàn làm ảnh bài. Mũi tên phải đúng với nội dung bài, đúng thứ tự diễn biến, không bịa chi tiết ngoài DỮ LIỆU. Nếu không hợp thì use=false.'
+    : 'SƠ ĐỒ: không cần — điền diagram.use=false, các mảng rỗng.');
   const recent = recentPosts(10).map(p => (p.message || '').split('\n')[0]).filter(Boolean);
   if (recent.length) parts.push(`Các câu mở đầu gần đây (đừng lặp lại kiểu mở bài này):\n${recent.map(r => '- ' + r.slice(0, 120)).join('\n')}`);
   const notes = get('insight_notes').trim();
@@ -316,7 +344,7 @@ async function callClaude(brief) {
   } catch (e) {
     if (e && e.status === 400) {
       // Model/API không hỗ trợ structured output → yêu cầu JSON bằng lời
-      res = await client.messages.create({ ...params, messages: [{ role: 'user', content: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags","overlay":{"headline","sub","points"}}.' }] });
+      res = await client.messages.create({ ...params, messages: [{ role: 'user', content: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags","overlay":{"headline","sub","points"},"diagram":{"use","title","shots","zones","note"}}.' }] });
     } else throw e;
   }
   if (res.stop_reason === 'refusal') throw new Error('Claude từ chối viết bài này');
@@ -399,7 +427,7 @@ function runClaudeCode({ prompt, system, schema, model, effort, tools = [], time
 }
 
 async function callClaudeCode(brief) {
-  const r = await runClaudeCode({ prompt: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags","overlay"}.', system: SYSTEM, schema: SCHEMA, model: get('claude_model') });
+  const r = await runClaudeCode({ prompt: brief + '\n\nChỉ trả về một đối tượng JSON {"title","message","hashtags","overlay","diagram"}.', system: SYSTEM, schema: SCHEMA, model: get('claude_model') });
   const out = r.data && r.data.message ? r.data : parseJsonLoose(r.text);
   return { ...out, writer: (r.model || 'claude') + ' · Claude Code' };
 }
@@ -479,7 +507,10 @@ async function write(c) {
   const ov = out.overlay || {};
   const overlay = { headline: String(ov.headline || out.title || '').slice(0, 60), sub: String(ov.sub || '').slice(0, 80),
     points: (Array.isArray(ov.points) ? ov.points : []).map(x => String(x).slice(0, 70)).filter(Boolean).slice(0, 4) };
-  return { title: String(out.title || '').slice(0, 80), message: composeMessage(out.message, out.hashtags, link, { source: sourceLine(c), preview: c.format === 'link' }), link, writer: out.writer, overlay };
+  const credit = images().creditLine(c.media);
+  const src = [sourceLine(c), credit].filter(Boolean).join('\n');
+  const dg = out.diagram && out.diagram.use && Array.isArray(out.diagram.shots) && out.diagram.shots.length ? out.diagram : null;
+  return { title: String(out.title || '').slice(0, 80), message: composeMessage(out.message, out.hashtags, link, { source: src, preview: c.format === 'link' }), link, writer: out.writer, overlay, diagram: dg };
 }
 
 // Kiểm tra trước khi tự duyệt: chặn bài có giá lạ, nhãn ngoặc vuông, quá ngắn/dài, viết theo mẫu

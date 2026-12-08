@@ -255,19 +255,114 @@ async function makeReel(c, ov) {
   return saveMedia(file, 'video', 'video/mp4', c, `Reel hoạt cảnh ${Math.round(secs)}s: ` + clean(ov.headline).slice(0, 70), { width: 1080, height: 1920 });
 }
 
-// Quyết định thiết kế cho bài: reel hoạt cảnh, ảnh sản phẩm thiết kế, hoặc thẻ chữ. Ảnh/video THẬT giữ nguyên.
-async function forPost(c, ov) {
-  if (get('auto_creative') !== '1' || !ov || !ov.headline) return null;
+// ---------- Sơ đồ chiến thuật 1080×1350: mặt bàn nhìn từ trên, đường bóng, di chuyển ----------
+// Toạ độ: x 0..1 trái→phải; y 0 = cuối bàn phía "Bạn" (dưới), y 1 = cuối bàn đối thủ (trên), lưới ở y = 0.5
+async function diagramImage(c, d) {
+  const W = 1080, H = 1350;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
+  const title = fit(d.title || '', [56, 50, 46, 42], 960, 2);
+  const titleTop = 140, hTitle = title.lines.length * title.size * 1.12;
+  // Bảng chiến thuật: mặt bàn bên trái (tỉ lệ thật 1.525 × 2.74), cột chú thích bên phải
+  const ty = Math.round(titleTop + hTitle + 70), th = 1070 - ty, tw = Math.round(th * 0.556);
+  const T = { x: 120, y: ty, w: tw, h: th };
+  const P = ([x, y] = []) => [T.x + clamp(x, -0.2, 1.2) * T.w, T.y + T.h - clamp(y, -0.22, 1.08) * T.h];
+  const tag = PILLAR_TAG[c.pillar] || 'Bóng Bàn Việt';
+  const shots = (d.shots || []).slice(0, 6);
+  const zones = (d.zones || []).slice(0, 3);
+  const badges = [];
+  const badge = (x, y, n, fill) => {
+    // né huy hiệu đã đặt
+    for (let k = 0; k < 6 && badges.some(b => Math.hypot(b[0] - x, b[1] - y) < 52); k++) y += 40;
+    badges.push([x, y]);
+    return `<circle cx="${x}" cy="${y}" r="25" fill="${fill}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 10}" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="900" fill="#fff">${n}</text>`;
+  };
+  const zoneSvg = zones.map(z => { const [x, y] = P([z.x, z.y]);
+    return `<circle cx="${x}" cy="${y}" r="56" fill="#FFB000" opacity=".25" stroke="#FFB000" stroke-width="4" stroke-dasharray="10 8"/>`; }).join('');
+  let marks = '';
+  const shotSvg = shots.map((s, i) => {
+    const [x1, y1] = P(s.from), [x2, y2] = P(s.to);
+    const ball = s.kind !== 'move';
+    // Đường bóng cong nhẹ, di chuyển là đường thẳng
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, len = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const bend = ball ? (i % 2 ? -1 : 1) * Math.min(60, len * 0.12) : 0;
+    const cx = mx - (y2 - y1) / len * bend, cy = my + (x2 - x1) / len * bend;
+    marks += badge(Math.round((mx + cx) / 2), Math.round((my + cy) / 2), i + 1, ball ? C.rubber : '#3B4D66');
+    return `<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" fill="none" stroke="${ball ? C.rubber : '#fff'}" stroke-width="${ball ? 8 : 7}"
+        ${ball ? 'stroke-dasharray="20 13"' : ''} stroke-linecap="round" marker-end="url(#${ball ? 'ar' : 'aw'})"/>
+      ${ball ? `<circle cx="${x1}" cy="${y1}" r="14" fill="#FFB000" stroke="#fff" stroke-width="3"/>` : `<circle cx="${x1}" cy="${y1}" r="11" fill="#fff"/>`}`;
+  }).join('');
+  // Cột chú thích
+  const CX = T.x + T.w + 64, CW = W - 50 - CX;
+  let y = T.y + 10;
+  let col = `<g font-family="${FONT}" font-size="24" fill="${C.mute}">
+      <line x1="${CX}" y1="${y}" x2="${CX + 56}" y2="${y}" stroke="${C.rubber}" stroke-width="7" stroke-dasharray="14 9"/><text x="${CX + 70}" y="${y + 8}">đường bóng</text>
+      <line x1="${CX}" y1="${y + 44}" x2="${CX + 56}" y2="${y + 44}" stroke="#fff" stroke-width="6"/><text x="${CX + 70}" y="${y + 52}">di chuyển</text></g>`;
+  y += 120;
+  const per = (txt, size) => wrap(txt, size, CW - 64, 3, 0.5);
+  shots.forEach((s, i) => {
+    const txt = String(s.label || '').replace(/^\s*\d+\s*[.):\-]\s*/, '') || (s.kind === 'move' ? 'Di chuyển' : 'Đường bóng');
+    const l = per(txt, 30);
+    col += `<circle cx="${CX + 22}" cy="${y - 10}" r="22" fill="${s.kind === 'move' ? '#3B4D66' : C.rubber}"/><text x="${CX + 22}" y="${y}" text-anchor="middle" font-family="${FONT}" font-size="26" font-weight="900" fill="#fff">${i + 1}</text>
+      <text x="${CX + 62}" y="${y}" font-family="${FONT}" font-size="30" font-weight="700" fill="#fff">${tspans(l, CX + 62, 30, 1.2)}</text>`;
+    y += l.length * 36 + 34;
+  });
+  zones.forEach(z => {
+    const l = per(z.label || 'Vùng nhắm', 28);
+    col += `<circle cx="${CX + 22}" cy="${y - 10}" r="20" fill="#FFB000" opacity=".5" stroke="#FFB000" stroke-width="3" stroke-dasharray="6 5"/>
+      <text x="${CX + 62}" y="${y}" font-family="${FONT}" font-size="28" font-weight="600" fill="#F6D58E">${tspans(l, CX + 62, 28, 1.2)}</text>`;
+    y += l.length * 34 + 30;
+  });
+  const note = wrap(d.note || '', 28, CW, 5, 0.5);
+  if (note.length) col += `<line x1="${CX}" y1="${y}" x2="${CX + CW}" y2="${y}" stroke="#2B4468" stroke-width="2"/>
+      <text x="${CX}" y="${y + 50}" font-family="${FONT}" font-size="28" font-style="italic" fill="#DCE6F2">${tspans(note, CX, 28, 1.3)}</text>`;
+  const svg = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ar" markerUnits="userSpaceOnUse" markerWidth="32" markerHeight="32" refX="19" refY="16" orient="auto"><path d="M0,2 L32,16 L0,30 z" fill="${C.rubber}"/></marker>
+      <marker id="aw" markerUnits="userSpaceOnUse" markerWidth="30" markerHeight="30" refX="18" refY="15" orient="auto"><path d="M0,2 L30,15 L0,28 z" fill="#fff"/></marker>
+    </defs>
+    <rect width="${W}" height="${H}" fill="${C.deep}"/>
+    <rect x="60" y="54" width="${tag.length * 16 + 64}" height="52" rx="26" fill="${C.table}"/>
+    <text x="${60 + (tag.length * 16 + 64) / 2}" y="89" text-anchor="middle" font-family="${FONT}" font-size="26" font-weight="700" fill="#fff">${esc(tag)}</text>
+    <text x="60" y="${titleTop + title.size * 0.8}" font-family="${FONT}" font-size="${title.size}" font-weight="900" fill="#fff">${tspans(title.lines, 60, title.size)}</text>
+    <rect x="${T.x - 14}" y="${T.y - 14}" width="${T.w + 28}" height="${T.h + 28}" rx="10" fill="#0A1F3B"/>
+    <rect x="${T.x}" y="${T.y}" width="${T.w}" height="${T.h}" fill="${C.table}" stroke="#fff" stroke-width="6"/>
+    <line x1="${T.x + T.w / 2}" y1="${T.y}" x2="${T.x + T.w / 2}" y2="${T.y + T.h}" stroke="#fff" stroke-width="3"/>
+    <line x1="${T.x - 30}" y1="${T.y + T.h / 2}" x2="${T.x + T.w + 30}" y2="${T.y + T.h / 2}" stroke="#E8EEF6" stroke-width="10"/>
+    <text transform="translate(78 ${T.y + T.h / 4}) rotate(-90)" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="800" fill="${C.mute}">ĐỐI THỦ</text>
+    <text transform="translate(78 ${T.y + T.h * 3 / 4}) rotate(-90)" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="800" fill="#fff">BẠN</text>
+    <text transform="translate(78 ${T.y + T.h / 2}) rotate(-90)" text-anchor="middle" font-family="${FONT}" font-size="22" fill="${C.mute}">lưới</text>
+    ${zoneSvg}${shotSvg}${marks}${col}
+    ${footerSvg(W, H - 30)}
+  </svg>`;
+  return sharp(Buffer.from(svg)).composite([{ input: await logoCircle(90), left: W - 150, top: 40 }]).jpeg({ quality: 90 }).toBuffer();
+}
+async function makeDiagram(c, d) {
+  const buf = await diagramImage(c, d);
+  const file = newName('jpg');
+  fs.writeFileSync(path.join(MEDIA_DIR, file), buf);
+  return saveMedia(file, 'image', 'image/jpeg', c, 'Sơ đồ: ' + clean(d.title).slice(0, 80), { width: 1080, height: 1350 });
+}
+
+// Quyết định thiết kế cho bài: reel hoạt cảnh, sơ đồ, ảnh sản phẩm thiết kế, hoặc thẻ chữ.
+// Ảnh THẬT (kho cửa hàng, Wikimedia Commons, ảnh hãng, album ảnh sản phẩm) giữ nguyên.
+async function forPost(c, ov, diagram) {
+  if (get('auto_creative') !== '1') return null;
   if (c.format === 'link') return null; // ảnh thật lấy từ bài gốc của nguồn chính thống
   const media = c.media || [];
-  const hasReal = media.some(m => m.type === 'media' && (db.prepare('SELECT source FROM media WHERE id = ?').get(m.id) || {}).source === 'real');
-  if (c.motion) {
+  const src = m => m.type === 'media' ? (db.prepare('SELECT source FROM media WHERE id = ?').get(m.id) || {}).source : 'web';
+  const keep = media.some(m => ['real', 'licensed', 'brand'].includes(src(m))) || media.length >= 2;
+  if (c.motion && ov && ov.headline) {
     try {
       const id = await makeReel(c, ov);
       return { media: [{ type: 'media', id }], format: 'reel', creative: { kind: 'reel', overlay: ov } };
     } catch (e) { log('warn', 'Dựng reel lỗi, chuyển sang ảnh thiết kế: ' + e.message); }
   }
-  if (hasReal) return null;
+  if (keep) return null;
+  if (diagram && (diagram.shots || []).length) {
+    const id = await makeDiagram(c, diagram);
+    return { media: [{ type: 'media', id }], format: 'photo', creative: { kind: 'diagram', overlay: ov, diagram } };
+  }
+  if (!ov || !ov.headline) return null;
   const id = await makeImage(c, ov);
   return { media: [{ type: 'media', id }], format: 'photo', creative: { kind: 'image', overlay: ov } };
 }
@@ -289,4 +384,4 @@ async function coverImage() {
   return sharp(Buffer.from(svg)).jpeg({ quality: 92 }).toBuffer();
 }
 
-module.exports = { forPost, makeImage, makeReel, feedImage, coverImage, hasFfmpeg, PILLAR_TAG };
+module.exports = { forPost, makeImage, makeReel, makeDiagram, diagramImage, feedImage, coverImage, hasFfmpeg, PILLAR_TAG };

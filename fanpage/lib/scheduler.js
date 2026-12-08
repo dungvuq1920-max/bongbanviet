@@ -5,6 +5,7 @@ const fb = require('./facebook');
 const catalog = require('./catalog');
 const creative = require('./creative');
 const brain = require('./brain');
+const images = require('./images');
 
 const GRACE_MS = 6 * 3600e3;   // máy tắt quá 6 tiếng thì dời bài sang khung kế tiếp thay vì đăng muộn
 let busy = false;
@@ -44,12 +45,14 @@ function nextFreeSlot() {
 
 async function createPost({ slot, force } = {}) {
   const at = slot || nextFreeSlot() || new Date(Date.now() + 864e5);
-  const c = writer.plan(at, force || {});
+  let c = writer.plan(at, force || {});
   if (!c) throw new Error('Chưa đủ dữ liệu để viết bài mới: hãy thêm ảnh/video thật vào Kho media hoặc đồng bộ dữ liệu web');
+  // Bổ sung ảnh thật: album sản phẩm, ảnh hãng, ảnh tư liệu Wikimedia Commons
+  c = await images.enrich(c);
   const w = await writer.write(c);
-  // Thiết kế ảnh / dựng reel khi bài thiếu ảnh thật
+  // Thiết kế ảnh / sơ đồ / dựng reel khi bài thiếu ảnh thật
   let cr = null;
-  try { cr = await creative.forPost(c, w.overlay); } catch (e) { log('warn', 'Thiết kế ảnh lỗi: ' + e.message); }
+  try { cr = await creative.forPost(c, w.overlay, w.diagram); } catch (e) { log('warn', 'Thiết kế ảnh lỗi: ' + e.message); }
   if (cr) { c.media = cr.media; c.format = cr.format; }
   else if (c.motion) { c.format = (c.media || []).length ? 'photo' : 'text'; }
   const issues = writer.qa(c, w);
@@ -60,7 +63,7 @@ async function createPost({ slot, force } = {}) {
     JSON.stringify(c.media || []), at.toISOString(), w.writer, JSON.stringify(cr ? cr.creative : { kind: 'none', overlay: w.overlay }), c.idea_id || null,
     auto && issues.length ? 'Chưa tự duyệt: ' + issues.join('; ') : null);
   if (c.idea_id) db.prepare(`UPDATE ideas SET status='used' WHERE id=?`).run(c.idea_id);
-  log(auto && issues.length ? 'warn' : 'info', `Đã viết bài #${info.lastInsertRowid} (${writer.PILLARS[c.pillar].label}, ${FMT[c.format] || c.format}${cr ? ', ' + (cr.creative.kind === 'reel' ? 'reel hoạt cảnh' : 'ảnh thiết kế') : ''}) cho ${at.toLocaleString('vi-VN')} — `
+  log(auto && issues.length ? 'warn' : 'info', `Đã viết bài #${info.lastInsertRowid} (${writer.PILLARS[c.pillar].label}, ${FMT[c.format] || c.format}${cr ? ', ' + ({ reel: 'reel hoạt cảnh', diagram: 'sơ đồ' }[cr.creative.kind] || 'ảnh thiết kế') : ''}) cho ${at.toLocaleString('vi-VN')} — `
     + (status === 'approved' ? 'tự duyệt' : auto ? 'giữ lại chờ duyệt: ' + issues.join('; ') : 'chờ duyệt'));
   return info.lastInsertRowid;
 }
@@ -103,8 +106,11 @@ async function rewrite(id) {
   const w = await writer.write(c);
   const cr0 = p.creative ? JSON.parse(p.creative) : {};
   db.prepare(`UPDATE posts SET title=?, message=?, link=?, writer=?, creative=?, status=CASE WHEN status='failed' THEN 'draft' ELSE status END, updated_at=datetime('now') WHERE id=?`)
-    .run(w.title, w.message, w.link, w.writer, JSON.stringify({ ...cr0, overlay: w.overlay }), id);
-  if (cr0.kind === 'image' || cr0.kind === 'reel') await redesign(id, cr0.kind).catch(e => log('warn', `Bài #${id}: thiết kế lại lỗi (${e.message})`));
+    .run(w.title, w.message, w.link, w.writer, JSON.stringify({ ...cr0, overlay: w.overlay, ...(w.diagram ? { diagram: w.diagram } : {}) }), id);
+  if (cr0.kind === 'diagram' && w.diagram) {
+    const mid = await creative.makeDiagram(c, w.diagram);
+    db.prepare(`UPDATE posts SET media=?, format='photo', updated_at=datetime('now') WHERE id=?`).run(JSON.stringify([{ type: 'media', id: mid }]), id);
+  } else if (cr0.kind === 'image' || cr0.kind === 'reel') await redesign(id, cr0.kind).catch(e => log('warn', `Bài #${id}: thiết kế lại lỗi (${e.message})`));
 }
 
 async function publishPost(id) {
