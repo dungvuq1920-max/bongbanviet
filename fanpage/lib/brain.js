@@ -68,13 +68,13 @@ const RESEARCH_SCHEMA = {
 
 const BLOCKED_SOURCE = /(facebook\.com|fb\.watch|tiktok\.com|instagram\.com|x\.com|twitter\.com|reddit\.com|quora\.com|wikipedia\.org|shopee\.|lazada\.|tiki\.vn|amazon\.|aliexpress\.|blogspot\.|wordpress\.com|mytabletennis\.net|tabletennisdaily\.com\/forum|ooakforum)/i;
 
-async function research() {
+async function research({ only } = {}) {
   const items = db.prepare(`SELECT kind, slug, name, brand, price FROM catalog WHERE kind IN ('product','combo') AND in_stock = 1 ORDER BY kind, brand, name`).all();
   const list = items.map(i => `${i.kind}:${i.slug} | ${i.name}${i.price ? ' | ' + i.price : ''}`).join('\n');
   const recent = db.prepare(`SELECT title FROM ideas WHERE created_at >= datetime('now','-90 days')`).all().map(r => '- ' + r.title).join('\n');
   const focus = get('research_focus').trim();
   const today = new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-  const picked = topics.pickForResearch(6);
+  const picked = only && only.length ? only.filter(id => topics.TOPICS[id]) : topics.pickForResearch(6);
   const brief = picked.map((id, i) => { const t = topics.TOPICS[id];
     return `${i + 1}. [${id}] ${t.label} — tìm: ${t.find}.\n   Nguồn được dùng: ${t.sources}.`; }).join('\n');
   const prompt = `Hôm nay là ${today}. Hãy dùng công cụ tìm kiếm web để chuẩn bị tư liệu cho fanpage của cửa hàng dưới đây.
@@ -98,7 +98,7 @@ ${recent ? '\nĐã có các chủ đề này, đừng lặp lại:\n' + recent :
 DANH SÁCH HÀNG (mã | tên | giá):
 ${list}`;
   const t = Date.now();
-  log('info', 'Bắt đầu nghiên cứu xu hướng bóng bàn trên web…');
+  log('info', only ? 'Quét tin nóng (giải đấu trong nước & quốc tế)…' : 'Bắt đầu nghiên cứu xu hướng bóng bàn trên web…');
   const { data, model } = await ask({ system: 'Bạn là trợ lý nghiên cứu nội dung cho một cửa hàng bóng bàn ở Việt Nam. Trả lời bằng tiếng Việt có dấu. Chỉ dùng thông tin bạn đã thật sự đọc được từ nguồn.', prompt, schema: RESEARCH_SCHEMA, tools: ['WebSearch', 'WebFetch'], timeout: 900000 });
   const ins = db.prepare(`INSERT INTO ideas (pillar, topic, title, angle, facts, sources, source_url, products, expires_at, image_query) VALUES (?,?,?,?,?,?,?,?,?,?)`);
   let n = 0, dropped = 0;
@@ -117,9 +117,12 @@ ${list}`;
     n++;
   }
   if (dropped) log('info', `Nghiên cứu: bỏ ${dropped} ý tưởng thiếu nguồn chính thống/dữ kiện`);
-  set('last_research_at', new Date().toISOString());
-  const id = saveReport('research', { summary: data.summary || '', ideas: n, model, seconds: Math.round((Date.now() - t) / 1000) });
-  log('info', `Nghiên cứu xong: ${n} ý tưởng bài mới (${Math.round((Date.now() - t) / 1000)} giây)`);
+  set(only ? 'last_news_at' : 'last_research_at', new Date().toISOString());
+  if (!only) set('last_news_at', new Date().toISOString());
+  const id = saveReport('research', { summary: data.summary || '', ideas: n, model, seconds: Math.round((Date.now() - t) / 1000), news_only: !!only });
+  log('info', `${only ? 'Quét tin' : 'Nghiên cứu'} xong: ${n} ý tưởng bài mới (${Math.round((Date.now() - t) / 1000)} giây)`);
+  if (n) require('./telegram').notify(`🔎 ${only ? 'Quét tin' : 'Nghiên cứu'} xong: ${n} ý tưởng mới.
+${String(data.summary || '').slice(0, 600)}`);
   return { id, ideas: n, summary: data.summary || '' };
 }
 
@@ -249,6 +252,7 @@ Chỉ đặt "field" khi app cập nhật được qua API: ${Object.entries(EDI
 
 // ---------- Lịch tự lái ----------
 let running = null;
+const vnHour = () => Number(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', hour12: false }));
 async function autoTick() {
   if (running || writer.engine() === 'template') return;
   const age = k => { const v = get(k); return v ? Date.now() - new Date(v).getTime() : Infinity; };
@@ -259,14 +263,18 @@ async function autoTick() {
     const every = Math.max(3, 7 / perDay) * 864e5;
     if (get('auto_research') === '1' && (age('last_research_at') > every || (stock < 3 && age('last_research_at') > 2 * 864e5))) {
       running = 'research'; await research();
+    } else if (get('auto_research') === '1' && age('last_news_at') > 20 * 3600e3 && vnHour() >= 5 && vnHour() < 22) {
+      // Mỗi ngày quét tin giải đấu một lần (sáng sớm, trước khung 8:30) để tin mới lên page sớm nhất
+      running = 'news'; await research({ only: writer.URGENT_TOPICS });
     } else if (get('autopilot') === '1' && age('last_analysis_at') > 7 * 864e5) {
       running = 'analysis'; await analyze();
     }
   } catch (e) {
     // Lỗi thì đợi 6 giờ rồi thử lại
-    const k = running === 'research' ? 'last_research_at' : 'last_analysis_at';
-    set(k, new Date(Date.now() - 7 * 864e5 + 6 * 3600e3).toISOString());
-    log('warn', (running === 'research' ? 'Nghiên cứu' : 'Phân tích') + ' lỗi: ' + e.message + ' (thử lại sau 6 giờ)');
+    const k = running === 'research' ? 'last_research_at' : running === 'news' ? 'last_news_at' : 'last_analysis_at';
+    // (mốc lùi sao cho đúng 6 giờ nữa vượt ngưỡng: nghiên cứu ≥ 3 ngày, quét tin 20 giờ, phân tích 7 ngày)
+    set(k, new Date(Date.now() - (running === 'news' ? 20 * 3600e3 : running === 'research' ? 3 * 864e5 : 7 * 864e5) + 6 * 3600e3).toISOString());
+    log('warn', (running === 'research' ? 'Nghiên cứu' : running === 'news' ? 'Quét tin' : 'Phân tích') + ' lỗi: ' + e.message + ' (thử lại sau 6 giờ)');
   } finally { running = null; }
 }
 const busy = () => running;

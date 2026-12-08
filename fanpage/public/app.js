@@ -853,8 +853,8 @@
   // Kết nối: Facebook + Claude + website
   let FBCHECK = null;
   function settingsConnect(sub) {
-    view.innerHTML = sub + `<div class="grid g2" style="align-items:start"><div class="card" id="fbCard"></div><div class="stack"><div class="card" id="aiCard"></div><div class="card" id="webCard"></div></div></div>`;
-    drawFb(); drawAi(); drawWeb();
+    view.innerHTML = sub + `<div class="grid g2" style="align-items:start"><div class="card" id="fbCard"></div><div class="stack"><div class="card" id="aiCard"></div><div class="card" id="tgCard"></div><div class="card" id="webCard"></div></div></div>`;
+    drawFb(); drawAi(); drawTg(); drawWeb();
   }
   function drawFb(wizard) {
     const s = STATE.settings, el = $('#fbCard');
@@ -1002,6 +1002,59 @@
       await api('/settings', { method: 'PUT', body: { clear_anthropic_key: true } }); await loadState(); toast('Đã xoá key'); drawAi();
     };
   }
+  // Bot Telegram báo tình hình trong ngày
+  async function drawTg(edit) {
+    const s = STATE.settings, el = $('#tgCard');
+    if (!el) return;
+    const save = async body => { await api('/settings', { method: 'PUT', body }); await loadState(); };
+    if (!s.has_tg_token || edit) {
+      el.innerHTML = `<div class="card__head"><h2>Bot Telegram</h2>${s.has_tg_token ? '<button class="btn btn--sm btn--ghost" id="tgBack">Huỷ</button>' : '<span class="chip">Chưa bật</span>'}</div>
+        <p class="muted small" style="margin:-6px 0 10px">Nhận báo cáo cuối ngày, thông báo khi đăng bài/lỗi và ra lệnh tạm dừng ngay trên điện thoại.</p>
+        <ol class="small" style="margin:0 0 12px 18px;line-height:1.7">
+          <li>Mở Telegram, tìm <b>@BotFather</b> (có dấu tích xanh), gửi <code>/newbot</code>.</li>
+          <li>Đặt tên hiển thị (vd. <i>BBV Fanpage</i>) và username kết thúc bằng <code>bot</code> (vd. <i>bbv_fanpage_bot</i>).</li>
+          <li>BotFather gửi lại một token dạng <code>123456:ABC…</code>. Dán vào ô dưới rồi bấm Lưu. Không gửi token này cho ai khác.</li>
+        </ol>
+        <label class="field"><span>Token bot</span><input class="inp" id="tgToken" type="password" autocomplete="off" placeholder="${s.has_tg_token ? esc(s.tg_token_tail) : 'Dán token từ BotFather'}"></label>
+        <div class="inline" style="margin-top:10px"><button class="btn btn--sm btn--primary" id="tgSave">Lưu token</button></div>`;
+      if ($('#tgBack')) $('#tgBack').onclick = () => drawTg();
+      $('#tgSave').onclick = e => busy(e.currentTarget, async () => {
+        const v = $('#tgToken').value.trim();
+        if (!/^\d{5,}:[\w-]{30,}$/.test(v)) throw new Error('Token không đúng dạng — copy nguyên dòng token BotFather gửi');
+        await save({ tg_token: v });
+        try { const b = await api('/telegram/check', { method: 'POST' }); toast('Token hợp lệ: @' + b.username); }
+        catch (err) { await save({ clear_tg_token: true }); throw new Error('Telegram từ chối token: ' + err.message); }
+        drawTg();
+      }).catch(() => {});
+      return;
+    }
+    if (!s.tg_chat_id) {
+      el.innerHTML = `<div class="card__head"><h2>Bot Telegram</h2><span class="chip chip--draft">Chưa liên kết</span></div><div id="tgBot" class="small muted">Đang kiểm tra bot…</div>`;
+      let bot = null;
+      try { bot = await api('/telegram/check', { method: 'POST' }); } catch (err) { $('#tgBot').innerHTML = note('warn', 'Không kiểm tra được bot: ' + esc(err.message)); }
+      el.innerHTML = `<div class="card__head"><h2>Bot Telegram</h2><span class="chip chip--draft">Chưa liên kết</span></div>
+        <ol class="small" style="margin:0 0 12px 18px;line-height:1.7">
+          <li>Mở Telegram, tìm ${bot ? `<a href="https://t.me/${esc(bot.username)}" target="_blank" rel="noopener"><b>@${esc(bot.username)}</b></a>` : 'bot vừa tạo'} và bấm <b>Start</b>.</li>
+          <li>Quay lại đây, bấm <b>Liên kết</b>.</li>
+        </ol>
+        <div class="inline"><button class="btn btn--sm btn--primary" id="tgLink">${ic('link')}Liên kết</button><button class="btn btn--sm" id="tgChange">Đổi bot</button></div>`;
+      $('#tgLink').onclick = e => busy(e.currentTarget, async () => { const r = await api('/telegram/link', { method: 'POST' }); await loadState(); toast('Đã liên kết với ' + r.chat); drawTg(); }).catch(() => {});
+      $('#tgChange').onclick = () => drawTg(true);
+      return;
+    }
+    el.innerHTML = `<div class="card__head"><h2>Bot Telegram</h2><span class="chip chip--approved">${ic('check')}Đã liên kết</span></div>
+      <p class="small" style="margin:-4px 0 12px">Gửi tới <b>${esc(s.tg_chat_name)}</b>. Lệnh trong Telegram: /homnay /lich /cho /tamdung /chay</p>
+      <label class="check" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="tgAlerts" ${s.tg_alerts === '1' ? 'checked' : ''}> Báo ngay khi đăng bài, lỗi, bài bị giữ lại, có tin nóng</label>
+      <label class="field"><span>Báo cáo cuối ngày lúc</span><input class="inp" id="tgDaily" type="time" value="${esc(s.tg_daily_time)}" style="max-width:160px"></label>
+      <div class="inline" style="margin-top:12px"><button class="btn btn--sm btn--primary" id="tgSave2">Lưu</button><button class="btn btn--sm" id="tgTest">${ic('zap')}Gửi thử báo cáo</button><span class="sp" style="flex:1"></span><button class="btn btn--sm btn--danger-ghost" id="tgOff">Huỷ liên kết</button></div>`;
+    $('#tgSave2').onclick = e => busy(e.currentTarget, async () => { await save({ tg_alerts: $('#tgAlerts').checked ? '1' : '0', tg_daily_time: $('#tgDaily').value }); toast('Đã lưu cài đặt Telegram'); }).catch(() => {});
+    $('#tgTest').onclick = e => busy(e.currentTarget, async () => { await api('/telegram/test', { method: 'POST' }); toast('Đã gửi báo cáo vào Telegram'); }).catch(() => {});
+    $('#tgOff').onclick = async () => {
+      if (!(await confirmDlg('Huỷ liên kết Telegram?', 'Bot sẽ ngừng gửi báo cáo. Token vẫn được giữ, có thể liên kết lại.', 'Huỷ liên kết', true))) return;
+      await api('/telegram/unlink', { method: 'POST' }); await loadState(); drawTg();
+    };
+  }
+
   function drawWeb() {
     const s = STATE.settings, c = STATE.catalog, el = $('#webCard');
     const mini = (l, v) => `<div style="padding:10px 12px;background:var(--paper);border-radius:12px"><div class="xs muted">${l}</div><div class="kpi__val" style="font-size:1.35rem">${n0(v)}</div></div>`;

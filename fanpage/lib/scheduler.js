@@ -6,6 +6,7 @@ const catalog = require('./catalog');
 const creative = require('./creative');
 const brain = require('./brain');
 const images = require('./images');
+const tg = () => require('./telegram'); // nạp muộn (telegram → scheduler)
 
 const GRACE_MS = 6 * 3600e3;   // máy tắt quá 6 tiếng thì dời bài sang khung kế tiếp thay vì đăng muộn
 let busy = false;
@@ -38,12 +39,13 @@ function countOnDay(at) {
   const e = new Date(at.getFullYear(), at.getMonth(), at.getDate() + 1).toISOString();
   return db.prepare(`SELECT COUNT(*) n FROM posts WHERE status NOT IN ('rejected','failed') AND scheduled_at >= ? AND scheduled_at < ?`).get(s, e).n;
 }
-function nextFreeSlot() {
-  for (const at of slotsAhead(30)) if (!postAtSlot(at) && countOnDay(at) < (Number(get('max_per_day')) || 2)) return at;
+function nextFreeSlot(skip) {
+  const skipT = skip ? skip.getTime() : 0;
+  for (const at of slotsAhead(30)) if (at.getTime() !== skipT && !postAtSlot(at) && countOnDay(at) < (Number(get('max_per_day')) || 2)) return at;
   return null;
 }
 
-async function createPost({ slot, force } = {}) {
+async function createPost({ slot, force, breaking } = {}) {
   const at = slot || nextFreeSlot() || new Date(Date.now() + 864e5);
   let c = writer.plan(at, force || {});
   if (!c) throw new Error('Chưa đủ dữ liệu để viết bài mới: hãy thêm ảnh/video thật vào Kho media hoặc đồng bộ dữ liệu web');
@@ -56,13 +58,15 @@ async function createPost({ slot, force } = {}) {
   if (cr) { c.media = cr.media; c.format = cr.format; }
   else if (c.motion) { c.format = (c.media || []).length ? 'photo' : 'text'; }
   const issues = writer.qa(c, w);
-  const auto = (get('auto_approve') === '1' || get('autopilot') === '1') && !force;
+  const auto = (get('auto_approve') === '1' || get('autopilot') === '1') && (!force || breaking);
   const status = auto && !issues.length ? 'approved' : 'draft';
   const info = db.prepare(`INSERT INTO posts (pillar, format, status, title, message, link, product_slug, article_slug, media, scheduled_at, writer, creative, idea_id, error)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(c.pillar, c.format, status, w.title, w.message, w.link, c.product_slug || '', c.article_slug || '',
     JSON.stringify(c.media || []), at.toISOString(), w.writer, JSON.stringify(cr ? cr.creative : { kind: 'none', overlay: w.overlay }), c.idea_id || null,
     auto && issues.length ? 'Chưa tự duyệt: ' + issues.join('; ') : null);
   if (c.idea_id) db.prepare(`UPDATE ideas SET status='used' WHERE id=?`).run(c.idea_id);
+  if (auto && issues.length) tg().notify(`⚠️ Bài #${info.lastInsertRowid} (${at.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}) chưa tự duyệt: ${issues.join('; ')}
+Mở app → Hàng chờ để sửa.`);
   log(auto && issues.length ? 'warn' : 'info', `Đã viết bài #${info.lastInsertRowid} (${writer.PILLARS[c.pillar].label}, ${FMT[c.format] || c.format}${cr ? ', ' + ({ reel: 'reel hoạt cảnh', diagram: 'sơ đồ' }[cr.creative.kind] || 'ảnh thiết kế') : ''}) cho ${at.toLocaleString('vi-VN')} — `
     + (status === 'approved' ? 'tự duyệt' : auto ? 'giữ lại chờ duyệt: ' + issues.join('; ') : 'chờ duyệt'));
   return info.lastInsertRowid;
@@ -126,11 +130,13 @@ async function publishPost(id) {
       if (m.type === 'media') db.prepare(`UPDATE media SET used_count = used_count + 1, last_used_at = datetime('now') WHERE id = ?`).run(m.id);
     }
     log('info', `Đã đăng bài #${id} lên Facebook${r.fb_url ? ': ' + r.fb_url : ''}`);
+    tg().notify(`✅ Đã đăng: ${p.title}${r.fb_url ? '\n' + r.fb_url : ''}`);
   } catch (e) {
     db.prepare(`UPDATE posts SET status='failed', error=?, updated_at=datetime('now') WHERE id=?`).run(e.message, id);
     log('error', `Đăng bài #${id} thất bại: ${e.message}`);
     // Token hết hạn/thu hồi → tạm dừng để không lỗi liên tục
-    if (e.fb && [190, 102, 200, 10].includes(e.fb.code)) { require('./db').set('paused', '1'); log('warn', 'Đã tạm dừng tự đăng vì lỗi quyền/token. Kiểm tra lại Cài đặt Facebook.'); }
+    tg().notify(`❌ Đăng bài #${id} thất bại: ${e.message}`);
+    if (e.fb && [190, 102, 200, 10].includes(e.fb.code)) { require('./db').set('paused', '1'); log('warn', 'Đã tạm dừng tự đăng vì lỗi quyền/token. Kiểm tra lại Cài đặt Facebook.'); tg().notify('⏸ Đã tạm dừng tự đăng vì lỗi quyền/token Facebook. Kiểm tra Cài đặt → Kết nối.'); }
     throw e;
   }
 }
@@ -172,9 +178,14 @@ async function tick() {
         if (get('paused') === '1') break;
       }
     }
+    // 3a. Tin nóng mới nghiên cứu → chèn vào khung gần nhất (bài đang ở đó dời sang khung trống kế tiếp)
+    let inserted = false;
+    if ((get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
+      inserted = await insertBreaking().catch(e => { genPauseUntil = Date.now() + 30 * 60e3; log('warn', 'Chèn tin nóng: ' + e.message); return false; });
+    }
     // 3. Chuẩn bị bài cho các khung sắp tới (mỗi lượt tối đa 1 bài để tiết kiệm)
     // Chỉ tự viết khi có Claude (Claude Code trên máy hoặc API key) — bài theo mẫu chỉ dùng khi bạn bấm tay "Viết bài mới"
-    if ((get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
+    if (!inserted && (get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
       const lead = Math.min(14, Math.max(1, Number(get('lead_days')) || 3));
       for (const at of slotsAhead(lead)) {
         if (postAtSlot(at) || countOnDay(at) >= (Number(get('max_per_day')) || 2)) continue;
@@ -184,12 +195,56 @@ async function tick() {
     }
     // 4. Nghiên cứu (mỗi tuần) và phân tích (mỗi tuần khi tự lái) — chạy nền, không chặn đăng bài
     brain.autoTick().catch(() => {});
-    // 5. Số liệu mỗi 3 giờ
+    // 5. Telegram: lệnh từ chủ page + báo cáo cuối ngày
+    await tg().tick().catch(e => log('warn', 'Telegram: ' + e.message));
+    // 6. Số liệu mỗi 3 giờ
     if (get('page_token') && Date.now() - lastMetrics > 3 * 3600e3) {
       lastMetrics = Date.now();
       await refreshMetrics().catch(() => {});
     }
   } finally { busy = false; }
+}
+
+// Chèn 1 tin nóng (giải đấu, hết thời sự ≤ 14 ngày) vào khung sớm nhất còn ≥ 45 phút
+async function insertBreaking() {
+  const urg = writer.URGENT_TOPICS;
+  if (!urg.length) return false;
+  const now = new Date().toISOString();
+  const idea = db.prepare(`SELECT * FROM ideas WHERE status = 'new' AND topic IN (${urg.map(() => '?').join(',')}) AND (expires_at IS NULL OR expires_at > ?)
+    ORDER BY created_at DESC LIMIT 1`).get(...urg, now);
+  if (!idea) return false;
+  if (writer.dupIdea(idea)) { db.prepare(`UPDATE ideas SET status = 'skipped' WHERE id = ?`).run(idea.id); log('info', `Bỏ tin trùng chủ đề: ${idea.title}`); return false; }
+  for (const at of slotsAhead(2).filter(a => a.getTime() - Date.now() > 45 * 60e3).slice(0, 3)) {
+    const hit = postAtSlot(at);
+    const cur = hit && db.prepare('SELECT * FROM posts WHERE id = ?').get(hit.id);
+    if (cur) {
+      if (cur.status === 'published' || cur.status === 'publishing') continue;
+      // Không đẩy một tin nóng khác
+      const ci = cur.idea_id && db.prepare('SELECT topic FROM ideas WHERE id = ?').get(cur.idea_id);
+      if (ci && urg.includes(ci.topic)) continue;
+    }
+    let moved = null;
+    if (cur) {
+      // Dời bài đang chiếm khung tạm ra xa để tìm khung trống kế tiếp
+      db.prepare(`UPDATE posts SET scheduled_at = ? WHERE id = ?`).run(new Date(Date.now() + 400 * 864e5).toISOString(), cur.id);
+      moved = nextFreeSlot(at);
+      db.prepare(`UPDATE posts SET scheduled_at = ?, updated_at = datetime('now') WHERE id = ?`).run((moved || new Date(cur.scheduled_at)).toISOString(), cur.id);
+      if (!moved) return false;
+    }
+    try {
+      const id = await createPost({ slot: at, force: { idea_id: idea.id }, breaking: true });
+      const when = d => { const x = new Date(d.getTime() + 7 * 3600e3); return `${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')} ${x.getUTCDate()}/${x.getUTCMonth() + 1}`; };
+      log('info', `Tin nóng "${idea.title}" chèn vào ${when(at)}` + (cur ? ` — bài #${cur.id} dời sang ${when(moved)}` : ''));
+      tg().notify(`🔥 Tin mới được xếp đăng lúc ${when(at)}: ${idea.title}` + (cur ? `
+(Bài "${cur.title}" dời sang ${when(moved)})` : ''));
+      return id;
+    } catch (e) {
+      if (cur) db.prepare(`UPDATE posts SET scheduled_at = ? WHERE id = ?`).run(cur.scheduled_at, cur.id); // trả bài về chỗ cũ
+      db.prepare(`UPDATE ideas SET status = 'skipped' WHERE id = ?`).run(idea.id);
+      throw e;
+    }
+  }
+  return false;
 }
 
 function start() {

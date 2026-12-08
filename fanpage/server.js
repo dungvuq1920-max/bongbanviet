@@ -16,13 +16,14 @@ const scheduler = require('./lib/scheduler');
 const brain = require('./lib/brain');
 const topicsLib = require('./lib/topics');
 const creative = require('./lib/creative');
+const telegram = require('./lib/telegram');
 const os = require('os');
 let HAS_FFMPEG = false;
 creative.hasFfmpeg().then(v => { HAS_FFMPEG = v; });
 
 const PORT = Number(process.env.FANPAGE_PORT) || 24700;
 const APP_TOKEN = crypto.randomBytes(18).toString('hex'); // chống trang web lạ gọi API localhost
-const SECRET = new Set(['page_token', 'anthropic_key', 'app_secret']);
+const SECRET = new Set(['page_token', 'anthropic_key', 'app_secret', 'tg_token']);
 
 const app = express();
 app.disable('x-powered-by');
@@ -74,14 +75,17 @@ app.get('/api/state', wrap(async (req, res) => {
 }));
 app.put('/api/settings', wrap(async (req, res) => {
   const body = req.body || {};
+  // Đổi token bot → bỏ liên kết cũ
+  if (body.tg_token && String(body.tg_token).trim() !== get('tg_token')) telegram.unlink();
   for (const [k, v] of Object.entries(body)) {
-    if (!(k in store.DEFAULTS)) continue;
+    if (!(k in store.DEFAULTS) || ['tg_offset', 'tg_last_daily', 'tg_chat_id', 'tg_chat_name'].includes(k)) continue;
     if (SECRET.has(k) && (v == null || v === '')) continue; // để trống = giữ nguyên
     set(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v).trim());
   }
   if (body.clear_page_token) { for (const k of ['page_token', 'page_name', 'page_picture', 'page_link']) set(k, ''); set('paused', '1'); }
   if (body.clear_anthropic_key) set('anthropic_key', '');
   if (body.clear_app_secret) set('app_secret', '');
+  if (body.clear_tg_token) { set('tg_token', ''); telegram.unlink(); }
   // Bật tự lái = bật cả chuỗi: tự viết, tự thiết kế, tự nghiên cứu, tự tối ưu, tự duyệt (qua kiểm tra) và tự đăng (nếu đã kết nối page)
   const ap = body.autopilot === '1' || body.autopilot === true ? 1 : body.autopilot === '0' || body.autopilot === false ? 0 : -1;
   if (ap === 1) {
@@ -90,6 +94,15 @@ app.put('/api/settings', wrap(async (req, res) => {
   }
   log('info', (ap === 1 ? 'BẬT chế độ tự lái hoàn toàn. ' : ap === 0 ? 'Tắt chế độ tự lái. ' : '') + 'Đã lưu cài đặt' + (body.paused === '0' || body.paused === false ? ' — BẬT tự đăng' : body.paused === '1' || body.paused === true ? ' — tạm dừng tự đăng' : ''));
   res.json({ ok: true, settings: publicSettings() });
+}));
+// ---------- Telegram ----------
+app.post('/api/telegram/check', wrap(async (req, res) => res.json(await telegram.botInfo())));
+app.post('/api/telegram/link', wrap(async (req, res) => res.json(await telegram.link())));
+app.post('/api/telegram/unlink', wrap(async (req, res) => { telegram.unlink(); log('info', 'Đã huỷ liên kết Telegram'); res.json({ ok: true }); }));
+app.post('/api/telegram/test', wrap(async (req, res) => {
+  if (!telegram.linked()) throw Object.assign(new Error('Chưa liên kết Telegram'), { status: 400 });
+  await telegram.send(telegram.todayReport());
+  res.json({ ok: true });
 }));
 app.post('/api/fb/check', wrap(async (req, res) => res.json(await fb.check())));
 // Kết nối page: token người dùng → danh sách page. Page token giữ trong bộ nhớ máy chủ, không gửi về trình duyệt.

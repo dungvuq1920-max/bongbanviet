@@ -52,6 +52,16 @@ Mỗi phút app chạy một lượt:
   - trưa: kiến thức, cộng đồng;
   - tối (mặc định 19:30): review sản phẩm, reel, ưu đãi, bài phân tích sâu.
   Hai bài cùng ngày tránh trùng chuyên mục. Đăng 2 bài/ngày thì nghiên cứu web chạy 3,5 ngày/lần (hoặc sớm hơn khi hết ý tưởng).
+- **Viết trước 7 ngày** (Lịch & tự động → Chuẩn bị trước). Riêng **tin nóng** (giải trong nước, giải quốc tế — hết thời sự ≤ 14 ngày)
+  không viết trước: mỗi sáng app quét tin giải đấu; có tin mới thì viết ngay và **chèn vào khung sớm nhất** (còn ≥ 45 phút),
+  bài đang ở khung đó dời sang khung trống kế tiếp. Ý tưởng trùng sự kiện với bài đã/sắp đăng trong 21 ngày bị bỏ qua.
+
+## Bot Telegram
+
+Cài đặt → Kết nối → **Bot Telegram**: tạo bot ở @BotFather (`/newbot`), dán token, bấm Start với bot rồi bấm **Liên kết**.
+- Báo ngay: đăng xong (kèm link), đăng lỗi, bài bị giữ lại chờ duyệt, tin nóng được chèn lịch, nghiên cứu xong.
+- Báo cáo cuối ngày (mặc định 21:00): bài đã đăng + tiếp cận/cảm xúc/bình luận, bài còn lại, lịch ngày mai, việc cần xem.
+- Lệnh: `/homnay` `/lich` `/cho` `/tamdung` `/chay`. Bot chỉ trả lời đúng tài khoản đã liên kết; token chỉ lưu trên máy.
 - **Thiết kế** (`lib/creative.js`, sharp + ffmpeg): bài thiếu ảnh thật có ảnh 1080×1350 theo màu thương hiệu
   (ảnh sản phẩm thật + chữ Claude viết); mỗi tuần dựng vài **reel hoạt cảnh** 1080×1920 ~14 giây từ ảnh sản phẩm.
   Ảnh/video thật trong kho luôn được ưu tiên, không bị thay.

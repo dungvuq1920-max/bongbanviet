@@ -91,11 +91,34 @@ function candidateFor(pillar) {
   return null;
 }
 
+// Tin nóng (giải đấu…): hết thời sự sau ≤ 14 ngày → chỉ viết cho khung trong 36 giờ tới, hoặc được chèn vào khung gần nhất ngay khi có
+const URGENT_TOPICS = Object.entries(topics.TOPICS).filter(([, t]) => t.days <= 14).map(([k]) => k);
+let slotCtx = null; // khung giờ đang lên kế hoạch
+const isFar = () => slotCtx && new Date(slotCtx).getTime() - Date.now() > 36 * 3600e3;
+
 // Ý tưởng Claude đã nghiên cứu trên web (còn hạn, chưa dùng)
 function ideaCandidate(pillars) {
-  const idea = db.prepare(`SELECT * FROM ideas WHERE status = 'new' AND pillar IN (${pillars.map(() => '?').join(',')})
-    AND (expires_at IS NULL OR expires_at > ?) ORDER BY created_at LIMIT 1`).get(...pillars, new Date().toISOString());
-  return idea ? fromIdea(idea) : null;
+  const skip = isFar() ? URGENT_TOPICS : [];
+  const rows = db.prepare(`SELECT * FROM ideas WHERE status = 'new' AND pillar IN (${pillars.map(() => '?').join(',')})
+    ${skip.length ? `AND topic NOT IN (${skip.map(() => '?').join(',')})` : ''}
+    AND (expires_at IS NULL OR expires_at > ?) ORDER BY created_at LIMIT 10`).all(...pillars, ...skip, new Date().toISOString());
+  for (const idea of rows) {
+    if (dupIdea(idea)) { db.prepare(`UPDATE ideas SET status = 'skipped' WHERE id = ?`).run(idea.id); log('info', `Bỏ ý tưởng trùng chủ đề: ${idea.title}`); continue; }
+    return fromIdea(idea);
+  }
+  return null;
+}
+
+// Trùng chủ đề với bài đã/sắp đăng trong ±21 ngày (so từ khoá trong tiêu đề ý tưởng gốc + tiêu đề bài)
+const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+const keyWords = t => new Set(fold(t).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !STOP.has(w)));
+const STOP = new Set(['the', 'and', 'cho', 'cua', 'voi', 'khi', 'nam', 'giai', 'bong', 'ban', 'tin', 'tuc', 'nhung', 'cac', 'mot', 'sau', 'lan', 'thu', 'tay', 'vot', 'kien', 'thuc', 'diem', 'lai', 'moi']);
+function dupIdea(idea) {
+  const k = keyWords(idea.title);
+  if (k.size < 2) return false;
+  const rows = db.prepare(`SELECT p.title, i.title AS it FROM posts p LEFT JOIN ideas i ON i.id = p.idea_id
+    WHERE p.status NOT IN ('rejected','failed') AND COALESCE(p.scheduled_at, p.created_at) >= ?`).all(daysAgo(21));
+  return rows.some(r => [r.title, r.it].some(t => { const o = keyWords(t); let n = 0; for (const w of k) if (o.has(w)) n++; return n >= 3 || (o.size && n / Math.min(k.size, o.size) >= 0.6); }));
 }
 
 // Ý tưởng → bài: chọn ảnh THẬT theo chính sách của mảng đề tài (topics.js)
@@ -151,6 +174,7 @@ function videoCandidate(slotDate) {
 }
 
 function plan(slotDate = new Date(), force = {}) {
+  slotCtx = slotDate;
   if (force.idea_id) {
     const r = db.prepare('SELECT * FROM ideas WHERE id = ?').get(force.idea_id);
     const c = r && fromIdea(r);
@@ -562,4 +586,4 @@ function qa(c, w) {
   return issues;
 }
 
-module.exports = { PILLARS, DAYPART_FIT, PART_LABEL, dayPart, plan, write, qa, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode, parseJsonLoose, recentPosts };
+module.exports = { PILLARS, URGENT_TOPICS, dupIdea, DAYPART_FIT, PART_LABEL, dayPart, plan, write, qa, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode, parseJsonLoose, recentPosts };

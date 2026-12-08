@@ -113,7 +113,7 @@ const DEFAULTS = {
   site_url: 'https://bongbanviet.com',
   post_times: '19:30',            // giờ đăng mỗi ngày, cách nhau bằng dấu phẩy
   post_days: '1,2,3,4,5,6,0',     // 0 = Chủ nhật
-  lead_days: '3',                 // chuẩn bị bài trước bao nhiêu ngày
+  lead_days: '7',                // chuẩn bị bài trước bao nhiêu ngày
   max_per_day: '2',
   reels_per_week: '3',
   mix_kien_thuc: '35', mix_review: '30', mix_tin_tuc: '15', mix_cong_dong: '10', mix_khuyen_mai: '10',
@@ -131,8 +131,13 @@ const DEFAULTS = {
   auto_creative: '1',             // tự thiết kế ảnh thương hiệu + reel hoạt cảnh khi bài thiếu ảnh/video
   motion_reels_per_week: '2',     // số reel hoạt cảnh tự dựng mỗi tuần (từ ảnh sản phẩm)
   auto_optimize: '1',             // mỗi tuần phân tích số liệu và tự chỉnh tỷ lệ chủ đề/giờ đăng
-  last_research_at: '', last_analysis_at: '',
-  insight_notes: '',              // bài học rút ra từ số liệu, đưa vào brief cho người viết
+  last_research_at: '', last_analysis_at: '', last_news_at: '',
+  // Bot Telegram báo tình hình (token lấy từ @BotFather, chỉ lưu trên máy)
+  tg_token: '', tg_chat_id: '', tg_chat_name: '',
+  tg_alerts: '1',                 // báo ngay khi đăng bài, lỗi, bài bị giữ lại, tin nóng
+  tg_daily_time: '21:00',         // giờ gửi báo cáo cuối ngày ('' = tắt)
+  tg_offset: '', tg_last_daily: '',
+  insight_notes: '',             // bài học rút ra từ số liệu, đưa vào brief cho người viết
 };
 // Trọng số từng mảng đề tài trong kế hoạch nội dung (lib/topics.js); '' = mặc định, 0 = tắt
 for (const t of ['ky-thuat', 'chien-thuat', 'lich-su', 'tran-kinh-dien', 'van-dong-vien', 'giai-trong-nuoc', 'giai-quoc-te', 'dung-cu', 'san-pham-moi', 'danh-gia']) DEFAULTS['topic_w_' + t] = '';
