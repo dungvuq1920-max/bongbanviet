@@ -57,7 +57,8 @@ async function raw(url, params = {}) {
 }
 
 const NEED_SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts'];
-const NICE_SCOPES = ['read_insights', 'publish_video', 'pages_read_user_content', 'pages_manage_metadata'];
+// publish_video không còn trong use case "Manage everything on your Page": video/Reels đi theo pages_manage_posts
+const NICE_SCOPES = ['read_insights', 'pages_read_user_content', 'pages_manage_metadata'];
 
 // Từ token người dùng (Graph API Explorer) → đổi sang dài hạn nếu có App ID/Secret → danh sách page kèm Page token
 async function listPages(userToken) {
