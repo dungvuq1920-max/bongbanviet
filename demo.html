@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi" data-bbv-shell>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bản thử giao diện mới | BÓNG BÀN VIỆT</title>
+  <meta name="description" content="Cốt vợt, mặt vợt, bóng, bàn và combo vợt chính hãng Butterfly, Tibhar, Unrex, Yinhe. Tư Vấn Chuẩn - Hàng Chính Hãng tại 286 Nguyễn Xiển, Hà Nội.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#081A33">
+  <link rel="icon" href="/images/optimized/favicon-96.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/vendor/lenis.css">
+  <link rel="stylesheet" href="/css/bbv.css?v=2026e">
+  <link rel="stylesheet" href="/css/demo.css?v=1">
+  <script>(function(h){h.classList.add('dm-intro');try{if(sessionStorage.getItem('bbv_demo_loaded'))h.classList.add('dm-loaded')}catch(e){}setTimeout(function(){h.classList.remove('dm-intro');h.classList.add('dm-loaded')},6000)})(document.documentElement)</script>
+</head>
+<body class="dm">
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
+
+  <!-- Màn chờ: lưới căng giữa, bóng nảy, số đếm -->
+  <div class="dm-loader" aria-hidden="true">
+    <div class="dm-loader__half dm-loader__half--t"></div>
+    <div class="dm-loader__half dm-loader__half--b"></div>
+    <div class="dm-loader__net"></div>
+    <div class="dm-loader__in">
+      <span class="dm-loader__ball"></span>
+      <span class="dm-loader__num">00</span>
+      <span class="dm-loader__label">Đang kẻ vạch bàn</span>
+    </div>
+  </div>
+
+  <div id="bbv-header" data-overlay></div>
+
+  <main id="main">
+
+    <!-- 1. HERO — một pha bóng đang diễn ra trên mặt bàn phối cảnh -->
+    <section class="hx" aria-labelledby="hx-title">
+      <canvas class="hx__court" id="hxCourt" aria-hidden="true"></canvas>
+      <div class="hx__glow" aria-hidden="true"></div>
+
+      <div class="hx__copy wrap">
+        <p class="hx__eyebrow" data-hx><span class="hx__dot"></span>Cửa hàng bóng bàn<span class="hx__addr">· 286 Nguyễn Xiển, Hà Nội</span></p>
+        <h1 id="hx-title" class="hx__title">
+          <span class="hx__line"><span class="hx__in">Chọn đúng vợt.</span></span>
+          <span class="hx__line hx__line--mute"><span class="hx__in">Chơi đúng lối.</span></span>
+        </h1>
+        <p class="hx__sub" data-hx>Cốt vợt, mặt vợt, bóng và bàn chính hãng Butterfly, Tibhar, Unrex, Yinhe. Chúng tôi hỏi lối chơi của bạn trước, rồi mới gợi ý dụng cụ.</p>
+        <div class="hx__cta" data-hx>
+          <a class="btn btn--red" data-magnetic href="#finder">Tìm vợt theo lối chơi
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn--glass" data-magnetic href="https://zalo.me/0961269386" target="_blank" rel="noopener">Nhắn Zalo tư vấn</a>
+        </div>
+      </div>
+
+      <div class="hx__score" data-hx>
+        <div class="wrap hx__score-in">
+          <div class="hx__stat"><b data-stat="products">274</b><span>Sản phẩm chính hãng</span></div>
+          <div class="hx__stat"><b data-stat="brands">8</b><span>Thương hiệu</span></div>
+          <div class="hx__stat"><b data-stat="combos">4</b><span>Combo theo trình độ</span></div>
+          <div class="hx__stat"><b data-stat="articles">88</b><span>Bài viết kiến thức</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Thương hiệu: băng chạy, tăng tốc theo cuộn -->
+    <section class="dm-brands" aria-label="Thương hiệu đang bán" data-marquee data-speed="36">
+      <div class="marquee__track">
+        <span>Butterfly</span><i aria-hidden="true"></i><span>Tibhar</span><i aria-hidden="true"></i><span>Unrex</span><i aria-hidden="true"></i><span>Yinhe</span><i aria-hidden="true"></i><span>DHS</span><i aria-hidden="true"></i><span>Dawei</span><i aria-hidden="true"></i><span>Palio</span><i aria-hidden="true"></i><span>AVX</span><i aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <!-- 3. Tuyên ngôn: chữ sáng dần theo cuộn + bốn cam kết -->
+    <section class="dm-manifesto" aria-labelledby="mf-title">
+      <div class="wrap">
+        <p class="dm-label">01 — Cách chúng tôi bán</p>
+        <h2 id="mf-title" class="dm-manifesto__text">Chúng tôi không bán cây vợt đắt nhất. Chúng tôi hỏi lối chơi của bạn, rồi tìm cây vợt hợp tay.</h2>
+        <ol class="dm-promise">
+          <li data-reveal><b>01</b><h3>Hàng chính hãng</h3><p>Nhập từ nhà phân phối, đủ tem nhãn. Không hàng nhái.</p></li>
+          <li data-reveal style="--d:.08s"><b>02</b><h3>Tư vấn theo lối chơi</h3><p>Hỏi trình độ, kiểu đánh, ngân sách rồi mới gợi ý.</p></li>
+          <li data-reveal style="--d:.16s"><b>03</b><h3>Kiểm trước khi gửi</h3><p>Mô tả đúng tình trạng thật, kiểm từng món.</p></li>
+          <li data-reveal style="--d:.24s"><b>04</b><h3>Giao toàn quốc</h3><p>Đóng gói chắc. Ở Hà Nội ghé cầm thử tận tay.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Danh mục: lưới bento, ảnh mở dần, bong bóng "Xem" theo chuột -->
+    <section class="dm-sheet dm-sheet--paper dm-cats" aria-labelledby="cats-title">
+      <div class="wrap">
+        <div class="dm-head">
+          <p class="dm-label">02 — Danh mục</p>
+          <h2 id="cats-title" data-split>Mọi thứ cho một trận đấu</h2>
+          <p class="dm-head__sub">Từ cây cốt vợt đầu tiên tới bộ bàn cho câu lạc bộ.</p>
+        </div>
+        <div class="bento" id="bento">
+          <a class="bento__tile bento__tile--a" href="/cot-vot.html" data-cat="cot-vot"><img src="/images/optimized/banner-cot-vot-card.webp" alt="" loading="lazy"><span class="bento__count"></span><h3>Cốt vợt</h3><p>Gỗ thuần, carbon, ALC, ZLC.</p></a>
+          <a class="bento__tile bento__tile--b" href="/mat-vot.html" data-cat="mat-vot"><img src="/images/optimized/banner-mat-vot-card.webp" alt="" loading="lazy"><span class="bento__count"></span><h3>Mặt vợt</h3><p>Bám xoáy, mặt nhanh, mặt gai.</p></a>
+          <a class="bento__tile bento__tile--c" href="/combo-vot.html" data-cat="combo-vot"><img src="/images/optimized/banner-combo-vot-card.webp" alt="" loading="lazy"><span class="bento__count"></span><h3>Combo vợt</h3><p>Phối sẵn theo trình độ.</p></a>
+          <a class="bento__tile bento__tile--d" href="/bong.html" data-cat="bong"><img src="/images/optimized/banner-bong-card.webp" alt="" loading="lazy"><span class="bento__count"></span><h3>Bóng</h3><p>Bóng 3 sao và bóng tập.</p></a>
+          <a class="bento__tile bento__tile--e" href="/ban.html" data-cat="ban"><img src="/images/optimized/banner-ban-card.webp" alt="" loading="lazy"><span class="bento__count"></span><h3>Bàn</h3><p>Trong nhà, ngoài trời, bàn gấp.</p></a>
+          <a class="bento__tile bento__tile--f" href="/do-thi-dau.html" data-cat="do-thi-dau"><img src="/images/optimized/banner-do-thi-dau-card.webp" alt="" loading="lazy"><span class="bento__count"></span><h3>Đồ thi đấu</h3><p>Giày, áo, bao vợt, phụ kiện.</p></a>
+        </div>
+      </div>
+      <div class="bento__cursor" aria-hidden="true">Xem</div>
+    </section>
+
+    <!-- 5. Tìm vợt theo lối chơi: bản đồ Tốc độ × Kiểm soát từ dữ liệu thật -->
+    <section class="dm-sheet dm-sheet--white dm-finder" id="finder" aria-labelledby="finder-title">
+      <div class="wrap">
+        <div class="dm-head dm-head--split">
+          <div>
+            <p class="dm-label">03 — Tìm vợt theo lối chơi</p>
+            <h2 id="finder-title" data-split>Bạn đánh kiểu gì?</h2>
+          </div>
+          <p class="dm-head__sub">Mỗi chấm là một cốt hoặc mặt vợt đang bán, đặt theo chỉ số tốc độ và kiểm soát của hãng. Chọn lối chơi và ngân sách, bốn gợi ý gần nhất sẽ sáng lên.</p>
+        </div>
+
+        <div class="finder">
+          <div class="finder__ctrl" role="group" aria-label="Bộ lọc">
+            <fieldset class="seg" data-key="style">
+              <legend>Lối chơi</legend>
+              <button type="button" data-v="attack" aria-pressed="true">Tấn công</button>
+              <button type="button" data-v="all" aria-pressed="false">Toàn diện</button>
+              <button type="button" data-v="defense" aria-pressed="false">Phòng thủ</button>
+            </fieldset>
+            <fieldset class="seg" data-key="type">
+              <legend>Loại</legend>
+              <button type="button" data-v="cot-vot" aria-pressed="true">Cốt vợt</button>
+              <button type="button" data-v="mat-vot" aria-pressed="false">Mặt vợt</button>
+            </fieldset>
+            <fieldset class="seg seg--wrap" data-key="budget">
+              <legend>Ngân sách</legend>
+              <button type="button" data-v="0-1000000" aria-pressed="false">Dưới 1 triệu</button>
+              <button type="button" data-v="1000000-2000000" aria-pressed="false">1 – 2 triệu</button>
+              <button type="button" data-v="2000000-4000000" aria-pressed="false">2 – 4 triệu</button>
+              <button type="button" data-v="4000000-99000000" aria-pressed="false">Trên 4 triệu</button>
+              <button type="button" data-v="0-99000000" aria-pressed="true">Tất cả</button>
+            </fieldset>
+            <p class="finder__note" id="finderNote" aria-live="polite"></p>
+          </div>
+
+          <div class="finder__map" id="finderMap">
+            <span class="finder__axis finder__axis--y">Tốc độ ↑</span>
+            <span class="finder__axis finder__axis--x">Kiểm soát →</span>
+            <span class="finder__zone finder__zone--a">Tấn công</span>
+            <span class="finder__zone finder__zone--b">Toàn diện</span>
+            <span class="finder__zone finder__zone--c">Phòng thủ</span>
+            <div class="finder__target" id="finderTarget" aria-hidden="true"></div>
+            <div class="finder__dots" id="finderDots"></div>
+            <div class="finder__tip" id="finderTip" role="tooltip"></div>
+          </div>
+        </div>
+
+        <div class="finder__picks pgrid" id="finderPicks" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 6. Nổi bật: băng kéo ngang, thẻ nghiêng theo chuột -->
+    <section class="dm-sheet dm-sheet--paper dm-rail" aria-labelledby="rail-title">
+      <div class="wrap dm-head dm-head--split">
+        <div>
+          <p class="dm-label">04 — Nổi bật</p>
+          <h2 id="rail-title" data-split>Được hỏi nhiều nhất</h2>
+        </div>
+        <div class="rail__nav">
+          <button class="rail__btn" type="button" data-dir="-1" aria-label="Xem trước"><svg viewBox="0 0 20 20" fill="none"><path d="M12 4 6 10l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="rail__btn" type="button" data-dir="1" aria-label="Xem tiếp"><svg viewBox="0 0 20 20" fill="none"><path d="m8 4 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="rail" id="rail" tabindex="0" aria-label="Sản phẩm nổi bật, kéo ngang để xem"></div>
+      <div class="wrap"><div class="rail__bar" aria-hidden="true"><i id="railBar"></i></div></div>
+    </section>
+
+    <!-- 7. Combo theo trình độ: thẻ xếp chồng khi cuộn -->
+    <section class="dm-sheet dm-sheet--deep dm-combos on-dark" aria-labelledby="combo-title">
+      <div class="wrap">
+        <div class="dm-head">
+          <p class="dm-label">05 — Combo theo trình độ</p>
+          <h2 id="combo-title" data-split>Bốn bậc, bốn bộ vợt</h2>
+          <p class="dm-head__sub">Cốt và hai mặt vợt đã phối sẵn. Đi từ người mới tới câu lạc bộ.</p>
+        </div>
+        <div class="stack" id="comboStack"></div>
+      </div>
+    </section>
+
+    <!-- 8. Kiến thức: danh sách biên tập, hàng đổ màu khi rê chuột -->
+    <section class="dm-sheet dm-sheet--white dm-kt" aria-labelledby="kt-title">
+      <div class="wrap">
+        <div class="dm-head dm-head--split">
+          <div>
+            <p class="dm-label">06 — Kiến thức</p>
+            <h2 id="kt-title" data-split>Hỏi gì, chúng tôi đã viết</h2>
+          </div>
+          <a class="btn btn--ghost" href="/kien-thuc.html">Đọc tất cả bài viết</a>
+        </div>
+        <ol class="ktl" id="ktList"></ol>
+      </div>
+    </section>
+
+    <!-- 9. Ghé cửa hàng -->
+    <section class="dm-sheet dm-sheet--red dm-visit on-dark" aria-labelledby="visit-title">
+      <div class="wrap dm-visit__in">
+        <div>
+          <p class="dm-label">07 — Ghé cửa hàng</p>
+          <h2 id="visit-title" data-split>Cầm thử trước khi chọn.</h2>
+          <div class="dm-visit__act">
+            <a class="btn btn--white" data-magnetic href="https://www.google.com/maps/search/?api=1&query=286+Nguy%E1%BB%85n+Xi%E1%BB%83n+Thanh+Li%E1%BB%87t+H%C3%A0+N%E1%BB%99i" target="_blank" rel="noopener">Chỉ đường</a>
+            <a class="btn btn--glass" href="tel:0961269386">Gọi 096.1269.386</a>
+          </div>
+        </div>
+        <dl class="dm-visit__dl" data-reveal>
+          <div><dt>Địa chỉ</dt><dd>286 Nguyễn Xiển, Thanh Liệt, Hà Nội</dd></div>
+          <div><dt>Mở cửa</dt><dd>8:00 – 20:00, thứ hai – chủ nhật</dd></div>
+          <div><dt>Hotline · Zalo</dt><dd>096.1269.386</dd></div>
+        </dl>
+      </div>
+      <div class="dm-visit__word" aria-hidden="true"><span>Bóng Bàn Việt · Bóng Bàn Việt · </span></div>
+    </section>
+  </main>
+
+  <div id="bbv-footer"></div>
+
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/vendor/SplitText.min.js" defer></script>
+  <script src="/vendor/Flip.min.js" defer></script>
+  <script src="/vendor/lenis.min.js" defer></script>
+  <script src="/js/bbv.js?v=2026j" defer></script>
+  <script src="/js/demo.js?v=1" defer></script>
+</body>
+</html>

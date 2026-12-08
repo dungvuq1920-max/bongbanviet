@@ -530,6 +530,12 @@ app.get(['/', '/index.html'], (req, res) => {
   sendThemedHtml(req, res, path.join(__dirname, 'index.html'));
 });
 
+// Bản thử giao diện trang chủ mới (noindex)
+app.get(['/demo', '/demo.html'], (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'demo.html'));
+});
+
 // Trang chi tiết sản phẩm: /{danh-muc}/{hang}/{slug}
 app.get(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu)\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)(?:\.html)?$/, (req, res) => {
   sendThemedHtml(req, res, path.join(__dirname, 'san-pham.html'));
