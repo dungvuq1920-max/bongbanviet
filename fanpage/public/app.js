@@ -21,7 +21,7 @@
   const STATUS = { draft: 'Chờ duyệt', approved: 'Đã duyệt', publishing: 'Đang đăng', published: 'Đã đăng', failed: 'Lỗi', rejected: 'Đã bỏ' };
   const TOPIC = { review: 'Sản phẩm', 'kien-thuc': 'Kiến thức', 'cong-dong': 'Cộng đồng/khách', 'cua-hang': 'Cửa hàng', 'khuyen-mai': 'Khuyến mãi', '': 'Chưa phân loại' };
   const MODELS = [['claude-opus-5-5', 'Claude Opus 5.5 — viết hay nhất'], ['claude-sonnet-5-5', 'Claude Sonnet 5.5 — cân bằng'], ['claude-haiku-5-5', 'Claude Haiku 5.5 — nhanh, rẻ']];
-  const PERMS = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'read_insights', 'pages_read_user_content', 'pages_manage_metadata'];
+  const PERMS = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'read_insights', 'pages_read_user_content', 'pages_manage_metadata', 'instagram_basic', 'instagram_content_publish', 'instagram_manage_insights'];
   const EDITABLE = ['draft', 'approved', 'failed'];
 
   // ---------- Tiện ích ----------
@@ -176,7 +176,7 @@
   }
 
   // ---------- Router ----------
-  const VIEWS = { home: viewHome, autopilot: viewAutopilot, page: viewPage, calendar: viewCalendar, queue: viewQueue, published: viewPublished, media: viewMedia, settings: viewSettings, log: viewLog };
+  const VIEWS = { home: viewHome, autopilot: viewAutopilot, page: viewPage, calendar: viewCalendar, queue: viewQueue, published: viewPublished, media: viewMedia, settings: viewSettings, log: viewLog, ig: viewIg };
   const skeleton = () => `<div class="grid g4" style="margin-bottom:16px">${'<div class="sk" style="height:104px"></div>'.repeat(4)}</div><div class="sk" style="height:340px"></div>`;
   async function route() {
     const parts = location.hash.replace(/^#\/?/, '').split('/');
@@ -196,6 +196,11 @@
     }
   }
   window.addEventListener('hashchange', route);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-to-ig]');
+    if (!b) return;
+    busy(b, async () => { const r = await api(`/posts/${b.dataset.toIg}/to-ig`, { method: 'POST' }); toast(`Đã tạo bản Instagram #${r.id} (${fmtDT(r.scheduled_at)})`); }).catch(() => {});
+  });
 
   // Gắn sự kiện chung cho phần tử trong một vùng
   function bindCommon(root) {
@@ -283,7 +288,7 @@
     const media = p.media.filter(m => !m.missing).map(m => ({ ...m }));
     const free = STATE.upcoming.filter(u => !u.post).slice(0, 4);
     let dirty = false;
-    const head = `<div class="drawer__head"><h2>Bài #${p.id}</h2><span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="pl" data-p="${p.pillar}">${PILLAR[p.pillar]}</span><span class="chip">${FORMAT[p.format] || p.format}</span><span class="sp"></span>${p.fb_url ? `<a class="btn btn--sm" href="${esc(p.fb_url)}" target="_blank" rel="noopener">${ic('external')}Xem trên Facebook</a>` : ''}<button class="iconbtn" data-x aria-label="Đóng">${ic('x')}</button></div>`;
+    const head = `<div class="drawer__head"><h2>Bài #${p.id}</h2><span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="pl" data-p="${p.pillar}">${PILLAR[p.pillar]}</span><span class="chip">${FORMAT[p.format] || p.format}</span><span class="sp"></span>${STATE.settings.ig_user_id && ['approved', 'published'].includes(p.status) ? `<button class="btn btn--sm" data-to-ig="${p.id}">${ic('ig')}Tạo bản Instagram</button>` : ''}${p.fb_url ? `<a class="btn btn--sm" href="${esc(p.fb_url)}" target="_blank" rel="noopener">${ic('external')}Xem trên Facebook</a>` : ''}<button class="iconbtn" data-x aria-label="Đóng">${ic('x')}</button></div>`;
     const info = `<div class="card"><dl class="kv">
         <dt>Về</dt><dd>${p.subject ? `<a href="${esc(p.subject.url)}" target="_blank" rel="noopener">${esc(p.subject.name)}</a>${p.subject.price ? ' · ' + esc(p.subject.price) : ''}` : '—'}</dd>
         <dt>Link web</dt><dd>${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link.replace(/\?.*$/, ''))}</a> <span class="faint">(${s.link_in_comment === '1' ? 'ở bình luận đầu' : 'cuối bài'}, có mã theo dõi)</span>` : '—'}</dd>
@@ -857,8 +862,8 @@
   // Kết nối: Facebook + Claude + website
   let FBCHECK = null;
   function settingsConnect(sub) {
-    view.innerHTML = sub + `<div class="grid g2" style="align-items:start"><div class="card" id="fbCard"></div><div class="stack"><div class="card" id="aiCard"></div><div class="card" id="tgCard"></div><div class="card" id="webCard"></div></div></div>`;
-    drawFb(); drawAi(); drawTg(); drawWeb();
+    view.innerHTML = sub + `<div class="grid g2" style="align-items:start"><div class="card" id="fbCard"></div><div class="stack"><div class="card" id="aiCard"></div><div class="card" id="igCard"></div><div class="card" id="tgCard"></div><div class="card" id="webCard"></div></div></div>`;
+    drawFb(); drawAi(); drawIg(); drawTg(); drawWeb();
   }
   function drawFb(wizard) {
     const s = STATE.settings, el = $('#fbCard');
@@ -1057,6 +1062,124 @@
       if (!(await confirmDlg('Huỷ liên kết Telegram?', 'Bot sẽ ngừng gửi báo cáo. Token vẫn được giữ, có thể liên kết lại.', 'Huỷ liên kết', true))) return;
       await api('/telegram/unlink', { method: 'POST' }); await loadState(); drawTg();
     };
+  }
+
+
+  // ---------- Instagram ----------
+  const IGKIND = { image: '1 ảnh 4:5', carousel: 'Carousel', reel: 'Reel' };
+  async function drawIg() {
+    const s = STATE.settings, el = $('#igCard');
+    if (!el) return;
+    if (!isConnected()) { el.innerHTML = `<div class="card__head"><h2>Instagram</h2><span class="chip">Chưa bật</span></div><p class="small muted">Kết nối Facebook Page trước — Instagram dùng chung kết nối của page.</p>`; return; }
+    const head = st => `<div class="card__head"><h2>${ic('ig')} Instagram</h2>${st}</div>`;
+    if (!s.ig_user_id) {
+      el.innerHTML = head('<span class="chip chip--draft">Chưa liên kết</span>') + `
+        <ol class="small" style="margin:0 0 12px 18px;line-height:1.7">
+          <li>Liên kết tài khoản Instagram chuyên nghiệp với page: Facebook → Cài đặt page → <b>Tài khoản đã liên kết</b> → Instagram.</li>
+          <li>Ở thẻ Facebook bên trái bấm <b>Đổi page / làm mới token</b>, khi tạo token tích thêm <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>instagram_manage_insights</code>.</li>
+          <li>Bấm <b>Kiểm tra liên kết</b>.</li>
+        </ol><div id="igMsg"></div>
+        <button class="btn btn--sm btn--primary" id="igCheck">${ic('refresh')}Kiểm tra liên kết</button>`;
+      $('#igCheck').onclick = e => busy(e.currentTarget, async () => {
+        const r = await api('/ig/check', { method: 'POST' });
+        if (!r.linked) { $('#igMsg').innerHTML = note('warn', esc(r.hint)); return; }
+        await api('/settings', { method: 'PUT', body: { ig_enabled: '1' } });
+        await loadState(); toast('Đã liên kết Instagram @' + r.username); drawIg();
+      }).catch(() => {});
+      return;
+    }
+    el.innerHTML = head(s.ig_enabled === '1' ? `<span class="chip chip--approved">${ic('check')}Đang chạy</span>` : '<span class="chip chip--draft">Đang tắt</span>') + `
+      <div class="conn">${s.ig_picture ? `<img src="${esc(s.ig_picture)}" alt="">` : ''}<div class="sp"><b>@${esc(s.ig_username)}</b><span class="small muted" id="igInfo">ID ${esc(s.ig_user_id)}</span></div><a class="btn btn--sm" href="https://www.instagram.com/${esc(s.ig_username)}/" target="_blank" rel="noopener">${ic('external')}Mở</a></div>
+      <div id="igMsg" style="margin-top:10px"></div>
+      <div class="stack" style="margin-top:12px">
+        ${optRow('ig_enabled', 'Tự động Instagram', 'Lấy bài page đã duyệt → Claude viết caption kiểu IG → ảnh 4:5 / reel → tự đăng', s.ig_enabled === '1')}
+        ${optRow('ig_autopilot', 'Tự duyệt bài qua kiểm tra', 'Bài không qua kiểm tra được Claude tự sửa, vẫn lỗi thì giữ lại chờ bạn', s.ig_autopilot === '1')}
+        ${optRow('ig_story', 'Đăng kèm story', 'Mỗi bài ảnh/carousel đăng thêm 1 story ảnh đầu', s.ig_story === '1')}
+      </div>
+      <div class="grid g2" style="gap:10px;margin-top:12px">
+        <label class="field"><span>Giờ đăng IG (cách nhau dấu phẩy)</span><input class="inp" id="igTimes" value="${esc(s.ig_post_times)}"></label>
+        <label class="field"><span>Reel mỗi tuần</span><input class="inp" id="igReels" type="number" min="0" max="14" value="${esc(s.ig_reels_per_week)}"></label>
+      </div>
+      <label class="field" style="margin-top:10px"><span>Hashtag cố định (tối đa 5 tính cả hashtag Claude thêm)</span><input class="inp" id="igTags" value="${esc(s.ig_hashtags)}"></label>
+      <label class="field" style="margin-top:10px"><span>Yêu cầu thêm cho caption IG</span><input class="inp" id="igRules" value="${esc(s.ig_rules)}" placeholder="vd. luôn nhắc lưu bài"></label>
+      <div class="inline" style="margin-top:12px"><button class="btn btn--sm btn--primary" id="igSave">Lưu</button><button class="btn btn--sm" id="igRe">${ic('refresh')}Kiểm tra lại</button><a class="btn btn--sm btn--ghost" href="#/ig">Xem lịch IG</a></div>`;
+    const on = n => $(`[name="${n}"]`, el).checked ? '1' : '0';
+    $('#igSave').onclick = e => busy(e.currentTarget, async () => {
+      const times = $('#igTimes').value.split(',').map(x => x.trim()).filter(Boolean);
+      if (times.some(t => !/^\d{1,2}:\d{2}$/.test(t))) throw new Error('Giờ đăng dạng 12:00,20:30');
+      await api('/settings', { method: 'PUT', body: { ig_enabled: on('ig_enabled'), ig_autopilot: on('ig_autopilot'), ig_story: on('ig_story'), ig_paused: '0',
+        ig_post_times: times.join(','), ig_reels_per_week: $('#igReels').value, ig_hashtags: $('#igTags').value, ig_rules: $('#igRules').value } });
+      await loadState(); toast('Đã lưu cài đặt Instagram'); drawIg();
+    }).catch(() => {});
+    const recheck = async () => {
+      const r = await api('/ig/check', { method: 'POST' });
+      if (!r.linked) { $('#igMsg').innerHTML = note('warn', esc(r.hint)); return; }
+      $('#igInfo').textContent = `${n0(r.followers)} người theo dõi · ${n0(r.media_count)} bài`;
+      const warn = [];
+      if (r.missing && r.missing.length) warn.push('Token thiếu quyền đăng: ' + r.missing.join(', ') + ' — làm mới token ở thẻ Facebook.');
+      if (r.missing_nice && r.missing_nice.includes('instagram_manage_insights')) warn.push('Thiếu instagram_manage_insights nên chưa lấy được lượt tiếp cận/lưu.');
+      if (s.ig_paused === '1') warn.push('Đang tạm dừng đăng IG do lỗi quyền trước đó — bấm Lưu để chạy lại.');
+      $('#igMsg').innerHTML = warn.map(w => note('warn', esc(w))).join('');
+    };
+    $('#igRe').onclick = e => busy(e.currentTarget, recheck).catch(() => {});
+    recheck().catch(err => { $('#igMsg').innerHTML = note('warn', esc(err.message)); });
+  }
+
+  function igCard(p) {
+    const m = (p.metrics || {});
+    const thumb = (p.media || []).map(x => x.kind === 'video' ? `<video src="${esc(x.url)}" muted preload="metadata"></video>` : `<img src="${esc(x.url || x.url)}" loading="lazy" alt="">`)[0] || '';
+    return `<article class="post igp" data-ig="${p.id}">
+      <div class="post__meta"><span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="chip">${IGKIND[p.kind] || p.kind}${p.kind === 'carousel' ? ' · ' + p.media.length : ''}</span>${p.writer === 'mau' ? '<span class="chip chip--draft">mẫu</span>' : ''}<time>${ic('clock', 'ic--sm')}${fmtDT(p.published_at || p.scheduled_at)}</time></div>
+      <div class="igp__body"><div class="igp__media">${thumb}</div><div class="igp__txt">
+        <textarea class="inp igp__cap" data-cap rows="9" ${EDITABLE.includes(p.status) ? '' : 'readonly'}>${esc(p.caption)}</textarea>
+        ${p.source ? `<div class="xs muted" style="margin-top:6px">Từ bài page #${p.source.id}: ${esc(p.source.title || '')}</div>` : ''}
+        ${p.error ? `<div class="post__err">${ic('alert', 'ic--sm')}${esc(p.error)}</div>` : ''}
+        ${p.status === 'published' ? `<div class="inline small muted" style="margin-top:6px">${ic('heart', 'ic--sm')}${n0(m.reactions)} ${ic('comment', 'ic--sm')}${n0(m.comments)}${m.reach != null ? ` · tiếp cận ${n0(m.reach)}` : ''}${m.saves != null ? ` · lưu ${n0(m.saves)}` : ''}${m.views != null ? ` · xem ${n0(m.views)}` : ''}</div>` : ''}
+      </div></div>
+      <div class="inline" style="margin-top:10px">
+        ${p.status === 'draft' ? `<button class="btn btn--sm btn--ok" data-ia="approve">${ic('check')}Duyệt</button>` : ''}
+        ${p.status === 'approved' ? `<button class="btn btn--sm" data-ia="unapprove">Bỏ duyệt</button>` : ''}
+        ${EDITABLE.includes(p.status) ? `<button class="btn btn--sm" data-ia="save">Lưu caption</button><button class="btn btn--sm" data-ia="rewrite">${ic('sparkle')}Viết lại</button>${p.error && /^Chưa tự duyệt/.test(p.error) ? `<button class="btn btn--sm" data-ia="autofix">${ic('zap')}Claude tự sửa</button>` : ''}<button class="btn btn--sm btn--primary" data-ia="publish">${ic('send')}Đăng ngay</button><button class="btn btn--sm btn--danger-ghost" data-ia="reject">Bỏ</button>` : ''}
+        ${p.ig_url ? `<a class="btn btn--sm" href="${esc(p.ig_url)}" target="_blank" rel="noopener">${ic('external')}Xem trên Instagram</a>` : ''}
+      </div></article>`;
+  }
+
+  async function viewIg(_, seq) {
+    const s = STATE.settings;
+    setHead('Instagram', s.ig_user_id ? `@${s.ig_username} · tự lấy bài page đã duyệt, Claude viết lại caption kiểu Instagram, ảnh 4:5 / reel 9:16` : 'Chưa liên kết Instagram',
+      `<a class="btn btn--sm" href="#/settings/ket-noi">${ic('settings')}Cài đặt IG</a>`);
+    const d = await api('/ig/posts');
+    if (stale(seq)) return;
+    if (!s.ig_user_id) { view.innerHTML = emptyState('alert', 'Chưa liên kết Instagram', 'Vào Cài đặt → Kết nối → Instagram để liên kết tài khoản.', `<a class="btn btn--primary" href="#/settings/ket-noi">Mở cài đặt</a>`); return; }
+    const up = d.upcoming.map(u => { const t = new Date(u.at); return `<div class="tl__item" style="cursor:default"><time>${WD[t.getDay()]} ${pad(t.getDate())}/${pad(t.getMonth() + 1)} ${hm(t)}</time><span class="t">${u.post ? IGKIND[u.post.kind] + ' #' + u.post.id : '<span class="muted">Trống — app sẽ tự chuẩn bị</span>'}</span>${u.post ? `<span class="chip chip--${u.post.status}">${STATUS[u.post.status]}</span>` : ''}</div>`; }).join('');
+    const pending = d.posts.filter(p => ['draft', 'approved', 'failed', 'publishing'].includes(p.status)).sort((a, b) => a.scheduled_at < b.scheduled_at ? -1 : 1);
+    const done = d.posts.filter(p => p.status === 'published');
+    view.innerHTML = `${s.ig_enabled !== '1' ? note('warn', 'Tự động Instagram đang tắt — bật ở Cài đặt → Kết nối → Instagram.') : ''}
+      <div class="grid g2" style="align-items:start">
+        <div class="card"><div class="card__head"><h2>7 ngày tới</h2><span class="muted">${esc(s.ig_post_times)}</span></div><div class="tl">${up || '<p class="muted small">Chưa đặt giờ đăng</p>'}</div></div>
+        <div class="card"><div class="card__head"><h2>Cách hoạt động</h2></div><ol class="small" style="margin:0 0 0 18px;line-height:1.7">
+          <li>Mỗi khung giờ trống, app chọn 1 bài page đã duyệt gần ngày đó (ưu tiên reel/album khi thiếu).</li>
+          <li>Claude viết lại caption cho IG: dòng đầu cuốn hút, không link, tối đa 5 hashtag.</li>
+          <li>Ảnh chuyển sang 4:5, bài chữ được thiết kế ảnh, reel giữ 9:16. Đủ ${esc(s.ig_reels_per_week)} reel/tuần.</li>
+          <li>Qua kiểm tra (giá, lời hứa, nguồn) thì tự duyệt và đăng đúng giờ; lỗi thì Claude tự sửa, báo qua Telegram.</li></ol></div>
+      </div>
+      <h3 style="margin:22px 0 10px">Sắp đăng (${pending.length})</h3>
+      ${pending.length ? `<div class="posts">${pending.map(igCard).join('')}</div>` : emptyState('inbox', 'Chưa có bài IG nào', 'App tự chuẩn bị khi có bài page đã duyệt. Có thể mở một bài ở Hàng chờ và bấm "Tạo bản Instagram".', '')}
+      <h3 style="margin:22px 0 10px">Đã đăng (${done.length})</h3>
+      ${done.length ? `<div class="posts">${done.slice(0, 30).map(igCard).join('')}</div>` : '<p class="muted small">Chưa có bài nào.</p>'}`;
+    $$('[data-ia]', view).forEach(b => b.onclick = e => {
+      const card = b.closest('[data-ig]'), id = card.dataset.ig, a = b.dataset.ia;
+      busy(e.currentTarget, async () => {
+        if (a === 'save') { await api('/ig/posts/' + id, { method: 'PUT', body: { caption: $('[data-cap]', card).value } }); toast('Đã lưu caption'); return; }
+        if (a === 'publish') {
+          if (!(await confirmDlg('Đăng bài này lên Instagram ngay?', 'Bài sẽ hiện công khai trên @' + s.ig_username + '.', 'Đăng ngay'))) return;
+          await api('/ig/posts/' + id, { method: 'PUT', body: { caption: $('[data-cap]', card).value } });
+        }
+        const r = await api(`/ig/posts/${id}/${a}`, { method: 'POST' });
+        toast(a === 'publish' ? 'Đã đăng lên Instagram' : a === 'autofix' ? (r.ok ? 'Claude đã sửa xong' : 'Chưa sửa được: ' + r.issues.join('; ')) : a === 'rewrite' ? 'Claude đã viết lại caption' : 'Đã cập nhật');
+        route();
+      }).catch(() => route());
+    });
   }
 
   function drawWeb() {

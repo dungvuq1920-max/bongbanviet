@@ -6,7 +6,8 @@ const catalog = require('./catalog');
 const creative = require('./creative');
 const brain = require('./brain');
 const images = require('./images');
-const tg = () => require('./telegram'); // nạp muộn (telegram → scheduler)
+const tg = () => require('./telegram');
+const ig = () => require('./instagram'); // nạp muộn (telegram → scheduler)
 
 const GRACE_MS = 6 * 3600e3;   // máy tắt quá 6 tiếng thì dời bài sang khung kế tiếp thay vì đăng muộn
 let busy = false;
@@ -245,14 +246,18 @@ async function tick() {
     }
     // 3. Chuẩn bị bài cho các khung sắp tới (mỗi lượt tối đa 1 bài để tiết kiệm)
     // Chỉ tự viết khi có Claude (Claude Code trên máy hoặc API key) — bài theo mẫu chỉ dùng khi bạn bấm tay "Viết bài mới"
+    let worked = !!inserted;
     if (!inserted && (get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
       const lead = Math.min(14, Math.max(1, Number(get('lead_days')) || 3));
       for (const at of slotsAhead(lead)) {
         if (postAtSlot(at) || countOnDay(at) >= (Number(get('max_per_day')) || 2)) continue;
+        worked = true;
         await createPost({ slot: at }).catch(e => { genPauseUntil = Date.now() + 30 * 60e3; log('warn', 'Tự viết bài: ' + e.message + ' (thử lại sau 30 phút)'); });
         break;
       }
     }
+    // 3b. Instagram: đăng bài tới giờ; lượt nào page không dùng Claude thì chuẩn bị/tự sửa 1 bài IG
+    await ig().tick(!worked).catch(e => log('warn', 'Instagram: ' + e.message));
     // 4. Nghiên cứu (mỗi tuần) và phân tích (mỗi tuần khi tự lái) — chạy nền, không chặn đăng bài
     brain.autoTick().catch(() => {});
     // 5. Telegram: lệnh từ chủ page + báo cáo cuối ngày

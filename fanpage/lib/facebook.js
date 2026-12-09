@@ -287,4 +287,4 @@ async function updatePage(field, value) {
   }
 }
 
-module.exports = { check, publish, metrics, listPages, localFile, pageInfo, updatePage };
+module.exports = { tokenInfo, check, publish, metrics, listPages, localFile, pageInfo, updatePage };

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/app.css?v=5">
+  <link rel="stylesheet" href="/assets/app.css?v=6">
   <script>window.APP_TOKEN = '__APP_TOKEN__';</script>
 </head>
 <body>
@@ -47,6 +47,7 @@
       <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></symbol>
       <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></symbol>
       <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M14 9l2 2"/></symbol>
+      <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></symbol>
       <symbol id="i-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
       <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
@@ -70,6 +71,7 @@
         <a href="#/queue" data-v="queue"><svg class="ic"><use href="#i-inbox"/></svg><span>Hàng chờ</span><i class="nb" id="badgeQueue"></i><i class="nb nb--red" id="badgeFail"></i></a>
         <a href="#/published" data-v="published"><svg class="ic"><use href="#i-chart"/></svg><span>Đã đăng &amp; số liệu</span></a>
         <a href="#/media" data-v="media"><svg class="ic"><use href="#i-image"/></svg><span>Kho ảnh/video</span></a>
+        <a href="#/ig" data-v="ig"><svg class="ic"><use href="#i-ig"/></svg><span>Instagram</span><i class="nb" id="badgeIg"></i></a>
         <a href="#/page" data-v="page"><svg class="ic"><use href="#i-fb"/></svg><span>Tối ưu Page</span></a>
         <div class="sb__sep"></div>
         <a href="#/settings" data-v="settings"><svg class="ic"><use href="#i-settings"/></svg><span>Cài đặt</span></a>
@@ -91,6 +93,6 @@
 
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
   <input type="file" id="filePick" accept="image/*,video/*" multiple hidden>
-  <script src="/assets/app.js?v=11"></script>
+  <script src="/assets/app.js?v=12"></script>
 </body>
 </html>

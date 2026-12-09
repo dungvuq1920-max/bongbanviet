@@ -17,6 +17,7 @@ const brain = require('./lib/brain');
 const topicsLib = require('./lib/topics');
 const creative = require('./lib/creative');
 const telegram = require('./lib/telegram');
+const instagram = require('./lib/instagram');
 const os = require('os');
 let HAS_FFMPEG = false;
 creative.hasFfmpeg().then(v => { HAS_FFMPEG = v; });
@@ -123,6 +124,63 @@ app.post('/api/fb/connect', wrap(async (req, res) => {
   log('info', `Đã kết nối page "${p.name}"`);
   res.json(await fb.check());
 }));
+// ---------- Instagram ----------
+app.post('/api/ig/check', wrap(async (req, res) => {
+  const r = await instagram.check();
+  if (r.linked) log('info', `Instagram @${r.username} đã liên kết`);
+  res.json(r);
+}));
+function igHydrate(p) {
+  const media = JSON.parse(p.media || '[]').map(m => {
+    if (m.type !== 'media') return { ...m, kind: 'image' };
+    const r = db.prepare('SELECT id, file, kind FROM media WHERE id = ?').get(m.id);
+    return r ? { ...m, kind: r.kind, url: '/media/' + encodeURIComponent(r.file) } : { ...m, missing: true };
+  });
+  const src = p.post_id ? db.prepare('SELECT id, title, pillar, status FROM posts WHERE id = ?').get(p.post_id) : null;
+  return { ...p, media, source: src || null, metrics: p.metrics ? JSON.parse(p.metrics) : null };
+}
+app.get('/api/ig/posts', wrap(async (req, res) => {
+  const rows = db.prepare(`SELECT * FROM ig_posts WHERE status != 'rejected' OR updated_at >= datetime('now','-3 days') ORDER BY scheduled_at DESC LIMIT 200`).all();
+  const upcoming = instagram.slotsAhead(7).map(at => {
+    const a = new Date(at.getTime() - 30 * 60e3).toISOString(), b = new Date(at.getTime() + 30 * 60e3).toISOString();
+    return { at: at.toISOString(), post: db.prepare(`SELECT id, status, kind FROM ig_posts WHERE status NOT IN ('rejected','failed') AND scheduled_at BETWEEN ? AND ? LIMIT 1`).get(a, b) || null };
+  });
+  res.json({ posts: rows.map(igHydrate), upcoming, ready: instagram.ready() });
+}));
+app.post('/api/posts/:id/to-ig', wrap(async (req, res) => {
+  const id = await instagram.createForPost(Number(req.params.id));
+  res.json(igHydrate(db.prepare('SELECT * FROM ig_posts WHERE id = ?').get(id)));
+}));
+app.put('/api/ig/posts/:id', wrap(async (req, res) => {
+  const p = db.prepare('SELECT * FROM ig_posts WHERE id = ?').get(req.params.id);
+  if (!p) throw Object.assign(new Error('Không tìm thấy bài'), { status: 404 });
+  if (['published', 'publishing'].includes(p.status)) throw Object.assign(new Error('Bài đã đăng'), { status: 409 });
+  const b = req.body || {};
+  db.prepare(`UPDATE ig_posts SET caption=?, scheduled_at=?, updated_at=datetime('now') WHERE id=?`)
+    .run(b.caption != null ? String(b.caption).slice(0, 2200) : p.caption, b.scheduled_at ? new Date(b.scheduled_at).toISOString() : p.scheduled_at, p.id);
+  res.json(igHydrate(db.prepare('SELECT * FROM ig_posts WHERE id = ?').get(p.id)));
+}));
+app.post('/api/ig/posts/:id/:action(approve|unapprove|reject|restore)', wrap(async (req, res) => {
+  const map = { approve: 'approved', unapprove: 'draft', reject: 'rejected', restore: 'draft' };
+  const p = db.prepare('SELECT status FROM ig_posts WHERE id = ?').get(req.params.id);
+  if (!p) throw Object.assign(new Error('Không tìm thấy bài'), { status: 404 });
+  if (['published', 'publishing'].includes(p.status)) throw Object.assign(new Error('Bài đã đăng'), { status: 409 });
+  db.prepare(`UPDATE ig_posts SET status=?, error=NULL, updated_at=datetime('now') WHERE id=?`).run(map[req.params.action], req.params.id);
+  res.json({ ok: true });
+}));
+app.post('/api/ig/posts/:id/rewrite', wrap(async (req, res) => { await instagram.rewrite(Number(req.params.id)); res.json({ ok: true }); }));
+app.post('/api/ig/posts/:id/autofix', wrap(async (req, res) => res.json(await instagram.fixOne(Number(req.params.id), { manual: true }))));
+app.post('/api/ig/posts/:id/publish', wrap(async (req, res) => {
+  await instagram.publishOne(Number(req.params.id));
+  res.json(igHydrate(db.prepare('SELECT * FROM ig_posts WHERE id = ?').get(req.params.id)));
+}));
+app.delete('/api/ig/posts/:id', wrap(async (req, res) => {
+  const p = db.prepare('SELECT status FROM ig_posts WHERE id = ?').get(req.params.id);
+  if (p && ['published', 'publishing'].includes(p.status)) throw Object.assign(new Error('Bài đã đăng — xoá trên Instagram nếu cần'), { status: 409 });
+  db.prepare('DELETE FROM ig_posts WHERE id = ?').run(req.params.id);
+  res.json({ ok: true });
+}));
+app.post('/api/ig/metrics', wrap(async (req, res) => res.json({ updated: await instagram.refreshMetrics(60) })));
 app.get('/api/log', wrap(async (req, res) => {
   const n = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
   res.json(db.prepare('SELECT * FROM log ORDER BY id DESC LIMIT ?').all(n));

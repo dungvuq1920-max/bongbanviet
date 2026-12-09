@@ -138,7 +138,13 @@ const DEFAULTS = {
   tg_alerts: '1',                 // báo ngay khi đăng bài, lỗi, bài bị giữ lại, tin nóng
   tg_daily_time: '21:00',         // giờ gửi báo cáo cuối ngày ('' = tắt)
   tg_offset: '', tg_last_daily: '',
-  insight_notes: '',             // bài học rút ra từ số liệu, đưa vào brief cho người viết
+  insight_notes: '',
+  // Instagram (tài khoản chuyên nghiệp liên kết với Page, dùng chung Page token)
+  ig_enabled: '0', ig_autopilot: '1', ig_paused: '0',
+  ig_user_id: '', ig_username: '', ig_picture: '',
+  ig_post_times: '12:00,20:30', ig_days: '1,2,3,4,5,6,0',
+  ig_reels_per_week: '3', ig_story: '1',
+  ig_hashtags: '#bongbanviet #bongban #tabletennis', ig_rules: '',             // bài học rút ra từ số liệu, đưa vào brief cho người viết
 };
 // Trọng số từng mảng đề tài trong kế hoạch nội dung (lib/topics.js); '' = mặc định, 0 = tắt
 for (const t of ['ky-thuat', 'chien-thuat', 'lich-su', 'tran-kinh-dien', 'van-dong-vien', 'giai-trong-nuoc', 'giai-quoc-te', 'dung-cu', 'san-pham-moi', 'danh-gia']) DEFAULTS['topic_w_' + t] = '';
