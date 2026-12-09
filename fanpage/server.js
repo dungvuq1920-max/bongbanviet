@@ -57,7 +57,7 @@ function publicSettings() {
   s.engine = writer.engine();
   s.cli_path = writer.claudeBin();
   s.has_ffmpeg = HAS_FFMPEG;
-  s.autostart = fs.existsSync(STARTUP_FILE);
+  s.autostart = fs.existsSync(STARTUP_FILE) && taskOn();
   return s;
 }
 app.get('/api/state', wrap(async (req, res) => {
@@ -260,22 +260,51 @@ app.get('/api/page/cover.jpg', wrap(async (req, res) => {
   res.set('Content-Disposition', 'attachment; filename="anh-bia-bong-ban-viet.jpg"').type('jpg').send(await creative.coverImage());
 }));
 
-// ---------- Tự chạy khi mở máy (Windows): file .vbs trong thư mục Startup, chạy ẩn ----------
+// ---------- Luôn chạy (Windows) ----------
+// 1) Tác vụ Task Scheduler "BBV-Fanpage": chạy khi đăng nhập + kiểm tra mỗi 5 phút, app tắt/lỗi thì tự mở lại
+// 2) File .vbs trong thư mục Startup làm dự phòng. Cả hai chạy ẩn; nếu app đang chạy thì bản mới tự thoát (cổng đã dùng)
+const TASK = 'BBV-Fanpage';
+const KEEPALIVE = path.join(store.DATA_DIR, 'keepalive.vbs');
+const { execFileSync } = require('child_process');
+function ps(cmd) { return execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd], { encoding: 'utf8', windowsHide: true, timeout: 30000 }).trim(); }
+let taskCache = null;
+function taskOn() {
+  if (process.platform !== 'win32') return false;
+  if (taskCache && Date.now() - taskCache.at < 60e3) return taskCache.on;
+  let on = false;
+  try { on = ps(`(Get-ScheduledTask -TaskName '${TASK}' -ErrorAction SilentlyContinue) -ne $null`) === 'True'; } catch { /* bỏ qua */ }
+  taskCache = { at: Date.now(), on };
+  return on;
+}
+function enableKeepAlive() {
+  const q = s => '""' + s + '""';
+  const vbs = [
+    "' BONG BAN VIET - giu app fanpage luon chay (an). App dang chay thi ban moi tu thoat.",
+    'Set sh = CreateObject("WScript.Shell")',
+    `sh.CurrentDirectory = "${path.join(__dirname, '..')}"`,
+    // Ghi đầu ra vào data/server.log để tra lỗi khi app tự tắt
+    `sh.Run "cmd /c ""${q(process.execPath)} ${q(path.join(__dirname, 'server.js'))} >> ${q(path.join(store.DATA_DIR, 'server.log'))} 2>&1""", 0, False`,
+  ].join('\r\n') + '\r\n';
+  fs.writeFileSync(KEEPALIVE, vbs, 'utf8');
+  fs.mkdirSync(path.dirname(STARTUP_FILE), { recursive: true });
+  fs.writeFileSync(STARTUP_FILE, vbs, 'utf8');
+  const esc = s => s.replace(/'/g, "''");
+  ps(`$a = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument '"${esc(KEEPALIVE)}"';
+$t1 = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME;
+$t2 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5);
+$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 2);
+Register-ScheduledTask -TaskName '${TASK}' -Description 'BONG BAN VIET - giu app fanpage luon chay' -Action $a -Trigger $t1,$t2 -Settings $s -Force | Out-Null`);
+  taskCache = null;
+}
 app.post('/api/system/autostart', wrap(async (req, res) => {
   if (process.platform !== 'win32') throw Object.assign(new Error('Chỉ hỗ trợ Windows'), { status: 400 });
   if ((req.body || {}).enable) {
-    const q = s => '""' + s + '""';
-    const vbs = [
-      "' BONG BAN VIET - tu mo app fanpage khi dang nhap Windows (chay an)",
-      'Set sh = CreateObject("WScript.Shell")',
-      `sh.CurrentDirectory = "${path.join(__dirname, '..')}"`,
-      `sh.Run "${q(process.execPath)} ${q(path.join(__dirname, 'server.js'))}", 0, False`,
-    ].join('\r\n') + '\r\n';
-    fs.mkdirSync(path.dirname(STARTUP_FILE), { recursive: true });
-    fs.writeFileSync(STARTUP_FILE, vbs, 'utf8');
-    log('info', 'Bật tự chạy app khi mở máy');
+    enableKeepAlive();
+    log('info', 'Bật luôn chạy: tự mở khi đăng nhập Windows + kiểm tra mỗi 5 phút');
   } else {
     fs.rmSync(STARTUP_FILE, { force: true });
+    try { ps(`Unregister-ScheduledTask -TaskName '${TASK}' -Confirm:$false -ErrorAction SilentlyContinue`); } catch { /* bỏ qua */ }
+    taskCache = null;
     log('info', 'Tắt tự chạy app khi mở máy');
   }
   res.json({ ok: true, settings: publicSettings() });
@@ -429,10 +458,30 @@ app.post('/api/posts/:id/redesign', wrap(async (req, res) => {
 app.post('/api/metrics/refresh', wrap(async (req, res) => res.json({ updated: await scheduler.refreshMetrics(60) })));
 app.post('/api/tick', wrap(async (req, res) => { await scheduler.tick(); res.json({ ok: true }); }));
 
+// Lỗi không lường trước: ghi nhật ký nhưng không để cả app chết
+process.on('uncaughtException', e => { try { log('error', 'Lỗi không xử lý: ' + (e && e.stack || e)); } catch { console.error(e); } });
+process.on('unhandledRejection', e => { try { log('error', 'Lỗi không xử lý (promise): ' + (e && e.message || e)); } catch { console.error(e); } });
+
+try { const lf = path.join(store.DATA_DIR, 'server.log'); if (fs.statSync(lf).size > 5 * 1024 * 1024) fs.writeFileSync(lf, ''); } catch { /* chưa có file */ }
 const server = app.listen(PORT, '127.0.0.1', () => {
   console.log(`Fanpage app: http://localhost:${PORT}`);
-  log('info', 'Khởi động app fanpage');
+  // Nhịp sống mỗi phút → lần khởi động sau biết app đã tắt bao lâu
+  const last = Number(get('last_alive')) || 0;
+  const gap = last ? Date.now() - last : 0;
+  const t = d => new Date(d).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+  if (gap > 10 * 60e3) {
+    const msg = `App đã không chạy từ ${t(last)} đến ${t(Date.now())} (${Math.round(gap / 60e3)} phút) — bài lỡ giờ sẽ được đăng bù hoặc dời khung`;
+    log('warn', msg);
+    setTimeout(() => telegram.notify('⚠️ ' + msg), 5000);
+  }
+  log('info', 'Khởi động app fanpage (PID ' + process.pid + ')');
+  set('last_alive', String(Date.now()));
+  setInterval(() => set('last_alive', String(Date.now())), 60e3);
   scheduler.start();
+  // Đang bật tự chạy kiểu cũ (chỉ thư mục Startup) → nâng cấp lên tác vụ luôn chạy
+  if (process.platform === 'win32' && fs.existsSync(STARTUP_FILE) && !taskOn()) {
+    try { enableKeepAlive(); log('info', 'Đã nâng cấp tự chạy: thêm tác vụ kiểm tra mỗi 5 phút'); } catch (e) { log('warn', 'Không tạo được tác vụ luôn chạy: ' + e.message); }
+  }
 });
 server.on('error', e => {
   if (e.code === 'EADDRINUSE') { console.log(`App fanpage đã chạy sẵn — mở http://localhost:${PORT}`); process.exit(0); }

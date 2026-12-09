@@ -139,6 +139,7 @@ const DEFAULTS = {
   tg_daily_time: '21:00',         // giờ gửi báo cáo cuối ngày ('' = tắt)
   tg_offset: '', tg_last_daily: '',
   insight_notes: '',
+  last_alive: '',
   // Instagram (tài khoản chuyên nghiệp liên kết với Page, dùng chung Page token)
   ig_enabled: '0', ig_autopilot: '1', ig_paused: '0',
   ig_user_id: '', ig_username: '', ig_picture: '',

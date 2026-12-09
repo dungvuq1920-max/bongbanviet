@@ -93,3 +93,11 @@ Mỗi đợt nghiên cứu chọn khoảng 6 mảng, ưu tiên mảng đang thi�
 - Số liệu bài đã đăng cập nhật 3 giờ/lần.
 
 Khi token hết hạn hoặc bị thu hồi, app tự tạm dừng đăng và ghi vào Nhật ký.
+
+## Luôn chạy (Windows)
+- Tác vụ Task Scheduler **BBV-Fanpage**: chạy khi đăng nhập Windows và kiểm tra mỗi 5 phút. App tắt/lỗi sẽ tự mở lại (bản thừa tự thoát vì cổng 24700 đã dùng).
+- Script: `data/keepalive.vbs` (chạy ẩn), đầu ra ghi vào `data/server.log` (tự xoá khi > 5 MB). Bật/tắt ở Tự lái → "Luôn chạy".
+- Mỗi phút app ghi `last_alive`; lần khởi động sau nếu app đã tắt > 10 phút sẽ ghi nhật ký và báo Telegram.
+- Không chạy app bằng khung xem trước của Claude (Claude tự tắt nó khi phiên rảnh). `.claude/launch.json` chỉ gắn vào app đang chạy.
+- Áp dụng code mới: tắt tiến trình node `fanpage/server.js`, tác vụ sẽ mở lại trong ≤ 5 phút (hoặc chạy `Start-ScheduledTask BBV-Fanpage`).
+- Máy ngủ/gập máy thì không đăng được: đã đặt "không bao giờ ngủ"; bài lỡ giờ < 6 tiếng được đăng bù, quá 6 tiếng thì dời sang khung kế tiếp.

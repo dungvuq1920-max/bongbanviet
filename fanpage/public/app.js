@@ -1352,7 +1352,7 @@
           <label class="tgl tgl--lg"><input type="checkbox" id="apTgl" ${on ? 'checked' : ''} ${claude ? '' : 'disabled'} aria-label="Bật tự lái"><i></i></label>
         </div>
         <div class="ap-req">${req.map(([ok, t, v, href]) => `<${href && !ok ? `a href="${href}"` : 'span'} class="ap-req__it ${ok ? 'is-ok' : 'is-bad'}">${ic(ok ? 'check' : 'alert', 'ic--sm')}<b>${t}</b><span>${v}</span></${href && !ok ? 'a' : 'span'}>`).join('')}
-          <label class="ap-req__it is-ok" title="Tạo lối tắt trong thư mục Startup của Windows để app tự chạy ẩn khi bạn đăng nhập máy"><span class="tgl"><input type="checkbox" id="apBoot" ${s.autostart ? 'checked' : ''}><i></i></span><b>Tự chạy khi mở máy</b><span>${s.autostart ? 'Đã bật' : 'Đang tắt'}</span></label></div>
+          <label class="ap-req__it is-ok" title="App tự chạy ẩn khi đăng nhập Windows và được kiểm tra mỗi 5 phút — tắt/lỗi sẽ tự mở lại"><span class="tgl"><input type="checkbox" id="apBoot" ${s.autostart ? 'checked' : ''}><i></i></span><b>Luôn chạy (tự mở lại)</b><span>${s.autostart ? 'Đã bật' : 'Đang tắt'}</span></label></div>
       </div>
       ${d.busy ? `<div style="margin:16px 0">${note('info', `<b>Claude đang ${d.busy === 'research' ? 'nghiên cứu trên web' : 'phân tích số liệu'}…</b> Thường mất 2–8 phút. Trang tự cập nhật khi xong.`)}</div>` : ''}
       <div class="pipe">${stages.map((x, n) => `<div class="pipe__step"><span class="pipe__n">${ic(x.i)}</span><b>${n + 1}. ${x.t}</b><small>${x.d}</small>${x.s}</div>`).join('')}</div>
@@ -1389,7 +1389,7 @@
       try { await api('/settings', { method: 'PUT', body: { autopilot: want ? '1' : '0' } }); toast(want ? 'Đã bật tự lái' : 'Đã tắt tự lái — bài mới sẽ chờ bạn duyệt'); } catch (er) { toast(er.message, true); }
       route();
     };
-    $('#apBoot').onchange = e => busy(null, async () => { await api('/system/autostart', { method: 'POST', body: { enable: e.target.checked } }); toast(e.target.checked ? 'App sẽ tự chạy ẩn mỗi khi bạn đăng nhập Windows' : 'Đã tắt tự chạy khi mở máy'); route(); }).catch(() => route());
+    $('#apBoot').onchange = e => busy(null, async () => { await api('/system/autostart', { method: 'POST', body: { enable: e.target.checked } }); toast(e.target.checked ? 'App sẽ tự chạy khi mở máy và tự mở lại trong 5 phút nếu bị tắt' : 'Đã tắt tự chạy khi mở máy'); route(); }).catch(() => route());
     const start = kind => e => busy(e.currentTarget, async () => { await api('/brain/' + kind, { method: 'POST' }); toast(kind === 'research' ? 'Claude bắt đầu nghiên cứu — vài phút sẽ xong' : 'Claude bắt đầu phân tích'); route(); }).catch(() => {});
     $('#apResearch').onclick = start('research');
     $('#apAnalyze').onclick = start('analyze');
