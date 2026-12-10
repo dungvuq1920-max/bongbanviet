@@ -7,7 +7,8 @@ const creative = require('./creative');
 const brain = require('./brain');
 const images = require('./images');
 const tg = () => require('./telegram');
-const ig = () => require('./instagram'); // nạp muộn (telegram → scheduler)
+const ig = () => require('./instagram');
+const nd = () => require('./newsdesk'); // nạp muộn (telegram → scheduler)
 
 const GRACE_MS = 6 * 3600e3;   // máy tắt quá 6 tiếng thì dời bài sang khung kế tiếp thay vì đăng muộn
 let busy = false;
@@ -38,7 +39,7 @@ function postAtSlot(at) {
 function countOnDay(at) {
   const s = new Date(at.getFullYear(), at.getMonth(), at.getDate()).toISOString();
   const e = new Date(at.getFullYear(), at.getMonth(), at.getDate() + 1).toISOString();
-  return db.prepare(`SELECT COUNT(*) n FROM posts WHERE status NOT IN ('rejected','failed') AND scheduled_at >= ? AND scheduled_at < ?`).get(s, e).n;
+  return db.prepare(`SELECT COUNT(*) n FROM posts WHERE status NOT IN ('rejected','failed') AND COALESCE(slot_kind,'') != 'news' AND scheduled_at >= ? AND scheduled_at < ?`).get(s, e).n;
 }
 function nextFreeSlot(skip) {
   const skipT = skip ? skip.getTime() : 0;
@@ -172,10 +173,91 @@ async function rewrite(id) {
   } else if (cr0.kind === 'image' || cr0.kind === 'reel') await redesign(id, cr0.kind).catch(e => log('warn', `Bài #${id}: thiết kế lại lỗi (${e.message})`));
 }
 
+
+// ---------- Hẹn giờ sẵn trên Facebook ----------
+// Bài đã duyệt được đặt lịch luôn trên page → tới giờ Facebook tự đăng, không cần máy bật.
+// App giữ lịch hai bên khớp nhau: sửa/dời/bỏ/tạm dừng → huỷ lịch cũ trên Facebook và đặt lại.
+const crypto = require('crypto');
+const schedHash = p => crypto.createHash('sha1').update([p.message, p.link, p.format, p.media, p.scheduled_at, get('link_in_comment')].join('\u0001')).digest('hex');
+const schedRetry = new Map(); // id → thời điểm được thử lại sau lỗi
+function clearSched(id) { db.prepare(`UPDATE posts SET sched_hash=NULL, sched_at=NULL, sched_kind=NULL, fb_id=NULL, fb_post_id=NULL WHERE id=?`).run(id); }
+async function cancelSched(p, why) {
+  await fb.unschedule(p);
+  clearSched(p.id);
+  log('info', `Bài #${p.id}: đã huỷ lịch hẹn trên Facebook (${why})`);
+}
+async function syncNative() {
+  if (!get('page_id') || !get('page_token')) return;
+  const now = Date.now();
+  const on = get('fb_native_schedule') === '1' && get('paused') !== '1';
+  const scheduled = db.prepare(`SELECT * FROM posts WHERE sched_hash IS NOT NULL`).all();
+  for (const p of scheduled) {
+    const at = new Date(p.sched_at).getTime();
+    const live = at <= now + 60e3; // đã tới giờ (Facebook đã/đang đăng)
+    if (!live) {
+      const why = !on ? (get('paused') === '1' ? 'đang tạm dừng' : 'tắt hẹn giờ trên Facebook') : p.status !== 'approved' ? 'bài không còn ở trạng thái đã duyệt'
+        : schedHash(p) !== p.sched_hash ? 'bài đã sửa hoặc đổi giờ' : '';
+      if (why) await cancelSched(p, why).catch(e => log('warn', `Bài #${p.id}: ${e.message}`));
+      continue;
+    }
+    if (now < at + 2 * 60e3) continue;
+    // Đã qua giờ: kiểm tra bài đã lên chưa
+    let st;
+    try { st = await fb.scheduledState(p); } catch (e) { log('warn', `Bài #${p.id}: không kiểm tra được bài hẹn giờ (${e.message})`); continue; }
+    if (st.state === 'published') {
+      const r = { fb_id: p.fb_id, fb_post_id: p.fb_post_id };
+      try { await fb.afterPublish(p, r); } catch (e) { log('warn', `Bài #${p.id}: ${e.message}`); }
+      db.prepare(`UPDATE posts SET status='published', published_at=?, fb_url=?, sched_hash=NULL, error=NULL, updated_at=datetime('now') WHERE id=?`)
+        .run(new Date(at).toISOString(), st.url || r.fb_url || '', p.id);
+      for (const m of JSON.parse(p.media || '[]')) if (m.type === 'media') db.prepare(`UPDATE media SET used_count = used_count + 1, last_used_at = datetime('now') WHERE id = ?`).run(m.id);
+      const late = now - at > 15 * 60e3 ? ' (app ghi nhận muộn vì máy tắt — bài vẫn lên đúng giờ)' : '';
+      log('info', `Facebook đã đăng bài hẹn giờ #${p.id}${st.url ? ': ' + st.url : ''}${late}`);
+      tg().notify(`✅ Đã đăng (hẹn giờ trên Facebook): ${p.title}${st.url ? '\n' + st.url : ''}`);
+    } else if (st.state === 'missing') {
+      db.prepare(`UPDATE posts SET status='failed', sched_hash=NULL, error=?, updated_at=datetime('now') WHERE id=?`).run('Bài hẹn giờ không còn trên Facebook (có thể đã bị xoá trong Meta Business Suite)', p.id);
+      log('error', `Bài #${p.id}: bài hẹn giờ không còn trên Facebook`);
+      tg().notify(`❌ Bài #${p.id} hẹn giờ trên Facebook đã biến mất — mở app để đăng lại.`);
+    } else if (now > at + 30 * 60e3) {
+      db.prepare(`UPDATE posts SET status='failed', error=?, updated_at=datetime('now') WHERE id=?`).run('Facebook chưa đăng bài hẹn giờ sau 30 phút — kiểm tra trong Meta Business Suite', p.id);
+      log('error', `Bài #${p.id}: Facebook chưa đăng bài hẹn giờ sau 30 phút`);
+      tg().notify(`❌ Bài #${p.id} quá giờ 30 phút mà Facebook chưa đăng. Kiểm tra Meta Business Suite.`);
+    }
+  }
+  if (!on) return;
+  // Đặt lịch cho bài đã duyệt (từ 20 phút tới 28 ngày tới), mỗi lượt tối đa 3 bài
+  // Bài tin tức chỉ hẹn giờ sau khi đã kiểm tra lại gần giờ đăng (bàn tin)
+  const rows = db.prepare(`SELECT * FROM posts WHERE status='approved' AND sched_hash IS NULL AND (pillar != 'tin-tuc' OR news_checked_at IS NOT NULL) AND scheduled_at BETWEEN ? AND ? ORDER BY scheduled_at LIMIT 3`)
+    .all(new Date(now + 20 * 60e3).toISOString(), new Date(now + 28 * 864e5).toISOString());
+  for (const p of rows) {
+    if ((schedRetry.get(p.id) || 0) > now) continue;
+    try {
+      const at = new Date(p.scheduled_at);
+      const r = await fb.publish(p, { sched: Math.floor(at.getTime() / 1000) });
+      // Ảnh hẹn giờ chỉ trả id ảnh → tìm id bài trong danh sách hẹn giờ của page (để kiểm tra/huỷ chính xác)
+      if (!r.fb_post_id && r.kind === 'photo') {
+        try {
+          const used = new Set(db.prepare(`SELECT fb_post_id FROM posts WHERE sched_hash IS NOT NULL AND fb_post_id != ''`).all().map(x => x.fb_post_id));
+          const hit = (await fb.scheduledIds()).find(x => Number(x.scheduled_publish_time) === Math.floor(at.getTime() / 1000) && !used.has(x.id));
+          if (hit) r.fb_post_id = hit.id;
+        } catch { /* bỏ qua */ }
+      }
+      db.prepare(`UPDATE posts SET fb_id=?, fb_post_id=?, sched_kind=?, sched_hash=?, sched_at=?, error=NULL WHERE id=?`)
+        .run(r.fb_id || '', r.fb_post_id || '', r.kind || 'post', schedHash(p), p.scheduled_at, p.id);
+      log('info', `Bài #${p.id}: đã hẹn giờ trên Facebook lúc ${whenVN(at)}`);
+    } catch (e) {
+      schedRetry.set(p.id, now + 30 * 60e3);
+      log('warn', `Bài #${p.id}: không hẹn giờ được trên Facebook (${e.message}) — app sẽ tự đăng lúc tới giờ, thử hẹn lại sau 30 phút`);
+      if (e.fb && [190, 102].includes(e.fb.code)) break;
+    }
+  }
+}
+
 async function publishPost(id) {
-  const p = db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
+  let p = db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
   if (!p) throw new Error('Không tìm thấy bài');
   if (p.status === 'published') throw new Error('Bài này đã đăng');
+  // Đăng ngay một bài đang hẹn giờ trên Facebook → huỷ lịch hẹn trước để không bị đăng 2 lần
+  if (p.sched_hash) { await cancelSched(p, 'đăng ngay'); p = db.prepare('SELECT * FROM posts WHERE id = ?').get(id); }
   db.prepare(`UPDATE posts SET status='publishing', error=NULL, updated_at=datetime('now') WHERE id=?`).run(id);
   try {
     const r = await fb.publish(p);
@@ -217,9 +299,11 @@ async function tick() {
       lastCatalog = Date.now();
       await catalog.refresh().catch(e => log('warn', 'Đồng bộ web lỗi: ' + e.message));
     }
-    // 2. Đăng bài đã duyệt tới giờ
+    // 2a. Hẹn giờ sẵn trên Facebook + ghi nhận bài hẹn giờ đã lên
+    await syncNative().catch(e => log('warn', 'Hẹn giờ Facebook: ' + e.message));
+    // 2. Đăng bài đã duyệt tới giờ (bài đã hẹn trên Facebook thì Facebook tự đăng)
     if (get('paused') !== '1') {
-      const due = db.prepare(`SELECT * FROM posts WHERE status='approved' AND scheduled_at <= ? ORDER BY scheduled_at`).all(new Date().toISOString());
+      const due = db.prepare(`SELECT * FROM posts WHERE status='approved' AND sched_hash IS NULL AND scheduled_at <= ? ORDER BY scheduled_at`).all(new Date().toISOString());
       for (const p of due) {
         if (Date.now() - new Date(p.scheduled_at).getTime() > GRACE_MS) {
           const at = nextFreeSlot();
@@ -229,13 +313,17 @@ async function tick() {
           }
           continue;
         }
+        // Bài tin chưa kiểm tra lại → kiểm tra trước (tối đa 20 phút), rồi mới đăng
+        if (p.pillar === 'tin-tuc' && !p.news_checked_at && Date.now() - new Date(p.scheduled_at).getTime() < 20 * 60e3) { nd().ensureCheck(p); continue; }
         await publishPost(p.id).catch(() => {});
         if (get('paused') === '1') break;
       }
     }
+    // 2b. Bàn tin: kiểm tra lại bài tin sắp đăng, viết bài cho khung tin trưa
+    const newsBusy = nd().tick();
     // 3·. Bài bị giữ lại (sắp tới, chưa tự sửa quá 2 lần) → Claude tự sửa, mỗi lượt 1 bài
-    let fixedOne = false;
-    if (get('auto_fix') === '1' && get('autopilot') === '1' && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
+    let fixedOne = !!newsBusy;
+    if (!fixedOne && get('auto_fix') === '1' && get('autopilot') === '1' && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
       const held = db.prepare(`SELECT id FROM posts WHERE status = 'draft' AND error LIKE 'Chưa tự duyệt:%' AND COALESCE(fix_tries, 0) < 2 AND scheduled_at > ? ORDER BY scheduled_at LIMIT 1`).get(new Date(Date.now() + 15 * 60e3).toISOString());
       if (held) { fixedOne = true; await fixPost(held.id).catch(e => log('warn', `Tự sửa bài #${held.id}: ${e.message}`)); }
     }
@@ -274,6 +362,8 @@ async function tick() {
 async function insertBreaking() {
   const urg = writer.URGENT_TOPICS;
   if (!urg.length) return false;
+  // Còn khung tin trưa trống trong 12 giờ tới → để bàn tin viết vào đó, không đẩy bài thường
+  if (nd().newsSlotOpenWithin(12)) return false;
   const now = new Date().toISOString();
   const idea = db.prepare(`SELECT * FROM ideas WHERE status = 'new' AND topic IN (${urg.map(() => '?').join(',')}) AND (expires_at IS NULL OR expires_at > ?)
     ORDER BY created_at DESC LIMIT 1`).get(...urg, now);
@@ -313,8 +403,9 @@ async function insertBreaking() {
 }
 
 function start() {
+  nd(); // tạo cột dữ liệu của bàn tin
   setTimeout(tick, 3000);
   setInterval(tick, 60e3);
 }
 
-module.exports = { start, tick, createPost, fixPost, claudeFix, contextOf, rewrite, redesign, publishPost, refreshMetrics, slotsAhead, nextFreeSlot };
+module.exports = { start, tick, syncNative, cancelSched, createPost, fixPost, claudeFix, contextOf, rewrite, redesign, publishPost, refreshMetrics, slotsAhead, nextFreeSlot };

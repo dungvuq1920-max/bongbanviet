@@ -101,3 +101,13 @@ Khi token hết hạn hoặc bị thu hồi, app tự tạm dừng đăng và gh
 - Không chạy app bằng khung xem trước của Claude (Claude tự tắt nó khi phiên rảnh). `.claude/launch.json` chỉ gắn vào app đang chạy.
 - Áp dụng code mới: tắt tiến trình node `fanpage/server.js`, tác vụ sẽ mở lại trong ≤ 5 phút (hoặc chạy `Start-ScheduledTask BBV-Fanpage`).
 - Máy ngủ/gập máy thì không đăng được: đã đặt "không bao giờ ngủ"; bài lỡ giờ < 6 tiếng được đăng bù, quá 6 tiếng thì dời sang khung kế tiếp.
+
+## Hẹn giờ sẵn trên Facebook
+- Bài đã duyệt (20 phút → 28 ngày tới) được đặt lịch ngay trên page (`scheduled_publish_time`): tới giờ Facebook tự đăng, máy tắt/mất mạng cũng không sao. Bật/tắt: Cài đặt → Lịch & tự động → "Hẹn giờ sẵn trên Facebook".
+- App giữ hai lịch khớp nhau (`syncNative` trong `lib/scheduler.js`): sửa nội dung/ảnh/giờ, bỏ duyệt, xoá, tạm dừng → huỷ lịch cũ trên Facebook và đặt lại. "Đăng ngay" huỷ lịch hẹn trước để không đăng 2 lần.
+- Khi app chạy lại sau giờ đăng: kiểm tra bài đã lên, thêm bình luận link (nếu bật), cập nhật link bài, báo Telegram. Bài hẹn bị xoá trong Meta Business Suite → đánh dấu lỗi.
+- Instagram không có hẹn giờ qua API → bài IG vẫn cần app chạy lúc đăng.
+
+## Bàn tin tức (`lib/newsdesk.js`)
+- Bài Tin tức chỉ được hẹn giờ/đăng sau khi Claude kiểm tra lại nguồn trên web trong N giờ trước giờ đăng (mặc định 3): còn đúng → hẹn giờ; có diễn biến mới → sửa bài (qua kiểm tra) rồi hẹn; tin đã cũ → bỏ bài, báo Telegram. Lỗi công cụ thì vẫn đăng bản đã duyệt.
+- Khung tin trong ngày (mặc định 12:00): trong N giờ trước giờ đăng, quét tin mới (nếu lần quét cuối > 4 giờ) rồi viết bài từ tin mới nhất, không trùng; không có tin thì để trống. Khung này không tính vào "tối đa bài/ngày" và tin nóng ưu tiên vào khung này thay vì đẩy bài thường.

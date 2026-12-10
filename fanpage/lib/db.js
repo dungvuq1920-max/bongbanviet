@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS log (
 `);
 
 // Nâng cấp bảng cũ
-for (const col of ['creative TEXT', 'idea_id INTEGER', 'fix_tries INTEGER DEFAULT 0']) {
+for (const col of ['creative TEXT', 'idea_id INTEGER', 'fix_tries INTEGER DEFAULT 0', 'sched_hash TEXT', 'sched_at TEXT', 'sched_kind TEXT']) {
   try { db.exec('ALTER TABLE posts ADD COLUMN ' + col); } catch { /* đã có */ }
 }
 // Ý tưởng: mảng đề tài + link nguồn chính thống dùng làm ảnh xem trước
@@ -140,6 +140,10 @@ const DEFAULTS = {
   tg_offset: '', tg_last_daily: '',
   insight_notes: '',
   last_alive: '',
+  news_times: '12:00',            // khung tin trong ngày: viết ngay trong ngày từ tin vừa quét ('' = tắt)
+  news_check_hours: '3',          // bài tin được Claude kiểm tra lại trên web trong N giờ trước giờ đăng, rồi mới hẹn giờ/đăng
+  last_news_skip: '',
+  fb_native_schedule: '1',        // hẹn giờ sẵn trên Facebook: tới giờ Facebook tự đăng dù máy tắt/mất mạng
   // Instagram (tài khoản chuyên nghiệp liên kết với Page, dùng chung Page token)
   ig_enabled: '0', ig_autopilot: '1', ig_paused: '0',
   ig_user_id: '', ig_username: '', ig_picture: '',

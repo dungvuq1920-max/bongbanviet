@@ -143,42 +143,46 @@ async function toJpeg(src) {
 }
 function blobOf(file) { return new Blob([fs.readFileSync(file.path)], { type: file.mime }); }
 
-async function publishPhoto(pageId, message, file) {
+// sched: thời điểm đăng (unix giây) → Facebook tự đăng, không cần app chạy lúc đó
+async function publishPhoto(pageId, message, file, sched) {
   const f = new FormData();
   f.append('source', blobOf(file), 'photo.jpg');
   f.append('message', message);
-  f.append('published', 'true');
+  if (sched) { f.append('published', 'false'); f.append('scheduled_publish_time', String(sched)); }
+  else f.append('published', 'true');
   const j = await call(G(`${pageId}/photos`), { method: 'POST', form: f });
   return { fb_id: j.id, fb_post_id: j.post_id || j.id };
 }
-async function publishAlbum(pageId, message, files) {
+async function publishAlbum(pageId, message, files, sched) {
   const ids = [];
   for (const file of files) {
     const f = new FormData();
     f.append('source', blobOf(file), 'photo.jpg');
     f.append('published', 'false');
+    if (sched) f.append('temporary', 'true');
     const j = await call(G(`${pageId}/photos`), { method: 'POST', form: f });
     ids.push(j.id);
   }
-  const params = { message };
+  const params = { message, ...(sched ? { published: 'false', scheduled_publish_time: String(sched) } : {}) };
   ids.forEach((id, i) => { params[`attached_media[${i}]`] = JSON.stringify({ media_fbid: id }); });
   const j = await call(G(`${pageId}/feed`), { method: 'POST', params });
   return { fb_id: j.id, fb_post_id: j.id };
 }
-async function publishText(pageId, message, link) {
-  const params = { message };
+async function publishText(pageId, message, link, sched) {
+  const params = { message, ...(sched ? { published: 'false', scheduled_publish_time: String(sched) } : {}) };
   if (link) params.link = link;
   const j = await call(G(`${pageId}/feed`), { method: 'POST', params });
   return { fb_id: j.id, fb_post_id: j.id };
 }
-async function publishVideo(pageId, message, file) {
+async function publishVideo(pageId, message, file, sched) {
   const f = new FormData();
   f.append('source', blobOf(file), path.basename(file.path));
   f.append('description', message);
+  if (sched) { f.append('published', 'false'); f.append('scheduled_publish_time', String(sched)); }
   const j = await call(GV(`${pageId}/videos`), { method: 'POST', form: f });
   return { fb_id: j.id, fb_post_id: '' };
 }
-async function publishReel(pageId, message, file) {
+async function publishReel(pageId, message, file, sched) {
   const { token } = creds();
   const start = await call(G(`${pageId}/video_reels`), { method: 'POST', params: { upload_phase: 'start' } });
   const videoId = start.video_id;
@@ -190,11 +194,12 @@ async function publishReel(pageId, message, file) {
   });
   const uj = await up.json().catch(() => ({}));
   if (!up.ok || uj.success === false) throw new Error('Tải video Reel thất bại: ' + (uj.debug_info?.message || uj.error?.message || up.status));
-  await call(G(`${pageId}/video_reels`), { method: 'POST', params: { upload_phase: 'finish', video_id: videoId, video_state: 'PUBLISHED', description: message } });
+  await call(G(`${pageId}/video_reels`), { method: 'POST', params: { upload_phase: 'finish', video_id: videoId, description: message,
+    ...(sched ? { video_state: 'SCHEDULED', scheduled_publish_time: String(sched) } : { video_state: 'PUBLISHED' }) } });
   return { fb_id: videoId, fb_post_id: '' };
 }
 
-async function publish(post) {
+async function publish(post, { sched } = {}) {
   const { pageId } = creds();
   const media = JSON.parse(post.media || '[]');
   const files = [];
@@ -205,12 +210,21 @@ async function publish(post) {
   const videos = files.filter(f => f.kind === 'video'), images = files.filter(f => f.kind === 'image');
   if (videos.length) {
     if (post.format === 'reel') {
-      try { res = await publishReel(pageId, post.message, videos[0]); }
-      catch (e) { log('warn', `Bài #${post.id}: đăng Reel lỗi (${e.message}) — thử đăng dạng video thường`); res = await publishVideo(pageId, post.message, videos[0]); }
-    } else res = await publishVideo(pageId, post.message, videos[0]);
-  } else if (images.length > 1) res = await publishAlbum(pageId, post.message, images.slice(0, 10));
-  else if (images.length === 1) res = await publishPhoto(pageId, post.message, images[0]);
-  else res = await publishText(pageId, post.message, linkInComment ? '' : post.link);
+      try { res = await publishReel(pageId, post.message, videos[0], sched); res.kind = 'reel'; }
+      catch (e) { log('warn', `Bài #${post.id}: ${sched ? 'hẹn giờ' : 'đăng'} Reel lỗi (${e.message}) — thử dạng video thường`); res = await publishVideo(pageId, post.message, videos[0], sched); res.kind = 'video'; }
+    } else { res = await publishVideo(pageId, post.message, videos[0], sched); res.kind = 'video'; }
+  } else if (images.length > 1) { res = await publishAlbum(pageId, post.message, images.slice(0, 10), sched); res.kind = 'post'; }
+  else if (images.length === 1) { res = await publishPhoto(pageId, post.message, images[0], sched); res.kind = 'photo'; }
+  else { res = await publishText(pageId, post.message, linkInComment ? '' : post.link, sched); res.kind = 'post'; }
+  // Hẹn giờ: bình luận link + permalink để lúc bài thật sự lên (app thêm khi đang chạy)
+  if (sched) return res;
+  await afterPublish(post, res);
+  return res;
+}
+
+// Sau khi bài lên: bình luận link (nếu bật) + lấy permalink
+async function afterPublish(post, res) {
+  const linkInComment = get('link_in_comment') === '1' && post.link && post.format !== 'link';
 
   // Link web ở bình luận đầu (đỡ bị giảm tiếp cận hơn so với link trong bài)
   const target = res.fb_post_id || res.fb_id;
@@ -226,6 +240,47 @@ async function publish(post) {
   if (!res.fb_url && res.fb_post_id) res.fb_url = 'https://www.facebook.com/' + res.fb_post_id;
   if (!res.fb_url && res.fb_id) res.fb_url = 'https://www.facebook.com/' + res.fb_id;
   return res;
+}
+
+// Huỷ bài đã hẹn giờ trên Facebook (bài chưa lên). Đã bị xoá sẵn thì coi như xong.
+async function unschedule(post) {
+  const { token } = creds();
+  for (const id of [post.fb_post_id, post.fb_id].filter(Boolean)) {
+    const u = new URL(G(id)); u.searchParams.set('access_token', token);
+    const r = await fetch(u, { method: 'DELETE', signal: AbortSignal.timeout(30000) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && !j.error) return true;
+    if (j.error && [100, 10].includes(j.error.code) && /does not exist|Unsupported/i.test(j.error.message || '')) continue; // không còn tồn tại
+    throw new Error('Không huỷ được bài hẹn giờ trên Facebook: ' + (j.error ? j.error.message : 'HTTP ' + r.status));
+  }
+  return true;
+}
+
+// Trạng thái bài hẹn giờ: 'published' | 'scheduled' | 'missing'
+const isMissing = e => e && e.fb && [100, 10].includes(e.fb.code) && (e.fb.error_subcode === 33 || /does not exist|Unsupported get request/i.test(e.message));
+const normUrl = u => !u ? '' : u.startsWith('http') ? u : 'https://www.facebook.com' + u;
+async function scheduledIds() {
+  const { pageId } = creds();
+  const j = await call(G(`${pageId}/scheduled_posts`), { params: { fields: 'id,scheduled_publish_time', limit: '100' } });
+  return j.data || [];
+}
+async function scheduledState(post) {
+  // Bài viết có is_published, video/reel có published, ảnh chỉ có link → thử lần lượt
+  const SETS = ['is_published,permalink_url', 'published,permalink_url', 'link', 'id'];
+  for (const id of [post.fb_post_id, post.fb_id].filter(Boolean)) {
+    let j = null, gone = false;
+    for (const fields of SETS) {
+      try { j = await call(G(id), { params: { fields } }); break; }
+      catch (e) { if (isMissing(e)) { gone = true; break; } if (!(e.fb && e.fb.code === 100)) throw e; }
+    }
+    if (gone || !j) continue;
+    const url = normUrl(j.permalink_url || j.link);
+    const flag = j.is_published ?? j.published;
+    if (typeof flag === 'boolean') return { state: flag ? 'published' : 'scheduled', url };
+    if ((await scheduledIds()).some(x => x.id === id || x.id.endsWith('_' + id))) return { state: 'scheduled' };
+    return { state: 'published', url };
+  }
+  return { state: 'missing' };
 }
 
 // Số liệu bài: tương tác luôn lấy được; lượt xem tuỳ quyền read_insights và loại bài
@@ -287,4 +342,4 @@ async function updatePage(field, value) {
   }
 }
 
-module.exports = { tokenInfo, check, publish, metrics, listPages, localFile, pageInfo, updatePage };
+module.exports = { tokenInfo, check, publish, afterPublish, unschedule, scheduledState, scheduledIds, metrics, listPages, localFile, pageInfo, updatePage };

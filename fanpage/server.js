@@ -66,10 +66,11 @@ app.get('/api/state', wrap(async (req, res) => {
   const cat = {};
   for (const r of db.prepare('SELECT kind, COUNT(*) n FROM catalog GROUP BY kind').all()) cat[r.kind] = r.n;
   const media = db.prepare(`SELECT COUNT(*) n, SUM(kind='video') v, SUM(source='real') r FROM media`).get();
-  const upcoming = scheduler.slotsAhead(7).map(at => {
+  const newsAt = new Set(require('./lib/newsdesk').newsSlots(7).filter(d => d > new Date()).map(d => d.getTime()));
+  const upcoming = [...scheduler.slotsAhead(7), ...[...newsAt].map(t => new Date(t))].sort((a, b) => a - b).map(at => {
     const a = new Date(at.getTime() - 30 * 60e3).toISOString(), b = new Date(at.getTime() + 30 * 60e3).toISOString();
     const p = db.prepare(`SELECT id, status, pillar, format, title FROM posts WHERE status NOT IN ('rejected','failed') AND scheduled_at BETWEEN ? AND ? LIMIT 1`).get(a, b);
-    return { at: at.toISOString(), post: p || null };
+    return { at: at.toISOString(), post: p || null, news: newsAt.has(at.getTime()) };
   });
   res.json({ settings: publicSettings(), counts, catalog: cat, media, mix: writer.mixStatus(), upcoming, pillars: writer.PILLARS,
     log: db.prepare('SELECT * FROM log ORDER BY id DESC LIMIT 40').all() });
@@ -272,7 +273,7 @@ function taskOn() {
   if (process.platform !== 'win32') return false;
   if (taskCache && Date.now() - taskCache.at < 60e3) return taskCache.on;
   let on = false;
-  try { on = ps(`(Get-ScheduledTask -TaskName '${TASK}' -ErrorAction SilentlyContinue) -ne $null`) === 'True'; } catch { /* bỏ qua */ }
+  try { on = ps(`(Get-ScheduledTask -TaskName '${TASK}' -ErrorAction SilentlyContinue) -ne $null`) === 'True'; } catch { return null; } // không kiểm tra được → không đụng tới
   taskCache = { at: Date.now(), on };
   return on;
 }
@@ -443,8 +444,9 @@ app.post('/api/posts/:id/publish', wrap(async (req, res) => {
   res.json(hydrate(db.prepare('SELECT * FROM posts WHERE id = ?').get(req.params.id)));
 }));
 app.delete('/api/posts/:id', wrap(async (req, res) => {
-  const p = db.prepare('SELECT status FROM posts WHERE id = ?').get(req.params.id);
+  const p = db.prepare('SELECT * FROM posts WHERE id = ?').get(req.params.id);
   if (p && (p.status === 'published' || p.status === 'publishing')) throw Object.assign(new Error('Bài đã đăng — xoá trên Facebook nếu cần'), { status: 409 });
+  if (p && p.sched_hash) await scheduler.cancelSched(p, 'xoá bài');
   db.prepare('DELETE FROM posts WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
 }));
@@ -479,7 +481,7 @@ const server = app.listen(PORT, '127.0.0.1', () => {
   setInterval(() => set('last_alive', String(Date.now())), 60e3);
   scheduler.start();
   // Đang bật tự chạy kiểu cũ (chỉ thư mục Startup) → nâng cấp lên tác vụ luôn chạy
-  if (process.platform === 'win32' && fs.existsSync(STARTUP_FILE) && !taskOn()) {
+  if (process.platform === 'win32' && fs.existsSync(STARTUP_FILE) && taskOn() === false) {
     try { enableKeepAlive(); log('info', 'Đã nâng cấp tự chạy: thêm tác vụ kiểm tra mỗi 5 phút'); } catch (e) { log('warn', 'Không tạo được tác vụ luôn chạy: ' + e.message); }
   }
 });

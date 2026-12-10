@@ -278,10 +278,18 @@ async function autoTick() {
   } finally { running = null; }
 }
 const busy = () => running;
+// Quét tin giải đấu ngay (bàn tin gọi trước khung tin trưa). Lỗi thì 1 giờ sau mới thử lại.
+async function newsScan() {
+  if (running) return;
+  running = 'news';
+  try { await research({ only: writer.URGENT_TOPICS }); }
+  catch (e) { set('last_news_at', new Date(Date.now() - 3 * 3600e3).toISOString()); log('warn', 'Quét tin lỗi: ' + e.message + ' (thử lại sau 1 giờ)'); }
+  finally { running = null; }
+}
 async function runNow(kind) {
   if (running) throw Object.assign(new Error('Đang chạy ' + (running === 'research' ? 'nghiên cứu' : 'phân tích') + ', đợi xong đã'), { status: 409 });
   running = kind;
   try { return kind === 'research' ? await research() : await analyze(); } finally { running = null; }
 }
 
-module.exports = { research, analyze, audit, autoTick, runNow, busy, lastReport, EDITABLE };
+module.exports = { research, newsScan, ask, analyze, audit, autoTick, runNow, busy, lastReport, EDITABLE };

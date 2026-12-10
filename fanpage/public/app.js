@@ -250,7 +250,7 @@
       publishing: '<span class="muted small">Đang tải lên Facebook…</span>',
     }[p.status] || '';
     return `<article class="post" data-id="${p.id}">
-      <div class="post__meta">${o.select && EDITABLE.includes(p.status) ? `<label class="post__sel" title="Chọn"><input type="checkbox" data-sel="${p.id}"></label>` : ''}<span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="pl" data-p="${p.pillar}">${PILLAR[p.pillar]}</span><span class="chip">${FORMAT[p.format] || p.format}</span>${p.writer === 'mau' ? '<span class="chip chip--draft" title="Viết theo mẫu vì chưa kết nối Claude">mẫu</span>' : ''}${creativeChip(p)}${p.idea ? `<span class="chip chip--ai" title="${esc(p.idea.title)}">${ic('bulb', 'ic--sm')}nghiên cứu</span>` : ''}<time>${ic('clock', 'ic--sm')}${fmtDT(p.published_at || p.scheduled_at)}</time></div>
+      <div class="post__meta">${o.select && EDITABLE.includes(p.status) ? `<label class="post__sel" title="Chọn"><input type="checkbox" data-sel="${p.id}"></label>` : ''}<span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="pl" data-p="${p.pillar}">${PILLAR[p.pillar]}</span><span class="chip">${FORMAT[p.format] || p.format}</span>${p.writer === 'mau' ? '<span class="chip chip--draft" title="Viết theo mẫu vì chưa kết nối Claude">mẫu</span>' : ''}${creativeChip(p)}${p.idea ? `<span class="chip chip--ai" title="${esc(p.idea.title)}">${ic('bulb', 'ic--sm')}nghiên cứu</span>` : ''}${p.sched_hash ? `<span class="chip chip--published" title="Đã đặt lịch trên Facebook — tới giờ Facebook tự đăng">${ic('fb', 'ic--sm')}đã hẹn trên FB</span>` : ''}${p.slot_kind === 'news' ? '<span class="chip">tin trưa</span>' : ''}${p.pillar === 'tin-tuc' && p.status === 'approved' && !p.sched_hash ? `<span class="chip" title="${esc(p.news_check || 'Claude sẽ kiểm tra lại nguồn trước giờ đăng rồi mới hẹn giờ')}">${p.news_checked_at ? 'đã kiểm tra lại tin' : 'chờ kiểm tra tin'}</span>` : ''}<time>${ic('clock', 'ic--sm')}${fmtDT(p.published_at || p.scheduled_at)}</time></div>
       ${p.subject ? `<div class="post__about">Về: <b>${esc(p.subject.name)}</b>${p.subject.price ? ' · ' + esc(p.subject.price) : ''}</div>` : ''}
       ${p.error ? `<div class="post__err">${ic('alert')}<span>${esc(p.error)}</span>${p.status === 'draft' && /^Chưa tự duyệt/.test(p.error) ? `<button class="btn btn--sm" data-a="autofix" title="Claude sửa đúng các lỗi này, kiểm tra lại, đạt thì tự duyệt" style="margin-left:auto;flex:none">${ic('sparkle')}Claude tự sửa</button>` : ''}</div>` : ''}
       <div class="post__body" data-open="${p.id}" title="Bấm để mở">${fbPreview(p)}</div>
@@ -530,6 +530,7 @@
       if (k !== last) { html += `<div class="tl__day">${dayLabel(d)}</div>`; last = k; }
       html += u.post
         ? `<button class="tl__item" data-open="${u.post.id}"><time>${hm(d)}</time><span class="t">${esc(u.post.title || PILLAR[u.post.pillar])}</span><span class="inline"><span class="pl" data-p="${u.post.pillar}">${FORMAT[u.post.format] || ''}</span><span class="chip chip--${u.post.status}">${STATUS[u.post.status]}</span></span></button>`
+        : u.news ? `<div class="tl__item is-empty"><time>${hm(d)}</time><span class="t">Tin trong ngày — Claude quét tin và viết trước ${esc(s.news_check_hours)} giờ (không có tin mới thì để trống)</span></div>`
         : `<button class="tl__item is-empty" data-slot="${u.at}"><time>${hm(d)}</time><span class="t">Trống — ${autoWrite ? `Claude sẽ tự viết trước ${esc(s.lead_days)} ngày` : 'bấm để viết bài'}</span>${ic('plus', 'ic--sm')}</button>`;
     }
     return `<div class="tl">${html}</div>`;
@@ -1212,6 +1213,7 @@
         ${optRow('auto_optimize', 'Tự điều chỉnh theo số liệu', 'Mỗi tuần phân tích bài đã đăng, chỉnh tỷ lệ chủ đề, giờ đăng (có giới hạn) và rút kinh nghiệm cho bài sau.', s.auto_optimize === '1')}
         ${optRow('auto_approve', 'Tự duyệt bài', 'Bài viết xong được đăng luôn, không cần bạn xem trước. Chỉ bật khi đã hài lòng với chất lượng vài tuần.', s.auto_approve === '1')}
         ${optRow('link_in_comment', 'Đặt link website ở bình luận đầu', 'Thường ít bị giảm tiếp cận hơn link nằm trong bài.', s.link_in_comment === '1')}
+        ${optRow('fb_native_schedule', 'Hẹn giờ sẵn trên Facebook', 'Bài đã duyệt được đặt lịch luôn trên page: tới giờ Facebook tự đăng dù máy tắt hay mất mạng. Sửa/dời/bỏ bài trong app thì lịch trên Facebook tự cập nhật. (Bình luận link được thêm khi app chạy.)', s.fb_native_schedule === '1')}
       </div>
       <div class="card"><div class="card__head"><h2>Lịch đăng</h2><span class="chip" id="perWeek"></span></div>
         <div class="fields">
@@ -1222,6 +1224,10 @@
             <label class="field"><span>Tối đa bài/ngày</span><input class="inp" type="number" min="1" max="5" name="max_per_day" value="${esc(s.max_per_day)}"></label>
             <label class="field"><span>Reel video thật/tuần</span><input class="inp" type="number" min="0" max="14" name="reels_per_week" value="${esc(s.reels_per_week)}"><small>Từ video trong kho</small></label>
             <label class="field"><span>Reel hoạt cảnh/tuần</span><input class="inp" type="number" min="0" max="7" name="motion_reels_per_week" value="${esc(s.motion_reels_per_week)}"><small>Dựng từ ảnh sản phẩm</small></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Khung tin trong ngày</span><input class="inp" name="news_times" value="${esc(s.news_times)}" placeholder="12:00"><small>Viết ngay trong ngày từ tin vừa quét; không có tin mới thì để trống. Bỏ trống ô = tắt.</small></label>
+            <label class="field"><span>Kiểm tra lại tin trước</span><select class="inp" name="news_check_hours">${[1, 2, 3, 4, 6].map(n => `<option value="${n}" ${String(n) === String(s.news_check_hours) ? 'selected' : ''}>${n} giờ</option>`).join('')}</select><small>Bài tin tức được Claude đối chiếu lại nguồn rồi mới hẹn giờ/đăng</small></label>
           </div>
         </div></div></form>`;
     const form = $('#sf');
@@ -1241,6 +1247,8 @@
       const fd = new FormData(form);
       return {
         post_times: tList.join(', '), post_days: fd.getAll('day').join(','),
+        news_times: String(fd.get('news_times') || '').split(',').map(x => x.trim()).filter(x => /^\d{1,2}:\d{2}$/.test(x)).join(','), news_check_hours: fd.get('news_check_hours'),
+        fb_native_schedule: form.elements.fb_native_schedule.checked ? '1' : '0',
         lead_days: fd.get('lead_days'), max_per_day: fd.get('max_per_day'), reels_per_week: fd.get('reels_per_week'), motion_reels_per_week: fd.get('motion_reels_per_week'),
         auto_fix: form.elements.auto_fix.checked ? '1' : '0',
         auto_creative: form.elements.auto_creative.checked ? '1' : '0', auto_research: form.elements.auto_research.checked ? '1' : '0', auto_optimize: form.elements.auto_optimize.checked ? '1' : '0',
