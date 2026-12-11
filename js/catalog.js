@@ -24,7 +24,19 @@
   var grid = document.getElementById('grid'), chipsEl = document.getElementById('chips');
   var fq = document.getElementById('fq'), fprice = document.getElementById('fprice'), fsort = document.getElementById('fsort');
   var emptyEl = document.getElementById('empty'), countEl = document.getElementById('catCount');
-  var state = { chip: initialChip, q: '', price: 'all', sort: 'default' };
+  var fstock = document.getElementById('fstock');
+  /* Bộ lọc nằm trên link để gửi cho khách: /cot-vot/butterfly.html (1 hãng) hoặc ?nhom=a,b&gia=…&con=1&q=…&sort=… */
+  var qs = new URLSearchParams(location.search);
+  var state = {
+    chips: initialChip !== 'all' ? [initialChip] : (qs.get('nhom') || '').split(',').filter(Boolean),
+    q: qs.get('q') || '', price: qs.get('gia') || 'all', sort: qs.get('sort') || 'default', stock: qs.get('con') === '1'
+  };
+  var RATED = cat === 'cot-vot' || cat === 'mat-vot';
+  document.querySelectorAll('#fsort option[data-rated]').forEach(function (o) { o.hidden = !RATED; });
+  if (!RATED && (state.sort === 'speed' || state.sort === 'control')) state.sort = 'default';
+  fq.value = state.q; fstock.checked = state.stock; fsort.value = state.sort;
+  if (!fprice.querySelector('option[value="' + state.price + '"]')) state.price = 'all';
+  fprice.value = state.price;
   var items = []; /* { el, data, order } */
 
   /* ---- Hero ---- */
@@ -38,10 +50,13 @@
 
   function setTitle() {
     var t = meta.label;
-    if (state.chip !== 'all') {
-      if (meta.group === 'brand') t += ' ' + B.brandLabel(state.chip);
-      else if (meta.group === 'sub') t = SUB[state.chip] || t;
-      else if (meta.group === 'level') t += ' ' + (LEVEL[state.chip] || '').toLowerCase();
+    if (state.chips.length === 1) {
+      var one = state.chips[0];
+      if (meta.group === 'brand') t += ' ' + (B.brandLabel(one) || 'hãng khác');
+      else if (meta.group === 'sub') t = SUB[one] || t;
+      else if (meta.group === 'level') t += ' ' + (LEVEL[one] || '').toLowerCase();
+    } else if (state.chips.length > 1 && meta.group === 'brand') {
+      t += ' ' + state.chips.map(function (b) { return B.brandLabel(b) || 'Khác'; }).join(', ');
     }
     var h1 = document.getElementById('catTitle');
     if (h1.getAttribute('data-split-done')) { h1.removeAttribute('data-split-done'); }
@@ -70,17 +85,29 @@
   function buildChips(rows) {
     var counts = {}, order = [];
     rows.forEach(function (p) { var v = chipValue(p); if (!v) return; if (!counts[v]) { counts[v] = 0; order.push(v); } counts[v]++; });
-    if (order.length < 2) { chipsEl.innerHTML = ''; if (state.chip !== 'all' && !counts[state.chip]) state.chip = 'all'; return; }
+    state.chips = state.chips.filter(function (v) { return counts[v]; });
+    if (order.length < 2) { chipsEl.innerHTML = ''; return; }
     var brandRank = ['butterfly', 'tibhar', 'unrex', 'yinhe', 'dhs', 'dawei', 'palio', 'avx', 'khac'];
     if (meta.group === 'brand') order.sort(function (a, b) { return (brandRank.indexOf(a) + 99) % 108 - (brandRank.indexOf(b) + 99) % 108 || counts[b] - counts[a]; });
     function label(v) { return meta.group === 'sub' ? (SUB[v] || v) : meta.group === 'level' ? (LEVEL[v] || v) : (B.brandLabel(v) || 'Hãng khác'); }
-    if (state.chip !== 'all' && !counts[state.chip]) state.chip = 'all';
-    chipsEl.innerHTML = '<button class="chip" type="button" data-chip="all" aria-pressed="' + (state.chip === 'all') + '">Tất cả<span>' + rows.length + '</span></button>' +
-      order.map(function (v) { return '<button class="chip" type="button" data-chip="' + esc(v) + '" aria-pressed="' + (state.chip === v) + '">' + esc(label(v)) + '<span>' + counts[v] + '</span></button>'; }).join('');
+    chipsEl.innerHTML = '<button class="chip" type="button" data-chip="all" aria-pressed="' + !state.chips.length + '">Tất cả<span>' + rows.length + '</span></button>' +
+      order.map(function (v) { return '<button class="chip" type="button" data-chip="' + esc(v) + '" aria-pressed="' + (state.chips.indexOf(v) > -1) + '">' + esc(label(v)) + '<span>' + counts[v] + '</span></button>'; }).join('');
   }
 
   /* ---- Filter + sort with Flip ---- */
   function priceRange() { if (state.price === 'all') return null; var a = state.price.split('-'); return [Number(a[0]), Number(a[1])]; }
+  /* Giá để lọc/sắp xếp: giá chính, hoặc giá thấp nhất trong các phiên bản */
+  function priceOf(p) {
+    var n = B.priceNum(p.price);
+    if (n) return n;
+    var vs = (p.variants || []).map(function (v) { return B.priceNum(v && v.price); }).filter(Boolean);
+    return vs.length ? Math.min.apply(null, vs) : 0;
+  }
+  function score(p, label) {
+    var specs = p.specs && Object.keys(p.specs).length ? p.specs : (p.variants && p.variants[0] && p.variants[0].specs);
+    var m = B.meters(specs, p.brand_slug, p.category_slug).find(function (x) { return x.label === label; });
+    return m ? m.pct : -1;
+  }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); }
 
   function apply(animate) {
@@ -89,7 +116,9 @@
     var sorted = items.slice();
     if (state.sort !== 'default') {
       sorted.sort(function (a, b) {
-        var pa = B.priceNum(a.data.price) || (state.sort === 'price-asc' ? 1e12 : 0), pb = B.priceNum(b.data.price) || (state.sort === 'price-asc' ? 1e12 : 0);
+        if (state.sort === 'speed') return score(b.data, 'Tốc độ') - score(a.data, 'Tốc độ');
+        if (state.sort === 'control') return score(b.data, 'Kiểm soát') - score(a.data, 'Kiểm soát');
+        var pa = priceOf(a.data) || (state.sort === 'price-asc' ? 1e12 : 0), pb = priceOf(b.data) || (state.sort === 'price-asc' ? 1e12 : 0);
         if (state.sort === 'price-asc') return pa - pb;
         if (state.sort === 'price-desc') return pb - pa;
         if (state.sort === 'name-asc') return String(a.data.name).localeCompare(String(b.data.name), 'vi');
@@ -99,14 +128,16 @@
     } else sorted.sort(function (a, b) { return a.order - b.order; });
     sorted.forEach(function (it) {
       var p = it.data, ok = true;
-      if (state.chip !== 'all' && chipValue(p) !== state.chip) ok = false;
-      if (ok && pr) { var n = B.priceNum(p.price); ok = n >= pr[0] && n < pr[1]; }
+      if (state.chips.length && state.chips.indexOf(chipValue(p)) < 0) ok = false;
+      if (ok && state.stock && cat !== 'combo-vot' && !p.in_stock) ok = false;
+      if (ok && pr) { var n = priceOf(p); ok = n >= pr[0] && n < pr[1]; }
       if (ok && q) ok = norm(p.name + ' ' + (p.brand_slug || '') + ' ' + (p.blade || '')).indexOf(q) > -1;
       it.el.hidden = !ok;
       if (ok) { shown++; it.el.classList.add('is-in'); }
       grid.appendChild(it.el);
     });
     emptyEl.hidden = shown > 0;
+    if (!shown) document.getElementById('emptyZalo').href = B.zaloLink('Tôi đang tìm ' + document.getElementById('catTitle').textContent.toLowerCase() + (state.q ? ': ' + state.q : ''));
     countEl.textContent = shown + (cat === 'combo-vot' ? ' combo' : ' sản phẩm') + (shown !== items.length ? ' khớp bộ lọc' : ' đang bán');
     if (flipState) {
       Flip.from(flipState, {
@@ -119,30 +150,44 @@
   }
 
   function syncUrl() {
-    if (meta.group !== 'brand') return;
-    var url = state.chip === 'all' ? '/' + cat + '.html' : '/' + cat + '/' + encodeURIComponent(state.chip) + '.html';
-    if (url !== location.pathname) history.replaceState(null, '', url + location.search);
+    var single = meta.group === 'brand' && state.chips.length === 1 && cat !== 'do-cu';
+    var path = single ? '/' + cat + '/' + encodeURIComponent(state.chips[0]) + '.html' : '/' + cat + '.html';
+    var u = new URLSearchParams();
+    if (state.chips.length && !single) u.set('nhom', state.chips.join(','));
+    if (state.price !== 'all') u.set('gia', state.price);
+    if (state.stock) u.set('con', '1');
+    if (state.q) u.set('q', state.q);
+    if (state.sort !== 'default') u.set('sort', state.sort);
+    var url = path + (u.toString() ? '?' + u : '');
+    if (url !== location.pathname + location.search) history.replaceState(null, '', url);
   }
 
   chipsEl.addEventListener('click', function (e) {
     var b = e.target.closest('.chip');
     if (!b) return;
-    state.chip = b.dataset.chip;
-    chipsEl.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+    var v = b.dataset.chip;
+    /* Bấm nhiều hãng để xem cùng lúc; "Tất cả" bỏ chọn */
+    if (v === 'all') state.chips = [];
+    else if (state.chips.indexOf(v) > -1) state.chips = state.chips.filter(function (x) { return x !== v; });
+    else state.chips = state.chips.concat(v);
+    chipsEl.querySelectorAll('.chip').forEach(function (c) {
+      c.setAttribute('aria-pressed', String(c.dataset.chip === 'all' ? !state.chips.length : state.chips.indexOf(c.dataset.chip) > -1));
+    });
     setTitle(); syncUrl(); apply(true);
     if (!R) gsap.fromTo('#catTitle', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'expo.out' });
   });
   var qTimer;
-  fq.addEventListener('input', function () { clearTimeout(qTimer); qTimer = setTimeout(function () { state.q = fq.value.trim(); apply(true); }, 200); });
-  fprice.addEventListener('change', function () { state.price = fprice.value; apply(true); });
-  fsort.addEventListener('change', function () { state.sort = fsort.value; apply(true); });
+  fq.addEventListener('input', function () { clearTimeout(qTimer); qTimer = setTimeout(function () { state.q = fq.value.trim(); syncUrl(); apply(true); }, 200); });
+  fprice.addEventListener('change', function () { state.price = fprice.value; syncUrl(); apply(true); });
+  fsort.addEventListener('change', function () { state.sort = fsort.value; syncUrl(); apply(true); });
+  fstock.addEventListener('change', function () { state.stock = fstock.checked; syncUrl(); apply(true); });
   document.getElementById('resetFilters').addEventListener('click', function () {
-    state = { chip: 'all', q: '', price: 'all', sort: 'default' };
-    fq.value = ''; fprice.value = 'all'; fsort.value = 'default';
+    state = { chips: [], q: '', price: 'all', sort: 'default', stock: false };
+    fq.value = ''; fprice.value = 'all'; fsort.value = 'default'; fstock.checked = false;
     chipsEl.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.chip === 'all' ? 'true' : 'false'); });
     setTitle(); syncUrl(); apply(true);
   });
-  if (cat === 'combo-vot') { fprice.parentNode.hidden = true; }
+  if (cat === 'combo-vot') { fprice.parentNode.hidden = true; document.getElementById('fstockWrap').hidden = true; }
 
   /* ---- Load ---- */
   grid.innerHTML = B.cardSkeletons(8);
@@ -150,6 +195,7 @@
   B.api(src).then(function (rows) {
     buildChips(rows);
     setTitle();
+    syncUrl();
     grid.innerHTML = rows.map(function (p, k) { return cat === 'combo-vot' ? comboCard(p, k) : B.card(p); }).join('');
     items = Array.prototype.map.call(grid.children, function (el, k) { return { el: el, data: rows[k], order: k }; });
     apply(false);

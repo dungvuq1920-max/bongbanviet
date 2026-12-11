@@ -63,7 +63,8 @@
     var inStock = p.in_stock !== false && p.in_stock !== 0;
     $('stock').textContent = inStock ? 'Còn hàng tại shop' : 'Tạm hết, nhắn để đặt trước';
     $('stock').classList.toggle('is-out', !inStock);
-    $('zalo').href = B.zaloLink('Tôi muốn hỏi về ' + p.name);
+    $('zalo').href = $('dockZalo').href = B.zaloLink('Tôi muốn hỏi về ' + p.name);
+    initDock();
     setPrice(p.price || (p.variants && p.variants[0] && p.variants[0].price));
 
     /* gallery */
@@ -94,7 +95,7 @@
         if (v.image) showImage(v.image);
         renderSpecs(v.specs && Object.keys(v.specs).length ? v.specs : p.specs);
         renderDesc(v.desc || p.description);
-        $('zalo').href = B.zaloLink('Tôi muốn hỏi về ' + p.name + ' (' + v.name + ')');
+        $('zalo').href = $('dockZalo').href = B.zaloLink('Tôi muốn hỏi về ' + p.name + ' (' + v.name + ')');
       });
       if (vs[0].image) showImage(vs[0].image, true);
     }
@@ -115,6 +116,20 @@
     intro();
     B.initSplits();
     loadRelated(p, cat);
+  }
+
+  /* Mobile: hiện thanh Zalo/Gọi khi nút tư vấn chính đã ra khỏi màn hình */
+  function initDock() {
+    var dock = $('pdock'), cta = $('zalo');
+    if (!dock || !cta || !('IntersectionObserver' in window)) return;
+    document.body.classList.add('has-pdock');
+    new IntersectionObserver(function (en) {
+      var on = !en[0].isIntersecting && en[0].boundingClientRect.top < 0;
+      dock.classList.toggle('is-on', on);
+      document.body.classList.toggle('pdock-on', on);
+      dock.setAttribute('aria-hidden', String(!on));
+      dock.querySelectorAll('a').forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+    }).observe(cta);
   }
 
   function setPrice(v, animate) {

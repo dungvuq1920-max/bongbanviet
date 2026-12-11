@@ -602,6 +602,16 @@ app.post('/api/upload', requireAuth, upload.single('image'), (req, res) => {
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
+// Bỏ dấu tiếng Việt để tìm kiếm: "Bàn Unrex" → "ban unrex"
+function foldVi(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+}
+const BRAND_SEARCH = { butterfly: 'Butterfly', tibhar: 'Tibhar', unrex: 'Unrex', yinhe: 'Yinhe', dhs: 'DHS', dawei: 'Dawei', palio: 'Palio', avx: 'AVX' };
+const CATEGORY_SEARCH = {
+  'cot-vot': 'cốt vợt cot vot', 'mat-vot': 'mặt vợt mat vot', bong: 'bóng', ban: 'bàn',
+  'do-thi-dau': 'đồ thi đấu', 'do-cu': 'đồ cũ', 'combo-vot': 'combo',
+};
+
 function parseJSON(val, fallback) {
   if (val !== null && typeof val === 'object') return val;
   try { return JSON.parse(val); } catch { return fallback; }
@@ -810,13 +820,19 @@ app.get('/api/products', (req, res) => {
   if (gear_subcategory) { sql += ' AND gear_subcategory = ?';  params.push(gear_subcategory); }
   if (in_stock === '1' || in_stock === 'true') { sql += ' AND in_stock = 1'; }
   if (in_stock === '0' || in_stock === 'false') { sql += ' AND in_stock = 0'; }
-  if (q) {
-    const search = String(q).trim().slice(0, 100);
-    sql += ' AND (name LIKE ? OR description LIKE ? OR slug LIKE ? OR brand_slug LIKE ? OR category_slug LIKE ?)';
-    params.push(...Array(5).fill(`%${search}%`));
-  }
-
-  const total = db.prepare(sql.replace('SELECT *', 'SELECT COUNT(*) AS count')).get(...params).count;
+  // Tìm kiếm không phân biệt dấu ("ban" khớp "Bàn", "giay" khớp "Giày"): SQLite LIKE không bỏ dấu
+  // nên lọc bằng JS trên tập đã lọc bởi các điều kiện khác (kho vài trăm mã, rất nhẹ).
+  const words = q ? foldVi(String(q).trim().slice(0, 100)).split(/\s+/).filter(Boolean) : [];
+  const matchQ = (row) => {
+    const head = foldVi([row.name, row.slug, row.brand_slug, row.category_slug, BRAND_SEARCH[row.brand_slug] || '',
+      CATEGORY_SEARCH[row.category_slug] || ''].join(' '));
+    const desc = foldVi(String(row.description || '').replace(/<[^>]+>/g, ' '));
+    // Từ ngắn ("ban", "bong") chỉ so với tên/hãng/danh mục — trong mô tả "bạn", "bóng bàn" xuất hiện khắp nơi
+    return words.every((w) => head.includes(w) || (w.length >= 4 && desc.includes(w)));
+  };
+  const total = words.length
+    ? db.prepare(sql).all(...params).filter(matchQ).length
+    : db.prepare(sql.replace('SELECT *', 'SELECT COUNT(*) AS count')).get(...params).count;
   res.setHeader('X-Total-Count', String(total));
   res.setHeader('Access-Control-Expose-Headers', 'X-Total-Count');
 
@@ -831,6 +847,15 @@ app.get('/api/products', (req, res) => {
     featured DESC,
     sort_order,
     created_at DESC`;
+
+  if (words.length) {
+    // Khớp ở tên xếp trước khớp ở mô tả; giữ thứ tự SQL trong mỗi nhóm
+    const rows = db.prepare(sql).all(...params).filter(matchQ);
+    const inName = (r) => words.every((w) => foldVi(`${r.name} ${BRAND_SEARCH[r.brand_slug] || ''} ${CATEGORY_SEARCH[r.category_slug] || ''}`).includes(w));
+    const ranked = rows.filter(inName).concat(rows.filter((r) => !inName(r)));
+    return res.json(ranked.slice(offset, offset + limit).map(productRow));
+  }
+
   sql += ' LIMIT ? OFFSET ?';
   params.push(limit, offset);
 

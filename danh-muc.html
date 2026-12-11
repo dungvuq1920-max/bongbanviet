@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/vendor/lenis.css">
   <link rel="stylesheet" href="/css/bbv.css?v=2026e">
-  <link rel="stylesheet" href="/css/catalog.css?v=2026c">
+  <link rel="stylesheet" href="/css/catalog.css?v=2026d">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
@@ -43,6 +43,7 @@
               <option value="3000000-999999999">Trên 3.000.000₫</option>
             </select>
           </label>
+          <label class="fcheck" id="fstockWrap"><input type="checkbox" id="fstock"><span>Chỉ hàng có sẵn</span></label>
           <label class="fselect"><span class="sr-only">Sắp xếp</span>
             <select id="fsort">
               <option value="default">Gợi ý của shop</option>
@@ -50,6 +51,8 @@
               <option value="price-desc">Giá cao đến thấp</option>
               <option value="name-asc">Tên A – Z</option>
               <option value="newest">Mới nhất</option>
+              <option value="speed" data-rated hidden>Tốc độ cao nhất</option>
+              <option value="control" data-rated hidden>Kiểm soát cao nhất</option>
             </select>
           </label>
         </div>
@@ -62,7 +65,7 @@
         <div class="empty" id="empty" hidden>
           <h2>Chưa có sản phẩm khớp bộ lọc</h2>
           <p>Bỏ bớt điều kiện lọc, hoặc nhắn Zalo cho chúng tôi để được tìm đúng món bạn cần.</p>
-          <div class="empty__act"><button class="btn" type="button" id="resetFilters">Xoá bộ lọc</button><a class="btn btn--red" href="https://zalo.me/0961269386" target="_blank" rel="noopener">Nhắn Zalo</a></div>
+          <div class="empty__act"><button class="btn" type="button" id="resetFilters">Xoá bộ lọc</button><a class="btn btn--red" id="emptyZalo" href="https://zalo.me/0961269386" target="_blank" rel="noopener">Nhắn Zalo tìm giúp</a></div>
         </div>
       </div>
     </section>
@@ -86,6 +89,6 @@
   <script src="/vendor/Flip.min.js" defer></script>
   <script src="/vendor/lenis.min.js" defer></script>
   <script src="/js/bbv.js?v=2026j" defer></script>
-  <script src="/js/catalog.js?v=2026c" defer></script>
+  <script src="/js/catalog.js?v=2026d" defer></script>
 </body>
 </html>

@@ -85,3 +85,19 @@
 .pd-noimg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); }
 
 .pd__thumbs img { mix-blend-mode: multiply; }
+
+/* Thanh liên hệ ghim (mobile) */
+.pdock { display: none; }
+@media (max-width: 760px) {
+  .pdock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: flex; gap: .5rem;
+    padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96);
+    backdrop-filter: blur(10px); border-top: 1px solid var(--rule); color: var(--ink);
+    transform: translateY(110%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
+  .pdock.is-on { transform: none; }
+  .pdock .btn { flex: 1; justify-content: center; }
+  /* Khi thanh hiện: ẩn nút Zalo nổi (trùng chức năng), đẩy nút chat lên trên thanh */
+  body.pdock-on .fab-zalo { opacity: 0; pointer-events: none; transform: scale(.6); }
+  body.pdock-on .chat-fab { bottom: 84px; }
+  body.has-pdock #bbv-footer { padding-bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .pdock { transition: none; } }
