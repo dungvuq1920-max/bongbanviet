@@ -19,6 +19,27 @@ const UA = 'BBV-Fanpage-Reels/1.0';
 fs.mkdirSync(WORK, { recursive: true });
 
 const MUSIC = { calm: 'lofi.mp3', energetic: 'electro.mp3', upbeat: 'upbeat.mp3' };
+// Bản sao nhạc trong data/ (không theo nhánh git): đổi nhánh làm mất reels/kit/music thì vẫn dựng được
+const MUSIC_CACHE = path.join(DATA_DIR, 'music-cache');
+function musicFile(mood) {
+  const name = MUSIC[mood] || MUSIC.calm, kit = path.join(KIT, 'music', name), bak = path.join(MUSIC_CACHE, name);
+  if (fs.existsSync(kit)) {
+    try { fs.mkdirSync(MUSIC_CACHE, { recursive: true }); if (!fs.existsSync(bak)) fs.copyFileSync(kit, bak); } catch {}
+    return kit;
+  }
+  if (fs.existsSync(bak)) {
+    try { fs.mkdirSync(path.dirname(kit), { recursive: true }); fs.copyFileSync(bak, kit); } catch {}
+    log('info', `Reel: thiếu nhạc ${name} trong bộ dựng, dùng bản sao lưu`);
+    return bak;
+  }
+  // thử lấy lại từ git (HEAD rồi nhánh demo-pro-2027)
+  for (const ref of ['HEAD', 'demo-pro-2027']) {
+    try { require('child_process').execFileSync('git', ['checkout', ref, '--', 'fanpage/reels/kit/music'], { cwd: path.join(__dirname, '..', '..'), stdio: 'ignore' }); } catch {}
+    if (fs.existsSync(kit)) { log('info', `Reel: thiếu nhạc, đã lấy lại từ git (${ref})`); return musicFile(mood); }
+  }
+  throw new Error(`Thiếu file nhạc ${name} (reels/kit/music) và không có bản sao lưu`);
+}
+for (const m of Object.keys(MUSIC)) { try { musicFile(m); } catch {} }
 // 0 = Chủ nhật
 const THEMES = {
   1: { id: 'review-mat', pillar: 'review', brief: 'Review / so sánh MẶT VỢT (ưu tiên Butterfly, Tibhar; rồi DHS, Yinhe): chỉ số, cảm giác, hợp với ai' },
@@ -286,7 +307,7 @@ async function renderMix(S, dir, key) {
   // nhạc CC0, chuẩn âm lượng -16 LUFS, vào/ra nhẹ
   const dur = S.scenes.reduce((a, x) => a + Number(x.dur), 0);
   const file = key + '.mp4';
-  await ff(['-i', raw, '-i', path.join(KIT, 'music', MUSIC[S.music] || MUSIC.calm), '-filter_complex',
+  await ff(['-i', raw, '-i', musicFile(S.music), '-filter_complex',
     `[1:a]silenceremove=start_periods=1:start_threshold=-50dB,atrim=0:${dur},asetpts=N/SR/TB,loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.3,afade=t=out:st=${Math.max(0, dur - 1.6).toFixed(2)}:d=1.6,aresample=48000[a]`,
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.join(MEDIA_DIR, file)]);
   return file;
