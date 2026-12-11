@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "historyId": "4a8dc4fd-58df-4ae5-9fae-445bdccfceee",
+  "currentRevision": "cb2f313b-c09b-40df-934f-ab4fe39c0ae5",
+  "pendingChanges": false,
+  "files": {
+    "assets/fonts/Archivo.ttf": {
+      "hash": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\0e\\0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053"
+    },
+    "assets/fonts/BVP-500.ttf": {
+      "hash": "b60832bfa0fcd015158112c64d7e3fdad3b0c6287d1823f85a3103636e845268",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\b6\\b60832bfa0fcd015158112c64d7e3fdad3b0c6287d1823f85a3103636e845268"
+    },
+    "assets/fonts/BVP-700.ttf": {
+      "hash": "7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\7f\\7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847"
+    },
+    "assets/fonts/BVP-800.ttf": {
+      "hash": "44dbfa01553d227bec76ba6446c5618870a76a4a3297f41630dde859d0650d02",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\44\\44dbfa01553d227bec76ba6446c5618870a76a4a3297f41630dde859d0650d02"
+    },
+    "assets/gsap.min.js": {
+      "hash": "b9a1a5278724d88e1ce51ef057dd14ba54eaf108cf997dce1c6c9b9f0e234635",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\b9\\b9a1a5278724d88e1ce51ef057dd14ba54eaf108cf997dce1c6c9b9f0e234635"
+    },
+    "assets/img/logo.png": {
+      "hash": "39b758b40a432acacfb5b09d9a6f4fbc2ee8d77288368ffdcbb3bef0b31702be",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\39\\39b758b40a432acacfb5b09d9a6f4fbc2ee8d77288368ffdcbb3bef0b31702be"
+    },
+    "caption.txt": {
+      "hash": "470444c083f8a8a5cc49bbcaeabbcb4844f3872abcf02e793bc060b0ea06974e",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\47\\470444c083f8a8a5cc49bbcaeabbcb4844f3872abcf02e793bc060b0ea06974e"
+    },
+    "hyperframes.json": {
+      "hash": "35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\35\\35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
+    },
+    "index.html": {
+      "hash": "507e6a7bd45d31050e3ae3eb301c998da4b1bb2f049ab562c9dc9a492d6e43f1",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\50\\507e6a7bd45d31050e3ae3eb301c998da4b1bb2f049ab562c9dc9a492d6e43f1"
+    },
+    "meta.json": {
+      "hash": "0ed5961bf4172808a2c5c8c1bacd9073d4b7c4efdfcb14661866608300c29a53",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\0e\\0ed5961bf4172808a2c5c8c1bacd9073d4b7c4efdfcb14661866608300c29a53"
+    },
+    "assets/img/dignics-05-bf-06040-01-1200.png": {
+      "hash": "5e0346d43747970522ebe4b7ca1d1191ad7ba7caaac42ce69ee76f14d3cc43ef",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\5e\\5e0346d43747970522ebe4b7ca1d1191ad7ba7caaac42ce69ee76f14d3cc43ef"
+    },
+    "assets/img/tenergy-05-bf-05800-01-1200.png": {
+      "hash": "3197684ef5b9eb08941416c963d77eb264ce3901d5f1ea78be8046fc6ccf3611",
+      "content": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\31\\3197684ef5b9eb08941416c963d77eb264ce3901d5f1ea78be8046fc6ccf3611"
+    }
+  },
+  "revisions": {
+    "16ab0fb3-9f48-46df-a6e5-6f272b3b6806": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796870974461,
+      "endedAt": 1796870974469,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\be\\be7c6b06ea3ae59eb63d0f825f1f1d2008181bf2498a33da5f53d0cd2e7842e8",
+          "after": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\66\\660e109c984d97a79f2e60038a817e6a907b04cd0a556030a2d31ffd638a4529"
+        }
+      }
+    },
+    "cb2f313b-c09b-40df-934f-ab4fe39c0ae5": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796871133490,
+      "endedAt": 1796871133515,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\66\\660e109c984d97a79f2e60038a817e6a907b04cd0a556030a2d31ffd638a4529",
+          "after": "C:\\Users\\dungvuq1920\\.cache\\hyperframes\\history\\4a8dc4fd-58df-4ae5-9fae-445bdccfceee\\blobs\\50\\507e6a7bd45d31050e3ae3eb301c998da4b1bb2f049ab562c9dc9a492d6e43f1"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+      "id": "0902be30-7d27-492f-9701-3da179e98f33"
+    },
+    "revisions": {
+      "16ab0fb3-9f48-46df-a6e5-6f272b3b6806": [
+        {
+          "id": "0902be30-7d27-492f-9701-3da179e98f33",
+          "scope": "project",
+          "report": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\r1-tenergy-dignics\\.hyperframes\\artifacts\\checks\\0902be30-7d27-492f-9701-3da179e98f33.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "reels"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796870980600,
+          "contentHash": "07c72d2a03a0b216221506f76ff3968947e2d7be8cb80a471e2429aba20157a1",
+          "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+          "inputFingerprint": "390e0fd8094ba02f686fcbadeca850da24ac535d0db0847a245612b3d077f2d0",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "08ea3ad6-11d8-4b32-b59a-62339899a353",
+        "scope": "project",
+        "report": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\r1-tenergy-dignics\\.hyperframes\\artifacts\\checks\\08ea3ad6-11d8-4b32-b59a-62339899a353.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796870938198,
+        "contentHash": "d4f245500b0246864437d47937ba0b42cb6a5df3feb1254c0f0bdf467594196d",
+        "revision": null,
+        "inputFingerprint": "964cec05e893f1079be5cebcbb90c83950f855befc311ba8e4758b4d1ece7b10",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+      "id": "21a3f040-0603-4468-9f13-4e063b72289d-6"
+    },
+    "revisions": {
+      "16ab0fb3-9f48-46df-a6e5-6f272b3b6806": [
+        {
+          "scope": "full",
+          "id": "21a3f040-0603-4468-9f13-4e063b72289d-0",
+          "image": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\r1-tenergy-dignics\\.hyperframes\\artifacts\\snapshots\\cd079756-a0e2-420d-8777-88e17853a9da\\frame-00-at-1.8s.png",
+          "time": 1.8,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796871036930,
+          "contentHash": "7df3c7735c50b4fbcc9eb33a77b52e50a3cc7fc90119c00a7d35baf252f87abb",
+          "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+          "inputFingerprint": "390e0fd8094ba02f686fcbadeca850da24ac535d0db0847a245612b3d077f2d0",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "21a3f040-0603-4468-9f13-4e063b72289d-1",
+          "image": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\r1-tenergy-dignics\\.hyperframes\\artifacts\\snapshots\\cd079756-a0e2-420d-8777-88e17853a9da\\frame-01-at-5.5s.png",
+          "time": 5.5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796871036930,
+          "contentHash": "15bad97eaa13cb2e374e5f339e694f866177e45b9476659bb237f32f75dccbdc",
+          "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+          "inputFingerprint": "390e0fd8094ba02f686fcbadeca850da24ac535d0db0847a245612b3d077f2d0",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "21a3f040-0603-4468-9f13-4e063b72289d-2",
+          "image": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\r1-tenergy-dignics\\.hyperframes\\artifacts\\snapshots\\cd079756-a0e2-420d-8777-88e17853a9da\\frame-02-at-9.5s.png",
+          "time": 9.5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796871036930,
+          "contentHash": "b5ddd74ff1183e692b80b63af747d4c1b3541bef8a72403f499f8c1e21515fec",
+          "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+          "inputFingerprint": "390e0fd8094ba02f686fcbadeca850da24ac535d0db0847a245612b3d077f2d0",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "21a3f040-0603-4468-9f13-4e063b72289d-3",
+          "image": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\r1-tenergy-dignics\\.hyperframes\\artifacts\\snapshots\\cd079756-a0e2-420d-8777-88e17853a9da\\frame-03-at-15.5s.png",
+          "time": 15.5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796871036930,
+          "contentHash": "5e8a9a233cb1aff7fae03dbc2155c6b810889e0ea0d31a92289981c4c03ca076",
+          "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+          "inputFingerprint": "390e0fd8094ba02f686fcbadeca850da24ac535d0db0847a245612b3d077f2d0",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "21a3f040-0603-4468-9f13-4e063b72289d-4",
+          "image": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\r1-tenergy-dignics\\.hyperframes\\artifacts\\snapshots\\cd079756-a0e2-420d-8777-88e17853a9da\\frame-04-at-20.5s.png",
+          "time": 20.5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796871036931,
+          "contentHash": "04033376fa3c6bc9141f451053834f74d355928502bbe098ab8ccb104a0564f7",
+          "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+          "inputFingerprint": "390e0fd8094ba02f686fcbadeca850da24ac535d0db0847a245612b3d077f2d0",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "21a3f040-0603-4468-9f13-4e063b72289d-5",
+          "image": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\r1-tenergy-dignics\\.hyperframes\\artifacts\\snapshots\\cd079756-a0e2-420d-8777-88e17853a9da\\frame-05-at-25.5s.png",
+          "time": 25.5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796871036931,
+          "contentHash": "c4f7d201df19144379b4daafe357558ef1c470d496d7b7b6998b83895e16855f",
+          "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+          "inputFingerprint": "390e0fd8094ba02f686fcbadeca850da24ac535d0db0847a245612b3d077f2d0",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "21a3f040-0603-4468-9f13-4e063b72289d-6",
+          "image": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\r1-tenergy-dignics\\.hyperframes\\artifacts\\snapshots\\cd079756-a0e2-420d-8777-88e17853a9da\\frame-06-at-26.75s.png",
+          "time": 26.75,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796871036931,
+          "contentHash": "b2e434c6aa5676be9535d600fbe164307a7de9782ebb33733bc478870f153464",
+          "revision": "16ab0fb3-9f48-46df-a6e5-6f272b3b6806",
+          "inputFingerprint": "390e0fd8094ba02f686fcbadeca850da24ac535d0db0847a245612b3d077f2d0",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "0e149eae-b9c7-4526-b549-2a9825d945fc",
+      "completedAt": 1796871292485,
+      "output": "C:\\Users\\dungvuq1920\\Desktop\\BONGBANVIET\\fanpage\\reels\\out\\r1-tenergy-dignics.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

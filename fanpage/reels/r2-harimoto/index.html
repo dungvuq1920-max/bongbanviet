@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Archivo"; src: url("assets/fonts/Archivo.ttf"); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("assets/fonts/BVP-500.ttf"); font-weight: 500; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("assets/fonts/BVP-700.ttf"); font-weight: 700; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("assets/fonts/BVP-800.ttf"); font-weight: 800; }
+:root {
+  --table: #1D5FA8; --deep: #0E2A4F; --ink: #142033; --paper: #EEF2F7; --rubber: #D62B2B; --gold: #FFD23F;
+  --white: #ffffff; --mute: #A9B8CC;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--deep); }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--deep);
+  font-family: "Be Vietnam Pro", sans-serif; color: var(--white); }
+
+/* nền: mặt bàn phối cảnh ở phần dưới (vùng giao diện Reels, chỉ để trang trí) */
+#bg { position: absolute; inset: 0; }
+.glow { position: absolute; left: -200px; top: -300px; width: 1480px; height: 1300px;
+  background: radial-gradient(closest-side, rgba(29,95,168,0.55), rgba(14,42,79,0)); }
+.table { position: absolute; left: -160px; top: 1330px; width: 1400px; height: 1100px; background: var(--table);
+  transform: perspective(1100px) rotateX(52deg); transform-origin: 50% 0; border: 14px solid #fff; border-bottom: 0; }
+.tline { position: absolute; background: #fff; }
+.tline.mid { left: 50%; top: 0; bottom: 0; width: 8px; margin-left: -4px; }
+.tnet { position: absolute; left: -14px; right: -14px; top: -14px; height: 14px; background: #fff; }
+.brand { position: absolute; right: 192px; top: 296px; display: flex; align-items: center; gap: 12px;
+  font: 700 22px "Be Vietnam Pro"; color: var(--white); opacity: 0.9; z-index: 5; }
+.brand img { width: 52px; height: 52px; border-radius: 50%; background: #fff; }
+.progwrap { position: absolute; left: 120px; width: 768px; top: 1262px; height: 6px; background: rgba(255,255,255,0.18); border-radius: 3px; overflow: hidden; z-index: 5; }
+#prog { width: 100%; height: 100%; background: var(--rubber); transform-origin: 0 50%; }
+
+/* cảnh */
+.scene { position: absolute; inset: 0; padding: 300px 192px 0 120px; display: flex; flex-direction: column; gap: 26px; z-index: 2; }
+.kick { font: 800 30px "Be Vietnam Pro"; color: var(--gold); letter-spacing: 0.01em; height: 52px; display: flex; align-items: center; }
+.rule { width: 120px; height: 8px; background: var(--rubber); border-radius: 4px; transform-origin: 0 50%; }
+.rule.center { align-self: center; transform-origin: 50% 50%; }
+.h-xl { font-family: "Archivo"; font-weight: 900; font-stretch: 125%; font-size: 84px; line-height: 1.06; letter-spacing: -0.01em; }
+.h-lg { font-family: "Archivo"; font-weight: 900; font-stretch: 115%; font-size: 70px; line-height: 1.1; text-align: center; }
+.h-md { font-family: "Archivo"; font-weight: 800; font-stretch: 112%; font-size: 52px; line-height: 1.15; }
+.sub { font-size: 34px; font-weight: 500; color: var(--mute); line-height: 1.35; }
+.sub.strong { color: #fff; font-weight: 700; }
+
+/* hook */
+.pair { position: relative; height: 470px; margin-top: 10px; }
+.rub { position: absolute; width: 360px; height: 360px; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.45); }
+.rub img { width: 100%; height: 100%; object-fit: cover; }
+.rub:nth-child(1) { left: 0; top: 0; }
+.rub:nth-child(2) { left: 330px; top: 90px; }
+
+/* versus */
+.vs { display: flex; align-items: center; gap: 18px; margin: 14px 0 10px; }
+.vcard { width: 330px; background: var(--paper); border-radius: 26px; padding: 18px; color: var(--ink); }
+.vimg { height: 330px; border-radius: 16px; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center; }
+.vimg img { width: 100%; height: 100%; object-fit: contain; }
+.vname { font: 800 30px "Be Vietnam Pro"; text-align: center; padding-top: 14px; line-height: 1.2; min-height: 94px; display: flex; align-items: center; justify-content: center; }
+.vsx { font: 900 40px "Archivo"; font-stretch: 125%; color: var(--rubber); }
+
+/* hàng chữ */
+.rows { display: flex; flex-direction: column; gap: 30px; margin-top: 26px; }
+.row { background: rgba(255,255,255,0.08); border-left: 10px solid var(--rubber); border-radius: 18px; padding: 34px 34px; }
+.row:nth-child(2) { border-left-color: var(--gold); }
+.row:nth-child(3) { border-left-color: #6FB4FF; }
+.rname { font: 800 34px "Be Vietnam Pro"; color: var(--gold); margin-bottom: 8px; }
+.row:nth-child(1) .rname { color: #FF7A7A; }
+.rtext { font: 700 52px/1.2 "Be Vietnam Pro"; }
+.note { font: 700 40px/1.3 "Be Vietnam Pro"; color: #fff; background: var(--rubber); border-radius: 18px; padding: 28px 32px; margin-top: 14px; }
+
+/* thanh đo */
+.legend { display: flex; align-items: center; gap: 14px; font: 700 32px "Be Vietnam Pro"; margin-top: 6px; }
+.dot { width: 24px; height: 24px; border-radius: 50%; display: inline-block; margin-left: 10px; }
+.dot:first-child { margin-left: 0; }
+.dot.a, .fill.a { background: #FF5A5A; }
+.dot.b, .fill.b { background: var(--gold); }
+.meters { display: flex; flex-direction: column; gap: 40px; margin-top: 20px; }
+.mlabel { font: 800 38px "Be Vietnam Pro"; margin-bottom: 14px; }
+.bar { position: relative; height: 56px; background: rgba(255,255,255,0.1); border-radius: 12px; margin-bottom: 10px; }
+.fill { height: 100%; border-radius: 12px; transform-origin: 0 50%; }
+.num { position: absolute; right: 18px; top: 0; height: 56px; display: flex; align-items: center; font: 900 36px "Archivo"; font-stretch: 110%; }
+
+/* chân dung */
+.scene.full { padding-top: 300px; }
+.photo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; z-index: 0; }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.shade { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(14,42,79,0.75) 0%, rgba(14,42,79,0.1) 26%, rgba(14,42,79,0.15) 45%, rgba(14,42,79,0.92) 62%, rgba(14,42,79,1) 100%); }
+.ptext { margin-top: auto; margin-bottom: 700px; display: flex; flex-direction: column; gap: 18px; }
+.onphoto { text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+.credit { position: absolute; left: 120px; top: 1222px; font: 500 20px "Be Vietnam Pro"; color: rgba(255,255,255,0.7); }
+.credit.dark { top: 1222px; }
+
+/* hồ sơ */
+.fimg { height: 400px; border-radius: 26px; overflow: hidden; background: #fff; margin-top: 8px; }
+.fimg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.fimg.contain img { object-fit: contain; }
+.facts { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.fact { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 16px 0; border-bottom: 2px solid rgba(255,255,255,0.15); }
+.fk { font: 700 30px "Be Vietnam Pro"; color: var(--mute); white-space: nowrap; }
+.fv { font: 800 36px "Be Vietnam Pro"; text-align: right; }
+
+/* bảng tỉ số */
+.board { background: var(--table); border: 8px solid #fff; border-radius: 24px; padding: 34px 34px; display: flex; flex-direction: column; gap: 0; margin-top: 14px; }
+.side { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 20px; padding: 18px 0; }
+.pn { font: 900 54px "Archivo"; font-stretch: 112%; }
+.pf { font: 600 28px "Be Vietnam Pro"; color: rgba(255,255,255,0.8); grid-row: 2; }
+.ps { grid-row: 1 / span 2; grid-column: 2; font: 900 130px/1 "Archivo"; font-stretch: 125%; align-self: center; min-width: 110px; text-align: right; }
+.net { height: 8px; background: #fff; margin: 6px -34px; }
+
+/* số lớn */
+.bignum { font: 900 360px/0.9 "Archivo"; font-stretch: 125%; color: var(--gold); margin: 10px 0 0; }
+
+/* kết */
+.scene:last-child { align-items: center; text-align: center; padding-right: 120px; justify-content: flex-start; padding-top: 360px; gap: 36px; }
+.ologo { width: 260px; height: 260px; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+.ologo img { width: 100%; height: 100%; }
+.scene:last-child .sub { max-width: 700px; }
+
+.scene.full > .in, .scene.full > .ptext, .scene.full > .credit { position: relative; z-index: 1; }
+.scene.full > .credit { position: absolute; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="26.2" data-width="1080" data-height="1920">
+  <div id="bg" class="clip" data-start="0" data-duration="26.2" data-track-index="0" data-layout-allow-overflow>
+    <div class="table"><div class="tline mid"></div><div class="tline side l"></div><div class="tline side r"></div><div class="tnet"></div></div>
+    <div class="glow"></div>
+    <div class="brand" data-layout-ignore><img src="assets/img/logo.png" alt=""><span>Bóng Bàn Việt</span></div>
+    <div class="progwrap"><div id="prog"></div></div>
+  </div>
+  <div class="scene clip full" id="s1" data-start="0.00" data-duration="3.4" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+    <div class="photo" id="s1-ph"><img id="s1-im" src="assets/img/harimoto-paris24.jpg" alt=""></div>
+    <div class="shade"></div>
+    <div class="kick in onphoto" id="s1-k">VĐV &amp; vũ khí</div>
+    <div class="ptext">
+      <h1 class="h-xl in" id="s1-t">Harimoto<br>Tomokazu</h1>
+      <div class="sub strong in" id="s1-s">Đương kim vô địch WTT Finals</div>
+    </div>
+    <div class="credit" data-layout-ignore id="s1-cr">Olympic Paris 2024 · Daieuxetdailleurs, CC BY 4.0</div></div>
+  <div class="scene clip " id="s2" data-start="3.40" data-duration="5.2" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+    <div class="kick in" id="s2-k">Hồ sơ</div>
+    <div class="rule ln" id="s2-r"></div>
+    <div class="fimg pop contain" id="s2-f"><img src="assets/img/harimoto-tomokazu-innerforce-alc-bf-36991-01-1200.png" alt=""></div>
+    <div class="facts">
+      <div class="fact in" id="s2-q0"><span class="fk">Quốc tịch</span><span class="fv">Nhật Bản</span></div><div class="fact in" id="s2-q1"><span class="fk">Năm sinh</span><span class="fv">2003</span></div><div class="fact in" id="s2-q2"><span class="fk">Lối đánh</span><span class="fv">Tấn công sát bàn</span></div><div class="fact in" id="s2-q3"><span class="fk">Thế mạnh</span><span class="fv">Trái tay rất nhanh</span></div>
+    </div>
+    </div>
+  <div class="scene clip " id="s3" data-start="8.60" data-duration="4.4" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+    <div class="kick in" id="s3-k">Cốt mang tên anh</div>
+    <div class="rule ln" id="s3-r"></div>
+    <div class="vs" id="s3-v">
+      <div class="vcard pop" id="s3-c0"><div class="vimg"><img src="assets/img/harimoto-tomokazu-innerforce-alc-bf-36991-01-1200.png" alt=""></div><div class="vname">Innerforce ALC</div></div><div class="vsx pop" id="s3-x">VS</div><div class="vcard pop" id="s3-c1"><div class="vimg"><img src="assets/img/harimoto-tomokazu-innerforce-super-zlc-bf-37021-01-1200.png" alt=""></div><div class="vname">Innerforce Super ZLC</div></div>
+    </div>
+    <div class="h-md in" id="s3-l">4 phiên bản của Butterfly</div>
+    <div class="sub in" id="s3-s">ALC · Super ALC · ZLC · Super ZLC</div></div>
+  <div class="scene clip " id="s4" data-start="13.00" data-duration="5.4" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+    <div class="kick in" id="s4-k">Bản ALC có gì?</div>
+    <div class="rule ln" id="s4-r"></div>
+    <div class="fimg pop contain" id="s4-f"><img src="assets/img/harimoto-tomokazu-innerforce-alc-bf-36991-02-1200.png" alt=""></div>
+    <div class="facts">
+      <div class="fact in" id="s4-q0"><span class="fk">Cấu tạo</span><span class="fv">5 gỗ + 2 Arylate-Carbon</span></div><div class="fact in" id="s4-q1"><span class="fk">Sợi</span><span class="fv">Nằm sát lõi</span></div><div class="fact in" id="s4-q2"><span class="fk">Độ nảy</span><span class="fv">10.7</span></div><div class="fact in" id="s4-q3"><span class="fk">Mặt vợt</span><span class="fv">158 × 152 mm</span></div>
+    </div>
+    </div>
+  <div class="scene clip " id="s5" data-start="18.40" data-duration="4.4" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+    <div class="kick in" id="s5-k">Hợp với ai?</div>
+    <div class="rule ln" id="s5-r"></div>
+    <div class="rows">
+      <div class="row in" id="s5-w0"><div class="rname">Chuyển cốt</div><div class="rtext">Từ cốt gỗ lên cốt sợi lần đầu</div></div><div class="row in" id="s5-w1"><div class="rname">Lối đánh</div><div class="rtext">Tấn công sát bàn, cần cảm giác rõ</div></div>
+    </div>
+    </div>
+  <div class="scene clip " id="s6" data-start="22.80" data-duration="3.4" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+    <div class="ologo pop" id="s6-o"><img src="assets/img/logo.png" alt=""></div>
+    <div class="h-lg in" id="s6-q">Muốn xem vũ khí của VĐV nào tiếp?</div>
+    <div class="rule ln center" id="s6-r"></div>
+    <div class="sub in" id="s6-f">Theo dõi Bóng Bàn Việt để xem mỗi ngày một chủ đề</div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+function count(sel, to, at, dur) {
+  const el = document.querySelector(sel), o = { v: 0 };
+  tl.to(o, { v: to, duration: dur || 0.9, ease: "power2.out", onUpdate: () => { el.textContent = Math.round(o.v); } }, at);
+}
+// s1 portrait
+tl.from("#s1 .in", { y: 48, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.12 }, 0.13);
+tl.fromTo("#s1-im", { scale: 1.12 }, { scale: 1.0, duration: 3.4, ease: "none" }, 0.00);
+tl.to("#s1 > *", { opacity: 0, y: -24, duration: 0.25, ease: "power2.in" }, 3.10);
+// s2 facts
+tl.from("#s2 .ln", { scaleX: 0, duration: 0.45, ease: "power3.out" }, 3.45);
+tl.from("#s2 .in", { y: 48, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.12 }, 3.53);
+tl.from("#s2 .pop", { scale: 0.86, opacity: 0, duration: 0.55, ease: "back.out(1.6)", stagger: 0.14 }, 3.60);
+tl.fromTo("#s2-f img", { scale: 1.06 }, { scale: 1.0, duration: 5.2, ease: "none" }, 3.40);
+tl.to("#s2 > *", { opacity: 0, y: -24, duration: 0.25, ease: "power2.in" }, 8.30);
+// s3 versus
+tl.from("#s3 .ln", { scaleX: 0, duration: 0.45, ease: "power3.out" }, 8.65);
+tl.from("#s3 .in", { y: 48, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.12 }, 8.73);
+tl.from("#s3 .pop", { scale: 0.86, opacity: 0, duration: 0.55, ease: "back.out(1.6)", stagger: 0.14 }, 8.80);
+tl.to("#s3 > *", { opacity: 0, y: -24, duration: 0.25, ease: "power2.in" }, 12.70);
+// s4 facts
+tl.from("#s4 .ln", { scaleX: 0, duration: 0.45, ease: "power3.out" }, 13.05);
+tl.from("#s4 .in", { y: 48, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.12 }, 13.13);
+tl.from("#s4 .pop", { scale: 0.86, opacity: 0, duration: 0.55, ease: "back.out(1.6)", stagger: 0.14 }, 13.20);
+tl.fromTo("#s4-f img", { scale: 1.06 }, { scale: 1.0, duration: 5.4, ease: "none" }, 13.00);
+tl.to("#s4 > *", { opacity: 0, y: -24, duration: 0.25, ease: "power2.in" }, 18.10);
+// s5 duo
+tl.from("#s5 .ln", { scaleX: 0, duration: 0.45, ease: "power3.out" }, 18.45);
+tl.from("#s5 .in", { y: 48, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.12 }, 18.53);
+tl.to("#s5 > *", { opacity: 0, y: -24, duration: 0.25, ease: "power2.in" }, 22.50);
+// s6 outro
+tl.from("#s6 .ln", { scaleX: 0, duration: 0.45, ease: "power3.out" }, 22.85);
+tl.from("#s6 .in", { y: 48, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.12 }, 22.93);
+tl.from("#s6 .pop", { scale: 0.86, opacity: 0, duration: 0.55, ease: "back.out(1.6)", stagger: 0.14 }, 23.00);
+tl.fromTo("#prog", { scaleX: 0 }, { scaleX: 1, duration: 26.2, ease: "none" }, 0);
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
