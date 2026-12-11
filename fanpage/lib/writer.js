@@ -460,10 +460,10 @@ function mainModel(usage, want) {
 }
 
 // tools: [] = không công cụ (viết bài); ['WebSearch','WebFetch'] = cho phép tìm web (nghiên cứu xu hướng)
-function runClaudeCode({ prompt, system, schema, model, effort, tools = [], timeout = 240000 }) {
+function runClaudeCode({ prompt, system, schema, model, effort, tools = [], timeout = 240000, cwd: cwdIn }) {
   const bin = claudeBin();
   if (!bin) return Promise.reject(new Error('Không tìm thấy Claude Code trên máy. Cài Claude Code hoặc nhập đường dẫn ở Cài đặt → Kết nối.'));
-  const cwd = path.join(os.tmpdir(), 'bbv-fanpage-writer');
+  const cwd = cwdIn || path.join(os.tmpdir(), 'bbv-fanpage-writer');
   fs.mkdirSync(cwd, { recursive: true });
   const args = ['-p', '--output-format', 'json', '--tools', tools.join(','), '--setting-sources', 'user', '--strict-mcp-config', '--no-session-persistence'];
   if (tools.length) args.push('--allowedTools', ...tools);

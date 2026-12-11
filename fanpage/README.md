@@ -111,3 +111,19 @@ Khi token hết hạn hoặc bị thu hồi, app tự tạm dừng đăng và gh
 ## Bàn tin tức (`lib/newsdesk.js`)
 - Bài Tin tức chỉ được hẹn giờ/đăng sau khi Claude kiểm tra lại nguồn trên web trong N giờ trước giờ đăng (mặc định 3): còn đúng → hẹn giờ; có diễn biến mới → sửa bài (qua kiểm tra) rồi hẹn; tin đã cũ → bỏ bài, báo Telegram. Lỗi công cụ thì vẫn đăng bản đã duyệt.
 - Khung tin trong ngày (mặc định 12:00): trong N giờ trước giờ đăng, quét tin mới (nếu lần quét cuối > 4 giờ) rồi viết bài từ tin mới nhất, không trùng; không có tin thì để trống. Khung này không tính vào "tối đa bài/ngày" và tin nóng ưu tiên vào khung này thay vì đẩy bài thường.
+
+## Agent kiểm duyệt + điều phối
+- `lib/auditor.js` — 06:00 mỗi ngày (bật/tắt: `audit_enabled`). Claude soát bài sắp đăng 3 ngày tới và đã đăng 7 ngày qua: mở lại nguồn, **xem chính ảnh sẽ hiện trên Facebook** (Read), đối chiếu giá/thông số với web, bài trùng, tin lỗi thời.
+  - Chưa đăng: sửa chữ (qua kiểm tra tự động) / thiết kế lại ảnh → lịch trên Facebook tự cập nhật. Không cứu được → bỏ bài, viết bài thay cho đúng khung.
+  - Đã đăng (`audit_fix_published`): lỗi chữ → sửa thẳng trên Facebook; ảnh/nội dung sai nặng + mới < 48 giờ + gần như chưa tương tác → xoá và đăng lại; còn lại chỉ báo Telegram.
+  - Chạy tay: `POST /api/audit/run`, một bài: `POST /api/posts/:id/audit`, lịch sử: `GET /api/audit`.
+- `lib/supervisor.js` — 15 phút/lần (`supervisor_enabled`): bài kẹt "đang đăng", bài lỗi (mất lịch hẹn, lỗi ảnh) → thiết kế lại ảnh / dời sang khung trống, tối đa 3 lần; báo Telegram khi kho bài 48 giờ tới thiếu, Claude lỗi lặp lại, token sắp hết quyền đọc dữ liệu, app/IG bị tạm dừng. Không xoá bài, không đổi cài đặt bảo mật.
+
+## Reel mỗi ngày (`lib/reels.js` + `reels/kit`)
+- Giờ: ngày thường `reel_time` 07:15 (giờ đi làm), T7/CN `reel_time_weekend` 09:30; dựng trước `reel_days_ahead` ngày, riêng reel tin (T6, T7) chỉ dựng khi còn ≤ 20 giờ.
+- Đề tài theo thứ: T2 review mặt vợt · T3 VĐV · T4 lối đánh · T5 review cốt · T6 bản tin giải · T7 tài năng trẻ/bóng bàn VN · CN hiểu lầm thường gặp. Không ghi giá, không kêu gọi mua.
+- Quy trình: Claude viết kịch bản (WebSearch/WebFetch, thông số đọc từ dữ liệu web) → kiểm tra kịch bản → ảnh sản phẩm từ web; ảnh VĐV chỉ từ Wikimedia Commons có giấy phép tự do, tin/hồ sơ chỉ ảnh ≤ `reel_photo_max_age` năm (tin lịch sử: ảnh gần năm sự kiện), Claude xem ảnh để chọn đúng người và cắt khung; không có ảnh đạt → cảnh chạy đồ hoạ → `reels/kit/build.js` (HyperFrames) → `hyperframes check --safe-zone reels` (chữ tràn → Claude rút gọn) → render → nhạc CC0 (`reels/kit/music`, −16 LUFS) → bài reel `slot_kind='reel'` đã duyệt → hẹn giờ trên Facebook → agent kiểm duyệt soát ngay.
+- Dự án dựng nằm ở `data/reels/`. Chạy tay: `POST /api/reels/run`, trạng thái `GET /api/reels`.
+- Kiểm duyệt reel: xem 1 khung hình mỗi cảnh + chữ từng cảnh. Lỗi trong video → Claude sửa kịch bản (`reels.fixScript`) và dựng lại, rồi soát lại 1 lần; không cứu được → bỏ reel, bộ dựng làm reel mới cho khung đó (`reels.remake`). Reel đã đăng sai video, < 48 giờ, ≤ 3 tương tác → sửa video, gỡ bản cũ, đăng lại.
+- Điều phối với reel: không bao giờ đổi reel thành ảnh; file hỏng → dựng lại từ kịch bản; báo khi khung reel còn < 4 giờ mà chưa có reel; soát reel đã đăng 3 ngày (Facebook xử lý lỗi → đăng lại; trùng bản quyền → báo).
+- Telegram: mặc định chỉ báo ngay việc cần bạn (`notify(text, true)`); việc app tự xử lý nằm trong báo cáo cuối ngày, bật `tg_alerts_all` để báo ngay tất cả.

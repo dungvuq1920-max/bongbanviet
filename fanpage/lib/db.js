@@ -135,15 +135,29 @@ const DEFAULTS = {
   // Bot Telegram báo tình hình (token lấy từ @BotFather, chỉ lưu trên máy)
   tg_token: '', tg_chat_id: '', tg_chat_name: '',
   auto_fix: '1',                  // bài không qua kiểm tra → Claude tự sửa đúng lỗi rồi kiểm tra lại (tối đa 2 lần)
+  tg_alerts_all: '0',              // báo ngay cả việc app đã tự xử lý (mặc định chỉ báo việc cần bạn)
   tg_alerts: '1',                 // báo ngay khi đăng bài, lỗi, bài bị giữ lại, tin nóng
   tg_daily_time: '21:00',         // giờ gửi báo cáo cuối ngày ('' = tắt)
   tg_offset: '', tg_last_daily: '',
   insight_notes: '',
   last_alive: '',
-  news_times: '12:00',            // khung tin trong ngày: viết ngay trong ngày từ tin vừa quét ('' = tắt)
+  news_times: '12:00,16:30,21:30',            // khung tin trong ngày: viết ngay trong ngày từ tin vừa quét ('' = tắt)
   news_check_hours: '3',          // bài tin được Claude kiểm tra lại trên web trong N giờ trước giờ đăng, rồi mới hẹn giờ/đăng
   last_news_skip: '',
   fb_native_schedule: '1',        // hẹn giờ sẵn trên Facebook: tới giờ Facebook tự đăng dù máy tắt/mất mạng
+  community_auto: '1',            // Claude tự trả lời bình luận (câu khó → báo Telegram)
+  community_scan_at: '',
+  audit_enabled: '1',             // agent kiểm duyệt: soát bài sắp đăng + đã đăng mỗi ngày
+  audit_time: '06:00',
+  reel_enabled: '1',              // mỗi ngày 1 reel thông tin (lib/reels.js, dựng bằng HyperFrames)
+  reel_time: '07:15',             // ngày thường: giờ đi làm
+  reel_time_weekend: '09:30',     // thứ Bảy, Chủ nhật
+  reel_days_ahead: '2',           // dựng sẵn trước bao nhiêu ngày
+  reel_photo_max_age: '3',        // ảnh VĐV cho tin/hồ sơ: chỉ dùng ảnh chụp trong N năm gần nhất
+  audit_fix_published: '1',       // bài đã đăng có lỗi: tự sửa chữ trên Facebook; ảnh sai + mới đăng <48h + gần như chưa tương tác → xoá và đăng lại
+  supervisor_enabled: '1',        // điều phối: tự xử lý bài lỗi/kẹt, theo dõi token, kho bài, Claude
+  audit_last_day: '',
+  audit_last_report: '',
   // Instagram (tài khoản chuyên nghiệp liên kết với Page, dùng chung Page token)
   ig_enabled: '0', ig_autopilot: '1', ig_paused: '0',
   ig_user_id: '', ig_username: '', ig_picture: '',

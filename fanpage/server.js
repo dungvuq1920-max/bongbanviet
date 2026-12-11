@@ -140,6 +140,12 @@ function igHydrate(p) {
   const src = p.post_id ? db.prepare('SELECT id, title, pillar, status FROM posts WHERE id = ?').get(p.post_id) : null;
   return { ...p, media, source: src || null, metrics: p.metrics ? JSON.parse(p.metrics) : null };
 }
+app.get('/api/audit', wrap(async (req, res) => { const a = require('./lib/auditor'); res.json({ ...a.status(), queue: a.queue(), history: a.history() }); }));
+app.post('/api/audit/run', wrap(async (req, res) => { const a = require('./lib/auditor'); if (a.status().running) return res.json({ ok: true, running: true }); a.run({ manual: true }).catch(() => {}); res.json({ ok: true, queued: a.queue().length }); }));
+app.post('/api/posts/:id/audit', wrap(async (req, res) => { res.json(await require('./lib/auditor').auditOne(Number(req.params.id))); }));
+app.get('/api/reels', wrap(async (req, res) => { res.json(require('./lib/reels').status()); }));
+app.post('/api/reels/run', wrap(async (req, res) => { res.json({ ok: true, started: await require('./lib/reels').tick({ force: true }) }); }));
+app.get('/api/comments', wrap(async (req, res) => { res.json({ comments: require('./lib/community').list(100) }); }));
 app.get('/api/ig/posts', wrap(async (req, res) => {
   const rows = db.prepare(`SELECT * FROM ig_posts WHERE status != 'rejected' OR updated_at >= datetime('now','-3 days') ORDER BY scheduled_at DESC LIMIT 200`).all();
   const upcoming = instagram.slotsAhead(7).map(at => {

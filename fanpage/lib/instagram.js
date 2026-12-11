@@ -333,7 +333,7 @@ async function createFrom(src, at, { manual } = {}) {
   const info = db.prepare(`INSERT INTO ig_posts (post_id, kind, status, caption, media, scheduled_at, writer, error) VALUES (?,?,?,?,?,?,?,?)`)
     .run(src.id, ip.kind, status, ip.caption, ip.media, at.toISOString(), ip.writer, issues.length ? 'Chưa tự duyệt: ' + issues.join('; ') : null);
   log(issues.length && auto ? 'warn' : 'info', `IG #${info.lastInsertRowid}: ${KIND[ip.kind]} từ bài page #${src.id} cho ${whenVN(at)} — ${status === 'approved' ? 'tự duyệt' + fixed : 'chờ duyệt' + (issues.length ? ': ' + issues.join('; ') : '')}`);
-  if (auto && issues.length) tg().notify(`⚠️ Instagram #${info.lastInsertRowid} (${whenVN(at)}) chưa tự duyệt: ${issues.join('; ')}`);
+  if (auto && issues.length) tg().notify(`⚠️ Instagram #${info.lastInsertRowid} (${whenVN(at)}) chưa tự duyệt: ${issues.join('; ')}`, true);
   return info.lastInsertRowid;
 }
 
@@ -385,7 +385,7 @@ async function publishOne(id) {
   } catch (e) {
     db.prepare(`UPDATE ig_posts SET status='failed', error=?, updated_at=datetime('now') WHERE id=?`).run(e.message, id);
     log('error', `Đăng Instagram #${id} thất bại: ${e.message}`);
-    tg().notify(`❌ Đăng Instagram #${id} thất bại: ${e.message}`);
+    tg().notify(`❌ Đăng Instagram #${id} thất bại: ${e.message}`, !!(e.fb && [190, 102, 200, 10].includes(e.fb.code)));
     if (e.fb && [190, 102, 200, 10].includes(e.fb.code)) { set('ig_paused', '1'); log('warn', 'Đã tạm dừng đăng Instagram vì lỗi quyền/token.'); tg().notify('⏸ Tạm dừng đăng Instagram vì lỗi quyền/token. Kiểm tra Cài đặt → Kết nối → Instagram.'); }
     throw e;
   }

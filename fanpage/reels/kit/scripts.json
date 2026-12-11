@@ -1,0 +1,266 @@
+{
+  "r1-tenergy-dignics": {
+    "title": "Tenergy 05 hay Dignics 05?",
+    "caption": "Tenergy 05 hay Dignics 05: cùng mã gai 05 của Butterfly, khác nhau ở lớp lót. Chỉ số theo công bố của Butterfly.\nBạn đang dán mặt nào? Bình luận cho chúng tôi biết nhé 👇\n\n#bongbanviet #bongban #tabletennis #butterfly #tenergy05 #dignics05",
+    "sources": [
+      "Thông số Butterfly (bongbanviet.com/mat-vot/butterfly/tenergy-05, /dignics-05)"
+    ],
+    "scenes": [
+      {
+        "type": "hook",
+        "dur": 3.2,
+        "kicker": "Review mặt vợt",
+        "title": "Tenergy 05\nhay Dignics 05?",
+        "imgs": [
+          "tenergy-05-bf-05800-01-1200.png",
+          "dignics-05-bf-06040-01-1200.png"
+        ]
+      },
+      {
+        "type": "versus",
+        "dur": 4.2,
+        "kicker": "Điểm chung",
+        "left": {
+          "img": "tenergy-05-bf-05800-01-1200.png",
+          "name": "Tenergy 05"
+        },
+        "right": {
+          "img": "dignics-05-bf-06040-01-1200.png",
+          "name": "Dignics 05"
+        },
+        "line": "Cùng Butterfly, cùng mã gai 05",
+        "sub": "Khác nhau ở lớp lót"
+      },
+      {
+        "type": "duo",
+        "dur": 4.6,
+        "kicker": "Lớp lót",
+        "rows": [
+          {
+            "name": "Tenergy 05",
+            "text": "Spring Sponge · cứng 36°"
+          },
+          {
+            "name": "Dignics 05",
+            "text": "Spring Sponge X · cứng 40°"
+          }
+        ],
+        "note": "Lót cứng hơn: bóng đi mạnh hơn, cần lực tay tốt hơn"
+      },
+      {
+        "type": "meters",
+        "dur": 6.4,
+        "kicker": "Chỉ số Butterfly",
+        "names": [
+          "Tenergy 05",
+          "Dignics 05"
+        ],
+        "rows": [
+          [
+            "Tốc độ",
+            83,
+            86
+          ],
+          [
+            "Độ xoáy",
+            76,
+            85
+          ],
+          [
+            "Vòng cung",
+            79,
+            88
+          ]
+        ],
+        "max": 100
+      },
+      {
+        "type": "duo",
+        "dur": 5.2,
+        "kicker": "Hợp với ai?",
+        "rows": [
+          {
+            "name": "Tenergy 05",
+            "text": "Lấy giật xoáy làm nền tảng, từ phong trào khá trở lên"
+          },
+          {
+            "name": "Dignics 05",
+            "text": "Trình độ cao, giật xoáy mạnh, cốt ALC/ZLC"
+          }
+        ]
+      },
+      {
+        "type": "outro",
+        "dur": 3.4,
+        "question": "Bạn đang dán mặt nào?"
+      }
+    ]
+  },
+  "r2-harimoto": {
+    "title": "Harimoto và cây cốt mang tên anh",
+    "caption": "Harimoto Tomokazu: đương kim vô địch WTT Finals, nổi tiếng với lối đánh tấn công sát bàn. Butterfly có cả dòng cốt Innerforce mang tên anh.\nBạn muốn xem \"vũ khí\" của VĐV nào tiếp theo?\n\nẢnh: Olympic Paris 2024, Daieuxetdailleurs (CC BY 4.0), Wikimedia Commons.\n#bongbanviet #bongban #harimoto #butterfly #tabletennis",
+    "sources": [
+      "Wikipedia: Tomokazu Harimoto",
+      "WTT: WTT Finals Hong Kong 2025 champion",
+      "Thông số Butterfly (bongbanviet.com)"
+    ],
+    "scenes": [
+      {
+        "type": "portrait",
+        "dur": 3.4,
+        "img": "harimoto-paris24.jpg",
+        "kicker": "VĐV & vũ khí",
+        "title": "Harimoto\nTomokazu",
+        "sub": "Đương kim vô địch WTT Finals",
+        "credit": "Olympic Paris 2024 · Daieuxetdailleurs, CC BY 4.0"
+      },
+      {
+        "type": "facts",
+        "dur": 5.2,
+        "img": "harimoto-tomokazu-innerforce-alc-bf-36991-01-1200.png",
+        "kicker": "Hồ sơ",
+        "rows": [
+          [
+            "Quốc tịch",
+            "Nhật Bản"
+          ],
+          [
+            "Năm sinh",
+            "2003"
+          ],
+          [
+            "Lối đánh",
+            "Tấn công sát bàn"
+          ],
+          [
+            "Thế mạnh",
+            "Trái tay rất nhanh"
+          ]
+        ],
+        "contain": true
+      },
+      {
+        "type": "versus",
+        "dur": 4.4,
+        "kicker": "Cốt mang tên anh",
+        "left": {
+          "img": "harimoto-tomokazu-innerforce-alc-bf-36991-01-1200.png",
+          "name": "Innerforce ALC"
+        },
+        "right": {
+          "img": "harimoto-tomokazu-innerforce-super-zlc-bf-37021-01-1200.png",
+          "name": "Innerforce Super ZLC"
+        },
+        "line": "4 phiên bản của Butterfly",
+        "sub": "ALC · Super ALC · ZLC · Super ZLC"
+      },
+      {
+        "type": "facts",
+        "dur": 5.4,
+        "img": "harimoto-tomokazu-innerforce-alc-bf-36991-02-1200.png",
+        "contain": true,
+        "kicker": "Bản ALC có gì?",
+        "rows": [
+          [
+            "Cấu tạo",
+            "5 gỗ + 2 Arylate-Carbon"
+          ],
+          [
+            "Sợi",
+            "Nằm sát lõi"
+          ],
+          [
+            "Độ nảy",
+            "10.7"
+          ],
+          [
+            "Mặt vợt",
+            "158 × 152 mm"
+          ]
+        ]
+      },
+      {
+        "type": "duo",
+        "dur": 4.4,
+        "kicker": "Hợp với ai?",
+        "rows": [
+          {
+            "name": "Chuyển cốt",
+            "text": "Từ cốt gỗ lên cốt sợi lần đầu"
+          },
+          {
+            "name": "Lối đánh",
+            "text": "Tấn công sát bàn, cần cảm giác rõ"
+          }
+        ]
+      },
+      {
+        "type": "outro",
+        "dur": 3.4,
+        "question": "Muốn xem vũ khí của VĐV nào tiếp?"
+      }
+    ]
+  },
+  "r3-wtt-finals": {
+    "title": "Đương kim vô địch cứu 5 match point",
+    "caption": "WTT Finals Hong Kong 2026: đương kim vô địch Harimoto Tomokazu cứu 5 match point, ngược dòng thắng Lin Yun-Ju 4-3 ngay trận mở màn.\nTheo bạn, ai sẽ vô địch đơn nam năm nay?\n\nNguồn: worldtabletennis.com · Ảnh: Olympic Paris 2024, Daieuxetdailleurs (CC BY 4.0), Wikimedia Commons.\n#bongbanviet #bongban #wttfinals #harimoto #tabletennis",
+    "sources": [
+      "https://www.worldtabletennis.com/news (WTT Finals Hong Kong 2026, 9/12)"
+    ],
+    "scenes": [
+      {
+        "type": "portrait",
+        "dur": 3.4,
+        "img": "harimoto-paris24.jpg",
+        "kicker": "Bản tin WTT Finals 2026",
+        "title": "Cứu 5\nmatch point",
+        "sub": "Đương kim vô địch suýt bị loại",
+        "credit": "Olympic Paris 2024 · Daieuxetdailleurs, CC BY 4.0"
+      },
+      {
+        "type": "duo",
+        "dur": 4.4,
+        "kicker": "WTT Finals Hong Kong",
+        "rows": [
+          {
+            "name": "Thời gian",
+            "text": "9–13/12/2026"
+          },
+          {
+            "name": "Địa điểm",
+            "text": "Kai Tak Arena"
+          },
+          {
+            "name": "Đơn nam",
+            "text": "16 tay vợt mạnh nhất mùa"
+          }
+        ]
+      },
+      {
+        "type": "score",
+        "dur": 5.6,
+        "kicker": "Vòng 16 · đơn nam",
+        "a": "Harimoto",
+        "aFlag": "Nhật Bản",
+        "b": "Lin Yun-Ju",
+        "bFlag": "Đài Bắc Trung Hoa",
+        "sa": 4,
+        "sb": 3,
+        "note": "Thắng ván 7 quyết định"
+      },
+      {
+        "type": "big",
+        "dur": 4.4,
+        "kicker": "Khoảnh khắc",
+        "num": "5",
+        "line": "match point bị cứu",
+        "sub": "Lin Yun-Ju chỉ cách chiến thắng 1 điểm, 5 lần"
+      },
+      {
+        "type": "outro",
+        "dur": 3.4,
+        "question": "Ai sẽ vô địch đơn nam?"
+      }
+    ]
+  }
+}

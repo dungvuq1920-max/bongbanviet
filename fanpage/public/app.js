@@ -21,7 +21,7 @@
   const STATUS = { draft: 'Chờ duyệt', approved: 'Đã duyệt', publishing: 'Đang đăng', published: 'Đã đăng', failed: 'Lỗi', rejected: 'Đã bỏ' };
   const TOPIC = { review: 'Sản phẩm', 'kien-thuc': 'Kiến thức', 'cong-dong': 'Cộng đồng/khách', 'cua-hang': 'Cửa hàng', 'khuyen-mai': 'Khuyến mãi', '': 'Chưa phân loại' };
   const MODELS = [['claude-opus-5-5', 'Claude Opus 5.5 — viết hay nhất'], ['claude-sonnet-5-5', 'Claude Sonnet 5.5 — cân bằng'], ['claude-haiku-5-5', 'Claude Haiku 5.5 — nhanh, rẻ']];
-  const PERMS = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'read_insights', 'pages_read_user_content', 'pages_manage_metadata', 'instagram_basic', 'instagram_content_publish', 'instagram_manage_insights'];
+  const PERMS = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'read_insights', 'pages_read_user_content', 'pages_manage_metadata', 'pages_manage_engagement', 'instagram_basic', 'instagram_content_publish', 'instagram_manage_insights'];
   const EDITABLE = ['draft', 'approved', 'failed'];
 
   // ---------- Tiện ích ----------
@@ -250,7 +250,7 @@
       publishing: '<span class="muted small">Đang tải lên Facebook…</span>',
     }[p.status] || '';
     return `<article class="post" data-id="${p.id}">
-      <div class="post__meta">${o.select && EDITABLE.includes(p.status) ? `<label class="post__sel" title="Chọn"><input type="checkbox" data-sel="${p.id}"></label>` : ''}<span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="pl" data-p="${p.pillar}">${PILLAR[p.pillar]}</span><span class="chip">${FORMAT[p.format] || p.format}</span>${p.writer === 'mau' ? '<span class="chip chip--draft" title="Viết theo mẫu vì chưa kết nối Claude">mẫu</span>' : ''}${creativeChip(p)}${p.idea ? `<span class="chip chip--ai" title="${esc(p.idea.title)}">${ic('bulb', 'ic--sm')}nghiên cứu</span>` : ''}${p.sched_hash ? `<span class="chip chip--published" title="Đã đặt lịch trên Facebook — tới giờ Facebook tự đăng">${ic('fb', 'ic--sm')}đã hẹn trên FB</span>` : ''}${p.slot_kind === 'news' ? '<span class="chip">tin trưa</span>' : ''}${p.pillar === 'tin-tuc' && p.status === 'approved' && !p.sched_hash ? `<span class="chip" title="${esc(p.news_check || 'Claude sẽ kiểm tra lại nguồn trước giờ đăng rồi mới hẹn giờ')}">${p.news_checked_at ? 'đã kiểm tra lại tin' : 'chờ kiểm tra tin'}</span>` : ''}<time>${ic('clock', 'ic--sm')}${fmtDT(p.published_at || p.scheduled_at)}</time></div>
+      <div class="post__meta">${o.select && EDITABLE.includes(p.status) ? `<label class="post__sel" title="Chọn"><input type="checkbox" data-sel="${p.id}"></label>` : ''}<span class="chip chip--${p.status}">${STATUS[p.status]}</span><span class="pl" data-p="${p.pillar}">${PILLAR[p.pillar]}</span><span class="chip">${FORMAT[p.format] || p.format}</span>${p.writer === 'mau' ? '<span class="chip chip--draft" title="Viết theo mẫu vì chưa kết nối Claude">mẫu</span>' : ''}${creativeChip(p)}${p.idea ? `<span class="chip chip--ai" title="${esc(p.idea.title)}">${ic('bulb', 'ic--sm')}nghiên cứu</span>` : ''}${p.sched_hash ? `<span class="chip chip--published" title="Đã đặt lịch trên Facebook — tới giờ Facebook tự đăng">${ic('fb', 'ic--sm')}đã hẹn trên FB</span>` : ''}${p.slot_kind === 'news' ? '<span class="chip">tin trong ngày</span>' : ''}${p.audit_verdict ? `<span class="chip ${p.audit_verdict === 'ok' ? 'chip--published' : 'chip--draft'}" title="${esc(p.audit_note || '')}">${p.audit_verdict === 'ok' ? 'đã kiểm duyệt' : p.audit_verdict === 'major' ? 'kiểm duyệt: lỗi nặng' : 'kiểm duyệt: lỗi nhỏ'}</span>` : ''}${p.pillar === 'tin-tuc' && p.status === 'approved' && !p.sched_hash ? `<span class="chip" title="${esc(p.news_check || 'Claude sẽ kiểm tra lại nguồn trước giờ đăng rồi mới hẹn giờ')}">${p.news_checked_at ? 'đã kiểm tra lại tin' : 'chờ kiểm tra tin'}</span>` : ''}<time>${ic('clock', 'ic--sm')}${fmtDT(p.published_at || p.scheduled_at)}</time></div>
       ${p.subject ? `<div class="post__about">Về: <b>${esc(p.subject.name)}</b>${p.subject.price ? ' · ' + esc(p.subject.price) : ''}</div>` : ''}
       ${p.error ? `<div class="post__err">${ic('alert')}<span>${esc(p.error)}</span>${p.status === 'draft' && /^Chưa tự duyệt/.test(p.error) ? `<button class="btn btn--sm" data-a="autofix" title="Claude sửa đúng các lỗi này, kiểm tra lại, đạt thì tự duyệt" style="margin-left:auto;flex:none">${ic('sparkle')}Claude tự sửa</button>` : ''}</div>` : ''}
       <div class="post__body" data-open="${p.id}" title="Bấm để mở">${fbPreview(p)}</div>
@@ -1054,10 +1054,11 @@
     }
     el.innerHTML = `<div class="card__head"><h2>Bot Telegram</h2><span class="chip chip--approved">${ic('check')}Đã liên kết</span></div>
       <p class="small" style="margin:-4px 0 12px">Gửi tới <b>${esc(s.tg_chat_name)}</b>. Lệnh trong Telegram: /homnay /lich /cho /tamdung /chay</p>
-      <label class="check" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="tgAlerts" ${s.tg_alerts === '1' ? 'checked' : ''}> Báo ngay khi đăng bài, lỗi, bài bị giữ lại, có tin nóng</label>
+      <label class="check" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="tgAlerts" ${s.tg_alerts === '1' ? 'checked' : ''}> Báo ngay khi có việc cần bạn (lỗi app không tự sửa được, bình luận cần trả lời, bài cần duyệt tay)</label>
+      <label class="check" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="tgAlertsAll" ${s.tg_alerts_all === '1' ? 'checked' : ''}> Báo ngay cả việc app đã tự xử lý (đăng bài, sửa bài, dựng reel) — mặc định chỉ có trong báo cáo cuối ngày</label>
       <label class="field"><span>Báo cáo cuối ngày lúc</span><input class="inp" id="tgDaily" type="time" value="${esc(s.tg_daily_time)}" style="max-width:160px"></label>
       <div class="inline" style="margin-top:12px"><button class="btn btn--sm btn--primary" id="tgSave2">Lưu</button><button class="btn btn--sm" id="tgTest">${ic('zap')}Gửi thử báo cáo</button><span class="sp" style="flex:1"></span><button class="btn btn--sm btn--danger-ghost" id="tgOff">Huỷ liên kết</button></div>`;
-    $('#tgSave2').onclick = e => busy(e.currentTarget, async () => { await save({ tg_alerts: $('#tgAlerts').checked ? '1' : '0', tg_daily_time: $('#tgDaily').value }); toast('Đã lưu cài đặt Telegram'); }).catch(() => {});
+    $('#tgSave2').onclick = e => busy(e.currentTarget, async () => { await save({ tg_alerts: $('#tgAlerts').checked ? '1' : '0', tg_alerts_all: $('#tgAlertsAll').checked ? '1' : '0', tg_daily_time: $('#tgDaily').value }); toast('Đã lưu cài đặt Telegram'); }).catch(() => {});
     $('#tgTest').onclick = e => busy(e.currentTarget, async () => { await api('/telegram/test', { method: 'POST' }); toast('Đã gửi báo cáo vào Telegram'); }).catch(() => {});
     $('#tgOff').onclick = async () => {
       if (!(await confirmDlg('Huỷ liên kết Telegram?', 'Bot sẽ ngừng gửi báo cáo. Token vẫn được giữ, có thể liên kết lại.', 'Huỷ liên kết', true))) return;
@@ -1214,6 +1215,11 @@
         ${optRow('auto_approve', 'Tự duyệt bài', 'Bài viết xong được đăng luôn, không cần bạn xem trước. Chỉ bật khi đã hài lòng với chất lượng vài tuần.', s.auto_approve === '1')}
         ${optRow('link_in_comment', 'Đặt link website ở bình luận đầu', 'Thường ít bị giảm tiếp cận hơn link nằm trong bài.', s.link_in_comment === '1')}
         ${optRow('fb_native_schedule', 'Hẹn giờ sẵn trên Facebook', 'Bài đã duyệt được đặt lịch luôn trên page: tới giờ Facebook tự đăng dù máy tắt hay mất mạng. Sửa/dời/bỏ bài trong app thì lịch trên Facebook tự cập nhật. (Bình luận link được thêm khi app chạy.)', s.fb_native_schedule === '1')}
+        ${optRow('reel_enabled', 'Mỗi ngày 1 reel thông tin', 'Claude chọn đề tài theo thứ (review mặt/cốt, VĐV, lối đánh, bản tin, tài năng trẻ, hiểu lầm thường gặp), kiểm chứng nguồn, dựng video bằng HyperFrames, ghép nhạc CC0 và hẹn đăng. Ảnh VĐV: chỉ ảnh có giấy phép tự do, tin/hồ sơ dùng ảnh mới; không có ảnh phù hợp thì dùng đồ hoạ.', s.reel_enabled === '1')}
+        ${optRow('audit_enabled', 'Agent kiểm duyệt mỗi ngày (06:00)', 'Claude soát lại bài sắp đăng 3 ngày tới và bài đã đăng 7 ngày qua: dữ kiện so với nguồn, ảnh có khớp bài, giá so với web, bài trùng. Bài chưa đăng sai thì tự sửa hoặc gỡ khỏi lịch; bài đã đăng chỉ báo Telegram.', s.audit_enabled === '1')}
+        ${optRow('audit_fix_published', 'Kiểm duyệt được sửa cả bài đã đăng', 'Lỗi chữ: sửa thẳng trên Facebook, giữ nguyên tương tác. Ảnh/nội dung sai nặng, bài mới đăng dưới 48 giờ và gần như chưa có tương tác: xoá và đăng lại bản đúng. Các trường hợp khác chỉ báo Telegram.', s.audit_fix_published === '1')}
+        ${optRow('supervisor_enabled', 'Điều phối tự xử lý lỗi', 'Mỗi 15 phút: bài lỗi/kẹt được thiết kế lại ảnh hoặc dời lịch (tối đa 3 lần), báo khi kho bài sắp cạn, Claude lỗi, token sắp hết quyền.', s.supervisor_enabled === '1')}
+        ${optRow('community_auto', 'Claude tự trả lời bình luận', 'Trả lời câu hỏi về hàng, giá, địa chỉ… chỉ từ dữ liệu trên web, kèm link sản phẩm. Khiếu nại, đơn hàng, câu không chắc → báo Telegram để bạn tự trả lời.', s.community_auto === '1')}
       </div>
       <div class="card"><div class="card__head"><h2>Lịch đăng</h2><span class="chip" id="perWeek"></span></div>
         <div class="fields">
@@ -1227,6 +1233,8 @@
           </div>
           <div class="row">
             <label class="field"><span>Khung tin trong ngày</span><input class="inp" name="news_times" value="${esc(s.news_times)}" placeholder="12:00"><small>Viết ngay trong ngày từ tin vừa quét; không có tin mới thì để trống. Bỏ trống ô = tắt.</small></label>
+            <label class="field"><span>Giờ đăng reel (ngày thường)</span><input class="inp" name="reel_time" value="${esc(s.reel_time || '07:15')}"><small>Giờ đi làm: người xem lướt Reels trên đường tới công sở</small></label>
+            <label class="field"><span>Giờ đăng reel (T7, CN)</span><input class="inp" name="reel_time_weekend" value="${esc(s.reel_time_weekend || '09:30')}"></label>
             <label class="field"><span>Kiểm tra lại tin trước</span><select class="inp" name="news_check_hours">${[1, 2, 3, 4, 6].map(n => `<option value="${n}" ${String(n) === String(s.news_check_hours) ? 'selected' : ''}>${n} giờ</option>`).join('')}</select><small>Bài tin tức được Claude đối chiếu lại nguồn rồi mới hẹn giờ/đăng</small></label>
           </div>
         </div></div></form>`;
@@ -1247,8 +1255,15 @@
       const fd = new FormData(form);
       return {
         post_times: tList.join(', '), post_days: fd.getAll('day').join(','),
+        reel_enabled: form.elements.reel_enabled.checked ? '1' : '0',
+        reel_time: /^\d{1,2}:\d{2}$/.test(String(fd.get('reel_time') || '')) ? fd.get('reel_time') : '07:15',
+        reel_time_weekend: /^\d{1,2}:\d{2}$/.test(String(fd.get('reel_time_weekend') || '')) ? fd.get('reel_time_weekend') : '09:30',
         news_times: String(fd.get('news_times') || '').split(',').map(x => x.trim()).filter(x => /^\d{1,2}:\d{2}$/.test(x)).join(','), news_check_hours: fd.get('news_check_hours'),
         fb_native_schedule: form.elements.fb_native_schedule.checked ? '1' : '0',
+        community_auto: form.elements.community_auto.checked ? '1' : '0',
+        audit_enabled: form.elements.audit_enabled.checked ? '1' : '0',
+        audit_fix_published: form.elements.audit_fix_published.checked ? '1' : '0',
+        supervisor_enabled: form.elements.supervisor_enabled.checked ? '1' : '0',
         lead_days: fd.get('lead_days'), max_per_day: fd.get('max_per_day'), reels_per_week: fd.get('reels_per_week'), motion_reels_per_week: fd.get('motion_reels_per_week'),
         auto_fix: form.elements.auto_fix.checked ? '1' : '0',
         auto_creative: form.elements.auto_creative.checked ? '1' : '0', auto_research: form.elements.auto_research.checked ? '1' : '0', auto_optimize: form.elements.auto_optimize.checked ? '1' : '0',

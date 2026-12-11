@@ -26,3 +26,9 @@ fanpage/data/
 
 # Bản lưu trước khi đổi giá / thông số (sinh ra lúc chạy)
 scripts/pricing/*-backup-*.json
+
+# Reel: chỉ giữ bộ dựng (kit), bỏ dự án sinh ra và video
+fanpage/reels/*
+!fanpage/reels/kit/
+fanpage/reels/kit/fonts/
+fanpage/reels/kit/img/

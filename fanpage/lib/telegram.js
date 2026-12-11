@@ -40,8 +40,11 @@ async function send(text, chatId = get('tg_chat_id')) {
 }
 
 // Báo ngay (không chặn luồng chính, lỗi chỉ ghi nhật ký). Nội dung thô → tự escape HTML.
-function notify(text) {
+// need = cần người dùng quyết định / app không tự xử lý được → luôn báo ngay.
+// Việc app đã tự xử lý chỉ báo ngay khi bật tg_alerts_all; còn lại gom vào báo cáo cuối ngày.
+function notify(text, need = false) {
   if (!linked() || get('tg_alerts') !== '1') return;
+  if (!need && get('tg_alerts_all') !== '1') return;
   send(esc(text)).catch(e => log('warn', 'Telegram: không gửi được thông báo (' + e.message + ')'));
 }
 
@@ -121,6 +124,10 @@ function todayReport() {
     for (const p of failed) L.push(`• ❌ #${p.id} đăng lỗi: ${esc(String(p.error || '').slice(0, 160))}`);
     for (const p of held) L.push(`• ✋ #${p.id} ${vnDM(p.scheduled_at)} ${vnHM(p.scheduled_at)} chờ duyệt${p.error ? ': ' + esc(String(p.error).replace(/^Chưa tự duyệt: /, '').slice(0, 140)) : ''}`);
   }
+  // Việc app đã tự xử lý trong 24 giờ (không báo ngay để đỡ làm phiền)
+  const auto = db.prepare(`SELECT msg FROM log WHERE at > datetime('now','-1 day') AND (msg LIKE 'Điều phối: %' OR msg LIKE 'Kiểm duyệt bài #%(%' OR msg LIKE 'Reel #%' OR msg LIKE 'Đã dựng reel%' OR msg LIKE 'Claude đã tự sửa%') ORDER BY at`).all()
+    .map(r => r.msg).filter(m => !/: ok\b|noted/.test(m));
+  if (auto.length) { L.push('', `<b>App đã tự xử lý (${auto.length})</b>`); for (const m of auto.slice(-8)) L.push('• ' + esc(m.slice(0, 170))); }
   L.push('', `Đã chuẩn bị ${week} bài sắp đăng · ${ideas} ý tưởng chưa dùng`);
   return L.join('\n');
 }

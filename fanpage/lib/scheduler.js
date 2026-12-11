@@ -39,7 +39,7 @@ function postAtSlot(at) {
 function countOnDay(at) {
   const s = new Date(at.getFullYear(), at.getMonth(), at.getDate()).toISOString();
   const e = new Date(at.getFullYear(), at.getMonth(), at.getDate() + 1).toISOString();
-  return db.prepare(`SELECT COUNT(*) n FROM posts WHERE status NOT IN ('rejected','failed') AND COALESCE(slot_kind,'') != 'news' AND scheduled_at >= ? AND scheduled_at < ?`).get(s, e).n;
+  return db.prepare(`SELECT COUNT(*) n FROM posts WHERE status NOT IN ('rejected','failed') AND COALESCE(slot_kind,'') NOT IN ('news','reel') AND scheduled_at >= ? AND scheduled_at < ?`).get(s, e).n;
 }
 function nextFreeSlot(skip) {
   const skipT = skip ? skip.getTime() : 0;
@@ -132,7 +132,7 @@ async function fixPost(id, { manual } = {}) {
   const msg = ok ? (issues.length ? `🛠 Claude đã tự sửa bài #${id} (${issues.join('; ')})` : `✔️ Bài #${id} đã qua kiểm tra`) + (status === 'approved' ? ` — đã duyệt, đăng lúc ${whenVN(p.scheduled_at)}` : '')
     : `⚠️ Bài #${id} (${whenVN(p.scheduled_at)}) Claude chưa sửa được: ${r.issues.join('; ')}. Mở app → Hàng chờ để xem.`;
   log(ok ? 'info' : 'warn', msg.replace(/^\S+\s/, ''));
-  tg().notify(msg);
+  tg().notify(msg, !ok);
   return { ok, status, issues: r.issues, fixed: r.fixed };
 }
 
@@ -228,9 +228,10 @@ async function syncNative() {
   // Bài tin tức chỉ hẹn giờ sau khi đã kiểm tra lại gần giờ đăng (bàn tin)
   const rows = db.prepare(`SELECT * FROM posts WHERE status='approved' AND sched_hash IS NULL AND (pillar != 'tin-tuc' OR news_checked_at IS NOT NULL) AND scheduled_at BETWEEN ? AND ? ORDER BY scheduled_at LIMIT 3`)
     .all(new Date(now + 20 * 60e3).toISOString(), new Date(now + 28 * 864e5).toISOString());
-  for (const p of rows) {
+  for (let p of rows) {
     if ((schedRetry.get(p.id) || 0) > now) continue;
     try {
+      p = await require('./linkcheck').ensure(p); // ảnh xem trước của link nguồn phải đúng chủ đề
       const at = new Date(p.scheduled_at);
       const r = await fb.publish(p, { sched: Math.floor(at.getTime() / 1000) });
       // Ảnh hẹn giờ chỉ trả id ảnh → tìm id bài trong danh sách hẹn giờ của page (để kiểm tra/huỷ chính xác)
@@ -258,6 +259,7 @@ async function publishPost(id) {
   if (p.status === 'published') throw new Error('Bài này đã đăng');
   // Đăng ngay một bài đang hẹn giờ trên Facebook → huỷ lịch hẹn trước để không bị đăng 2 lần
   if (p.sched_hash) { await cancelSched(p, 'đăng ngay'); p = db.prepare('SELECT * FROM posts WHERE id = ?').get(id); }
+  try { p = await require('./linkcheck').ensure(p); } catch (e) { log('warn', `Bài #${id}: không kiểm tra được link nguồn (${e.message})`); }
   db.prepare(`UPDATE posts SET status='publishing', error=NULL, updated_at=datetime('now') WHERE id=?`).run(id);
   try {
     const r = await fb.publish(p);
@@ -272,7 +274,7 @@ async function publishPost(id) {
     db.prepare(`UPDATE posts SET status='failed', error=?, updated_at=datetime('now') WHERE id=?`).run(e.message, id);
     log('error', `Đăng bài #${id} thất bại: ${e.message}`);
     // Token hết hạn/thu hồi → tạm dừng để không lỗi liên tục
-    tg().notify(`❌ Đăng bài #${id} thất bại: ${e.message}`);
+    tg().notify(`❌ Đăng bài #${id} thất bại: ${e.message}${e.fb && [190, 102, 200, 10].includes(e.fb.code) ? '\nĐã tạm dừng tự đăng vì lỗi quyền/token — cần làm mới token.' : ''}`, !!(e.fb && [190, 102, 200, 10].includes(e.fb.code)));
     if (e.fb && [190, 102, 200, 10].includes(e.fb.code)) { require('./db').set('paused', '1'); log('warn', 'Đã tạm dừng tự đăng vì lỗi quyền/token. Kiểm tra lại Cài đặt Facebook.'); tg().notify('⏸ Đã tạm dừng tự đăng vì lỗi quyền/token Facebook. Kiểm tra Cài đặt → Kết nối.'); }
     throw e;
   }
@@ -321,6 +323,10 @@ async function tick() {
     }
     // 2b. Bàn tin: kiểm tra lại bài tin sắp đăng, viết bài cho khung tin trưa
     const newsBusy = nd().tick();
+    require('./community').tick().catch(e => log('warn', 'Bình luận: ' + e.message));
+    require('./auditor').tick();
+    if (!newsBusy) require('./reels').tick().catch(e => log('warn', 'Reel: ' + e.message));
+    require('./supervisor').tick().catch(e => log('warn', 'Điều phối: ' + e.message));
     // 3·. Bài bị giữ lại (sắp tới, chưa tự sửa quá 2 lần) → Claude tự sửa, mỗi lượt 1 bài
     let fixedOne = !!newsBusy;
     if (!fixedOne && get('auto_fix') === '1' && get('autopilot') === '1' && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
