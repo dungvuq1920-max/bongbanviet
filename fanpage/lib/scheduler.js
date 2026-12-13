@@ -329,19 +329,19 @@ async function tick() {
     require('./supervisor').tick().catch(e => log('warn', 'Điều phối: ' + e.message));
     // 3·. Bài bị giữ lại (sắp tới, chưa tự sửa quá 2 lần) → Claude tự sửa, mỗi lượt 1 bài
     let fixedOne = !!newsBusy;
-    if (!fixedOne && get('auto_fix') === '1' && get('autopilot') === '1' && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
+    if (!fixedOne && get('auto_fix') === '1' && get('autopilot') === '1' && writer.engine() !== 'template' && Date.now() > genPauseUntil && !writer.quotaUntil()) {
       const held = db.prepare(`SELECT id FROM posts WHERE status = 'draft' AND error LIKE 'Chưa tự duyệt:%' AND COALESCE(fix_tries, 0) < 2 AND scheduled_at > ? ORDER BY scheduled_at LIMIT 1`).get(new Date(Date.now() + 15 * 60e3).toISOString());
       if (held) { fixedOne = true; await fixPost(held.id).catch(e => log('warn', `Tự sửa bài #${held.id}: ${e.message}`)); }
     }
     // 3a. Tin nóng mới nghiên cứu → chèn vào khung gần nhất (bài đang ở đó dời sang khung trống kế tiếp)
     let inserted = fixedOne;
-    if (!fixedOne && (get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
+    if (!fixedOne && (get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil && !writer.quotaUntil()) {
       inserted = await insertBreaking().catch(e => { genPauseUntil = Date.now() + 30 * 60e3; log('warn', 'Chèn tin nóng: ' + e.message); return false; });
     }
     // 3. Chuẩn bị bài cho các khung sắp tới (mỗi lượt tối đa 1 bài để tiết kiệm)
     // Chỉ tự viết khi có Claude (Claude Code trên máy hoặc API key) — bài theo mẫu chỉ dùng khi bạn bấm tay "Viết bài mới"
     let worked = !!inserted;
-    if (!inserted && (get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil) {
+    if (!inserted && (get('auto_generate') === '1' || get('autopilot') === '1') && writer.engine() !== 'template' && Date.now() > genPauseUntil && !writer.quotaUntil()) {
       const lead = Math.min(14, Math.max(1, Number(get('lead_days')) || 3));
       for (const at of slotsAhead(lead)) {
         if (postAtSlot(at) || countOnDay(at) >= (Number(get('max_per_day')) || 2)) continue;

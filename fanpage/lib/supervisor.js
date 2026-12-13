@@ -86,12 +86,35 @@ async function checkPublishedReels() {
 }
 
 let running = false;
+async function resumeAfterQuota() {
+  set('claude_quota_resume', '0');
+  const done = [];
+  // reel: khung sắp tới từng lỗi (do hết credit) được dựng lại
+  for (const r of db.prepare(`SELECT key FROM settings WHERE key LIKE 'reel_fail_%' AND value!='0'`).all()) {
+    const at = new Date(r.key.slice(10) + ':00:00Z');
+    if (at > new Date()) set(r.key, '0');
+  }
+  set('reel_last_try', '0');
+  try { if (await require('./reels').tick({ force: true })) done.push('dựng reel còn thiếu'); } catch (e) { log('warn', 'Điều phối: dựng reel bù lỗi ' + e.message); }
+  // kiểm duyệt: soát lại các bài chưa soát được
+  try {
+    const au = require('./auditor');
+    if (get('audit_enabled') === '1' && au.queue().length) { au.run().catch(e => log('warn', 'Kiểm duyệt bù: ' + e.message)); done.push('kiểm duyệt bài còn thiếu'); }
+  } catch (e) { log('warn', 'Điều phối: kiểm duyệt bù lỗi ' + e.message); }
+  // viết bài: bỏ thời gian chờ thử lại
+  done.push('viết bài cho khung trống');
+  log('info', 'Điều phối: Claude có credit trở lại — chạy bù: ' + done.join(', '));
+  tg().notify('✅ Claude đã có credit trở lại. App tự chạy bù: ' + done.join(', ') + '.', true);
+}
+
 async function tick() {
   if (running || get('supervisor_enabled') !== '1') return;
   const last = Number(get('sup_last') || 0);
   if (Date.now() - last < 15 * 60e3) return;
   running = true; set('sup_last', String(Date.now()));
   try {
+    // 0. Có credit Claude trở lại → chạy bù các việc đã dừng vì hết credit
+    if (get('claude_quota_resume') === '1' && !writer.quotaUntil()) await resumeAfterQuota();
     // 1. Bài kẹt "đang đăng" quá 15 phút
     for (const p of db.prepare(`SELECT * FROM posts WHERE status='publishing' AND updated_at < datetime('now','-15 minutes')`).all()) {
       const st = p.fb_post_id || p.fb_id ? 'published' : 'approved';
@@ -107,7 +130,7 @@ async function tick() {
     const slots = sched().slotsAhead(2).filter(d => d > new Date() && d < new Date(Date.now() + 48 * 3600e3)).length;
     if (slots && soon < Math.ceil(slots / 2)) alertOnce('stock', `48 giờ tới chỉ có ${soon}/${slots} khung đã có bài duyệt. ${get('auto_generate') === '1' ? 'App đang tự viết thêm; nếu vẫn thiếu, kiểm tra Claude hoặc kho media.' : 'Tự viết bài đang tắt.'}`);
     // 4. Claude không chạy được (lỗi lặp lại trong 3 giờ)
-    const cerr = db.prepare(`SELECT COUNT(*) n FROM log WHERE level!='info' AND at > datetime('now','-3 hours') AND (msg LIKE '%Claude Code%' OR msg LIKE '%quá thời gian%')`).get().n;
+    const cerr = db.prepare(`SELECT COUNT(*) n FROM log WHERE level!='info' AND at > datetime('now','-3 hours') AND (msg LIKE '%Claude Code%' OR msg LIKE '%quá thời gian%') AND msg NOT LIKE '%limit%' AND msg NOT LIKE '%credit%'`).get().n;
     if (cerr >= 3) alertOnce('claude', `Claude lỗi ${cerr} lần trong 3 giờ qua (viết bài, kiểm tra tin, trả lời bình luận đều cần Claude). Mở Claude Code trên máy kiểm tra đăng nhập.`);
     // 5. App bị tạm dừng
     if (get('paused') === '1' && get('page_token')) alertOnce('paused', 'Tự đăng Facebook đang TẠM DỪNG. Bài hẹn sẵn trên Facebook vẫn đăng, nhưng app không hẹn thêm bài mới.');

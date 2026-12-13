@@ -1,5 +1,5 @@
 // Lên kế hoạch bài (chọn chủ đề theo tỷ lệ) và viết nội dung bằng Claude — chỉ dựa trên dữ liệu thật của cửa hàng
-const { db, get, log } = require('./db');
+const { db, get, set, log } = require('./db');
 const catalog = require('./catalog');
 const topics = require('./topics');
 const images = () => require('./images'); // nạp muộn (images → catalog → db)
@@ -459,8 +459,41 @@ function mainModel(usage, want) {
   return best.replace(/\[.*\]$/, '');
 }
 
+// ---------- Cổng credit: hết hạn mức Claude → chờ tới giờ reset, không gọi vô ích, điều phối tự chạy bù ----------
+const QUOTA_RE = /hit your (?:\w+ )?limit|usage limit|limit reached|out of (?:extra )?usage|credit balance is too low|rate.?limit/i;
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+// "resets 3pm (Asia/Ho_Chi_Minh)", "resets Dec 15, 10:30am", "resets 15:00" → thời điểm (giờ máy = giờ VN)
+function parseReset(msg, now = new Date()) {
+  const m = String(msg).match(/resets?\s+(?:at\s+)?(?:([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s*(?:at\s+)?)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
+  if (!m) return null;
+  let h = Number(m[3]) % 24; const mi = Number(m[4] || 0), ap = (m[5] || '').toLowerCase();
+  if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0;
+  const d = new Date(now); d.setSeconds(0, 0); d.setHours(h, mi);
+  if (m[1] && MONTHS[m[1].toLowerCase()] !== undefined) { d.setMonth(MONTHS[m[1].toLowerCase()], Number(m[2])); if (d < now - 864e5) d.setFullYear(d.getFullYear() + 1); }
+  else if (d <= now) d.setDate(d.getDate() + 1);
+  return d;
+}
+function quotaUntil() { const t = Number(get('claude_blocked_until') || 0); return t > Date.now() ? t : 0; }
+const quotaErr = (msg) => Object.assign(new Error(msg), { quota: true });
+const isQuota = (e) => !!(e && (e.quota || QUOTA_RE.test(String(e.message || e))));
+function hitQuota(msg) {
+  const r = parseReset(msg);
+  const until = (r ? r.getTime() : Date.now() + 3600e3) + 3 * 60e3; // +3 phút cho chắc
+  const was = quotaUntil();
+  set('claude_blocked_until', String(until));
+  set('claude_quota_resume', '1');
+  if (!was) {
+    const hh = new Date(until).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+    log('warn', `Claude hết credit — tạm chờ tới ${hh}, rồi tự chạy bù (${String(msg).slice(0, 120)})`);
+    try { require('./telegram').notify(`⏳ Claude hết credit (${String(msg).slice(0, 100)}). App tạm dừng viết bài/dựng reel/kiểm duyệt tới ${hh} rồi tự chạy bù. Bài đã hẹn trên Facebook vẫn đăng bình thường.`, true); } catch {}
+  }
+  return until;
+}
+
 // tools: [] = không công cụ (viết bài); ['WebSearch','WebFetch'] = cho phép tìm web (nghiên cứu xu hướng)
 function runClaudeCode({ prompt, system, schema, model, effort, tools = [], timeout = 240000, cwd: cwdIn }) {
+  const qu = quotaUntil();
+  if (qu) return Promise.reject(quotaErr('Claude Code: đang chờ credit tới ' + new Date(qu).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })));
   const bin = claudeBin();
   if (!bin) return Promise.reject(new Error('Không tìm thấy Claude Code trên máy. Cài Claude Code hoặc nhập đường dẫn ở Cài đặt → Kết nối.'));
   const cwd = cwdIn || path.join(os.tmpdir(), 'bbv-fanpage-writer');
@@ -486,9 +519,14 @@ function runClaudeCode({ prompt, system, schema, model, effort, tools = [], time
       clearTimeout(timer);
       let j;
       try { j = JSON.parse(out.trim().split('\n').filter(Boolean).pop() || ''); }
-      catch { return reject(new Error('Claude Code không trả kết quả' + (err ? ': ' + err.trim().split('\n').slice(-2).join(' ').slice(0, 300) : ''))); }
+      catch {
+        const all = out + '\n' + err;
+        if (QUOTA_RE.test(all)) { hitQuota(all); return reject(quotaErr('Claude Code: ' + all.trim().slice(-300))); }
+        return reject(new Error('Claude Code không trả kết quả' + (err ? ': ' + err.trim().split('\n').slice(-2).join(' ').slice(0, 300) : '')));
+      }
       if (j.is_error) {
         const msg = String(j.result || j.subtype || 'lỗi không rõ');
+        if (QUOTA_RE.test(msg)) { hitQuota(msg); return reject(quotaErr('Claude Code: ' + msg.slice(0, 300))); }
         return reject(new Error(/login|api key|auth/i.test(msg) ? 'Claude Code chưa đăng nhập — mở Claude Code và đăng nhập tài khoản Claude của bạn (' + msg.slice(0, 120) + ')' : 'Claude Code: ' + msg.slice(0, 300)));
       }
       resolve({ data: j.structured_output ?? null, text: String(j.result || ''), model: mainModel(j.modelUsage, model) || model || '' });
@@ -623,4 +661,4 @@ function qa(c, w) {
   return issues;
 }
 
-module.exports = { PILLARS, URGENT_TOPICS, dupIdea, properWords, DAYPART_FIT, PART_LABEL, dayPart, plan, write, qa, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode, parseJsonLoose, recentPosts };
+module.exports = { PILLARS, URGENT_TOPICS, dupIdea, properWords, DAYPART_FIT, PART_LABEL, dayPart, plan, write, qa, mixStatus, buildBrief, composeMessage, engine, claudeBin, runClaudeCode, parseJsonLoose, recentPosts, quotaUntil, isQuota, parseReset, hitQuota };

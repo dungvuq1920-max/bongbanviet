@@ -256,7 +256,10 @@ async function run({ manual } = {}) {
         const r = await auditOne(id);
         tally[r.verdict]++;
         if (r.action === 'thay bài') tally.held++; else if (r.action === 'reported') tally.reported++; else if (!['none', 'noted'].includes(r.action)) tally.fixed++;
-      } catch (e) { tally.error++; log('warn', `Kiểm duyệt bài #${id} lỗi: ${e.message}`); }
+      } catch (e) {
+        if (writer.isQuota(e)) { log('info', `Kiểm duyệt: hết credit Claude, dừng — sẽ soát tiếp khi có credit`); set('claude_quota_resume', '1'); break; }
+        tally.error++; log('warn', `Kiểm duyệt bài #${id} lỗi: ${e.message}`);
+      }
       running.done++;
     }
   } finally { running = null; }
@@ -267,7 +270,7 @@ async function run({ manual } = {}) {
 
 // Mỗi phút: tới giờ kiểm duyệt (mặc định 06:00) thì chạy một lần trong ngày
 function tick() {
-  if (get('audit_enabled') !== '1' || running || writer.engine() === 'template') return;
+  if (get('audit_enabled') !== '1' || running || writer.engine() === 'template' || writer.quotaUntil()) return;
   const vn = new Date(Date.now() + 7 * 3600e3), day = vn.toISOString().slice(0, 10);
   const [h, m] = (get('audit_time') || '06:00').split(':').map(Number);
   if (get('audit_last_day') === day || vn.getUTCHours() * 60 + vn.getUTCMinutes() < h * 60 + m) return;

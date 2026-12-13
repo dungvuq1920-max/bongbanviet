@@ -280,7 +280,7 @@ async function autoTick() {
 const busy = () => running;
 // Quét tin giải đấu ngay (bàn tin gọi trước khung tin trưa). Lỗi thì 1 giờ sau mới thử lại.
 async function newsScan() {
-  if (running) return;
+  if (running || writer.quotaUntil()) return;
   running = 'news';
   try { await research({ only: writer.URGENT_TOPICS }); }
   catch (e) { set('last_news_at', new Date(Date.now() - 3 * 3600e3).toISOString()); log('warn', 'Quét tin lỗi: ' + e.message + ' (thử lại sau 1 giờ)'); }

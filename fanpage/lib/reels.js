@@ -448,6 +448,7 @@ function busy() { return running; }
 async function tick({ force } = {}) {
   if (running || get('reel_enabled') !== '1' || !get('page_token')) return false;
   if (writer.engine() !== 'claude-code') return false;
+  if (writer.quotaUntil()) return false; // hết credit: chờ, điều phối sẽ gọi lại khi có credit
   for (const at of reelSlots(Number(get('reel_days_ahead')) || 2)) {
     if (reelAt(at)) continue;
     const theme = THEMES[at.getDay()];
@@ -463,6 +464,7 @@ async function tick({ force } = {}) {
     (async () => {
       try { await makeReel(at, theme); }
       catch (e) {
+        if (writer.isQuota(e)) { log('info', `Reel ${whenVN(at.toISOString())}: hết credit Claude, chờ có credit rồi dựng`); set('reel_last_try', '0'); return; }
         set(fk, String(fails + 1));
         log('warn', `Reel ${whenVN(at.toISOString())}: lỗi (${e.message.slice(0, 300)})`);
         if (fails + 1 >= 2) tg().notify(`🎬 Không dựng được reel ${whenVN(at.toISOString())} sau 2 lần, khung giờ này sẽ trống: ${e.message.slice(0, 300)}\nBạn có thể bấm "Dựng reel" trong app để thử lại.`, true);
