@@ -36,8 +36,28 @@ async function healPost(p) {
     tg().notify(`🛠 Bỏ ${reels().isReel(p) ? 'reel' : 'bài'} #${p.id} sau 3 lần tự sửa không thành: ${err.slice(0, 300)}`, true);
     return 'bỏ';
   }
+  // Còn lịch hẹn cũ trên Facebook → huỷ trước, tránh đăng 2 lần
+  if (p.fb_post_id || p.fb_id) {
+    try { await require('./facebook').unschedule(p); }
+    catch (e) { log('warn', `Điều phối: bài #${p.id} chưa huỷ được lịch cũ trên Facebook (${e.message.slice(0, 120)}), thử lại lượt sau`); return 'chờ huỷ lịch'; }
+  }
   let how = 'thử lại';
   const reel = reels().isReel(p);
+  // Bài tin lỡ giờ: còn trong 6 giờ thì đăng ngay, quá 6 giờ thì tin đã cũ → bỏ (không dời sang tuần sau)
+  const late = Date.now() - new Date(p.scheduled_at).getTime();
+  if (!reel && p.pillar === 'tin-tuc' && late > -25 * 60e3) {
+    db.prepare(`UPDATE posts SET status='approved', error=NULL, sched_hash=NULL, sched_at=NULL, sched_kind=NULL, fb_id=NULL, fb_post_id=NULL, updated_at=datetime('now') WHERE id=?`).run(p.id);
+    if (late < 6 * 3600e3) {
+      await sched().publishPost(p.id).catch(() => {});
+      const ok = db.prepare('SELECT status FROM posts WHERE id=?').get(p.id).status === 'published';
+      log('info', `Điều phối: bài tin #${p.id} lỡ giờ (${err.slice(0, 80)}) → ${ok ? 'đã đăng ngay' : 'đăng ngay chưa được'}`);
+      if (ok) tg().notify(`🛠 Tự sửa bài tin #${p.id}: đăng ngay (trễ ${Math.round(late / 60e3)} phút).\nLỗi cũ: ${err.slice(0, 160)}`);
+      return ok ? 'đăng ngay' : 'thử lại';
+    }
+    db.prepare(`UPDATE posts SET status='rejected', error=?, updated_at=datetime('now') WHERE id=?`).run('Tin lỡ giờ quá 6 tiếng, đã cũ: ' + err.slice(0, 200), p.id);
+    log('info', `Điều phối: bỏ bài tin #${p.id} vì lỡ giờ quá 6 tiếng (tin đã cũ)`);
+    return 'bỏ tin cũ';
+  }
   if (reel) {
     // Reel: không bao giờ đổi thành ảnh. File video hỏng/mất → dựng lại từ kịch bản; lỗi tải lên → tải lại
     const m0 = JSON.parse(p.media || '[]')[0];
@@ -55,6 +75,51 @@ async function healPost(p) {
   log('info', `Điều phối: bài #${p.id} (lỗi: ${err.slice(0, 100)}) → ${how}, đăng lại lúc ${when}`);
   tg().notify(`🛠 Tự sửa bài lỗi #${p.id}: ${how}, đặt lại lịch ${when}.\nLỗi cũ: ${err.slice(0, 200)}`);
   return how;
+}
+
+// Đối soát lịch hẹn trên Facebook với app: bản kẹt quá giờ, bản trùng nội dung bài của app → tự xử lý; bản lạ → báo
+async function reconcileFbSchedule() {
+  const fb = require('./facebook');
+  if (!get('page_id') || !get('page_token')) return;
+  const { pageId, token } = { pageId: get('page_id'), token: get('page_token') };
+  const u = new URL(`https://graph.facebook.com/v24.0/${pageId}/scheduled_posts`);
+  u.searchParams.set('fields', 'id,message,scheduled_publish_time,attachments{target}'); u.searchParams.set('limit', '100'); u.searchParams.set('access_token', token);
+  const j = await (await fetch(u, { signal: AbortSignal.timeout(30000) })).json();
+  if (j.error) throw new Error(j.error.message);
+  const posts = db.prepare(`SELECT * FROM posts WHERE status IN ('approved','failed','publishing','published') AND scheduled_at > datetime('now','-10 day')`).all();
+  const same = (a, b) => a === b || a.endsWith('_' + b) || b.endsWith('_' + a);
+  // reel/video: app giữ id video, Facebook liệt kê bài bọc ngoài → so cả id video đính kèm
+  const idsOf = x => [x.id, ...((x.attachments && x.attachments.data) || []).map(a => a.target && a.target.id)].filter(Boolean);
+  const owner = x => posts.find(p => [p.fb_post_id, p.fb_id].filter(Boolean).some(f => idsOf(x).some(i => same(String(f), String(i)))));
+  const listed = (j.data || []).map(idsOf);
+  const norm = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const out = [];
+  for (const x of j.data || []) {
+    const at = x.scheduled_publish_time * 1000, own = owner(x);
+    // trùng thật: cùng nội dung với bài app ĐÃ ĐĂNG, hoặc bài app đó đang giữ một lịch hẹn KHÁC còn trên Facebook
+    const twin = !own && x.message && posts.find(p => norm(p.message) && norm(p.message) === norm(x.message) && (p.status === 'published'
+      || listed.some(ids => ids !== idsOf(x) && [p.fb_post_id, p.fb_id].filter(Boolean).some(f => ids.some(i => same(String(f), String(i)))))));
+    if (!own && twin) {
+      // bản trùng nội dung bài của app nhưng app không giữ id (sót lại sau lỗi) → xoá
+      try { await fb.unschedule({ fb_post_id: x.id }); out.push(`xoá lịch trùng của bài #${twin.id}`); }
+      catch (e) {
+        // Facebook đôi khi từ chối xoá bài hẹn (lỗi #1) → thử lại mỗi lượt; còn < 24 giờ tới giờ đăng thì nhờ xoá tay
+        if (at > Date.now() && at - Date.now() < 24 * 3600e3) alertOnce('dupdel_' + x.id, `Facebook không cho app xoá lịch hẹn TRÙNG của bài #${twin.id} (đăng lúc ${new Date(at + 7 * 3600e3).toISOString().slice(5, 16).replace('T', ' ')}): "${norm(x.message).slice(0, 60)}…". Vào Meta Business Suite → Nội dung → Đã lên lịch, xoá bài này để không bị đăng 2 lần.`);
+        else if (get('dupdel_log_' + x.id) !== new Date().toISOString().slice(0, 10)) { set('dupdel_log_' + x.id, new Date().toISOString().slice(0, 10)); log('warn', `Điều phối: Facebook chưa cho xoá lịch trùng ${x.id} của bài #${twin.id} (${e.message.slice(0, 100)}) — sẽ thử lại`); }
+      }
+      continue;
+    }
+    if (own && at < Date.now() - 15 * 60e3 && own.status !== 'published') {
+      // kẹt quá giờ: đăng ngay (publishPost tự huỷ bản kẹt trước)
+      db.prepare(`UPDATE posts SET status='approved' WHERE id=? AND status='failed'`).run(own.id);
+      await sched().publishPost(own.id).catch(e => log('warn', `Điều phối: đăng ngay bài kẹt #${own.id} lỗi (${e.message})`));
+      out.push(`bài #${own.id} kẹt lịch → đăng ngay`);
+      continue;
+    }
+    if (!own && !twin) alertOnce('fbsched_' + x.id, `Trên Facebook có lịch hẹn không thuộc app (${new Date(at + 7 * 3600e3).toISOString().slice(5, 16).replace('T', ' ')}): "${norm(x.message).slice(0, 80)}". App không động vào; kiểm tra trong Meta Business Suite nếu không phải bạn đặt.`);
+  }
+  if (out.length) { log('info', 'Điều phối – đối soát lịch Facebook: ' + out.join('; ')); tg().notify('🛠 Đối soát lịch Facebook: ' + out.join('; ')); }
+  return out;
 }
 
 async function checkPublishedReels() {
@@ -156,10 +221,12 @@ async function tick() {
       // 8. Reel đã đăng 3 ngày qua: Facebook xử lý lỗi / phát hiện trùng bản quyền
       await checkPublishedReels();
     }
+    // 10. Đối soát lịch hẹn Facebook ↔ app (kẹt quá giờ, lịch trùng sót lại sau lỗi)
+    if (get('fb_native_schedule') === '1') { try { await reconcileFbSchedule(); } catch (e) { log('warn', 'Điều phối: đối soát lịch Facebook lỗi ' + e.message); } }
     // 9. Instagram tự tạm dừng do lỗi
     if (get('ig_enabled') === '1' && get('ig_paused') === '1') alertOnce('ig', 'Đăng Instagram đang tạm dừng do lỗi quyền/token.');
   } catch (e) { log('warn', 'Điều phối lỗi: ' + e.message); }
   finally { running = false; }
 }
 
-module.exports = { tick, healPost, checkPublishedReels };
+module.exports = { tick, healPost, checkPublishedReels, reconcileFbSchedule };

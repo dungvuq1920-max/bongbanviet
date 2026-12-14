@@ -218,9 +218,23 @@ async function syncNative() {
       log('error', `Bài #${p.id}: bài hẹn giờ không còn trên Facebook`);
       tg().notify(`❌ Bài #${p.id} hẹn giờ trên Facebook đã biến mất — mở app để đăng lại.`);
     } else if (now > at + 30 * 60e3) {
-      db.prepare(`UPDATE posts SET status='failed', error=?, updated_at=datetime('now') WHERE id=?`).run('Facebook chưa đăng bài hẹn giờ sau 30 phút — kiểm tra trong Meta Business Suite', p.id);
-      log('error', `Bài #${p.id}: Facebook chưa đăng bài hẹn giờ sau 30 phút`);
-      tg().notify(`❌ Bài #${p.id} quá giờ 30 phút mà Facebook chưa đăng. Kiểm tra Meta Business Suite.`);
+      // Facebook kẹt lịch hẹn: huỷ bản kẹt rồi đăng ngay (≤ 6 giờ trễ); không huỷ được thì để điều phối xử lý, không báo lặp
+      try { await cancelSched(p, 'Facebook kẹt lịch hẹn'); }
+      catch (e) {
+        if (p.status !== 'failed') {
+          db.prepare(`UPDATE posts SET status='failed', error=?, updated_at=datetime('now') WHERE id=?`).run('Facebook kẹt lịch hẹn, chưa huỷ được bản kẹt: ' + e.message.slice(0, 150), p.id);
+          log('error', `Bài #${p.id}: Facebook kẹt lịch hẹn, chưa huỷ được (${e.message.slice(0, 150)})`);
+        }
+        continue;
+      }
+      if (now - at < 6 * 3600e3 && p.status === 'approved') {
+        log('warn', `Bài #${p.id}: Facebook kẹt lịch hẹn quá 30 phút — đã huỷ bản kẹt, đăng ngay`);
+        tg().notify(`🛠 Bài #${p.id}: Facebook kẹt lịch hẹn quá 30 phút. App đã huỷ bản kẹt và đăng ngay.`, true);
+        await publishPost(p.id).catch(() => {});
+      } else {
+        db.prepare(`UPDATE posts SET status='failed', error=?, updated_at=datetime('now') WHERE id=?`).run('Facebook chưa đăng bài hẹn giờ (đã huỷ bản kẹt)', p.id);
+        log('error', `Bài #${p.id}: Facebook kẹt lịch hẹn, đã huỷ bản kẹt — điều phối sẽ đặt lại`);
+      }
     }
   }
   if (!on) return;

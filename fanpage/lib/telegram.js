@@ -42,9 +42,15 @@ async function send(text, chatId = get('tg_chat_id')) {
 // Báo ngay (không chặn luồng chính, lỗi chỉ ghi nhật ký). Nội dung thô → tự escape HTML.
 // need = cần người dùng quyết định / app không tự xử lý được → luôn báo ngay.
 // Việc app đã tự xử lý chỉ báo ngay khi bật tg_alerts_all; còn lại gom vào báo cáo cuối ngày.
+const recent = new Map();
 function notify(text, need = false) {
   if (!linked() || get('tg_alerts') !== '1') return;
   if (!need && get('tg_alerts_all') !== '1') return;
+  // chống báo lặp: cùng nội dung trong 60 phút chỉ gửi 1 lần
+  const k = String(text).slice(0, 200), last = recent.get(k) || 0;
+  if (Date.now() - last < 60 * 60e3) return;
+  recent.set(k, Date.now());
+  if (recent.size > 300) for (const [kk, t] of recent) if (Date.now() - t > 60 * 60e3) recent.delete(kk);
   send(esc(text)).catch(e => log('warn', 'Telegram: không gửi được thông báo (' + e.message + ')'));
 }
 
