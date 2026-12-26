@@ -166,7 +166,7 @@ module.exports = function setupChatbot(app, db, opts) {
       deleteKnowledge(`source_type IN (${AUTO_TYPES.map(() => '?').join(',')})`, ...AUTO_TYPES);
 
       addKnowledge('store', 'info', 'Thông tin cửa hàng, địa chỉ, giờ mở cửa, liên hệ',
-        `Cửa hàng ở đâu: ${STORE.name}. Slogan: Tư Vấn Chuẩn - Hàng Chính Hãng. Địa chỉ: ${STORE.address}. Hotline/Zalo: ${STORE.phone}. Giờ mở cửa: ${STORE.hours}. Website bongbanviet.com. Hiện chưa đặt hàng/thanh toán online trên web; khách nhắn Zalo hoặc gọi điện để đặt hàng, giao hàng toàn quốc, có thanh toán khi nhận hàng (COD). Facebook: facebook.com/bongbanviet.official, TikTok @bongbanviet.`,
+        `Cửa hàng ở đâu: ${STORE.name}. Slogan: Tư Vấn Chuẩn - Hàng Chính Hãng. Địa chỉ: ${STORE.address}. Hotline/Zalo: ${STORE.phone}. Giờ mở cửa: ${STORE.hours}. Website bongbanviet.com. Hiện chưa đặt hàng/thanh toán online trên web; khách nhắn Zalo hoặc gọi điện để đặt hàng, giao hàng toàn quốc, có thanh toán khi nhận hàng (COD). Facebook: facebook.com/profile.php?id=61597914847806, TikTok @bongbanviet.`,
         '/lien-he.html'); count++;
 
       for (const p of db.prepare('SELECT * FROM products').all()) {

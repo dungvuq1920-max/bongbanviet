@@ -266,7 +266,7 @@
           '<a class="bct" href="https://online.gov.vn/nen-tang/aa1ca302-39da-4df3-81b6-beb960a26930" target="_blank" rel="noopener nofollow" title="Đã thông báo với Bộ Công Thương"><img src="/images/brand/da-thong-bao-bct.webp" alt="Đã thông báo Bộ Công Thương" width="216" height="70" loading="lazy"></a></div>' +
           '<div><h3>Sản phẩm</h3>' + CATS.map(function (c) { return '<a href="' + catUrl(c.slug) + '">' + c.label + '</a>'; }).join('') + '<a href="/do-cu.html">Đồ đã qua sử dụng</a></div>' +
           '<div><h3>Hỗ trợ</h3><a href="/huong-dan-mua-hang.html">Hướng dẫn mua hàng</a><a href="/chinh-sach-doi-tra.html">Chính sách đổi trả</a><a href="/kien-thuc.html">Kiến thức bóng bàn</a><a href="/lien-he.html">Liên hệ</a></div>' +
-          '<div><h3>Theo dõi</h3><a href="https://facebook.com/bongbanviet.official" target="_blank" rel="noopener">Facebook</a><a href="https://instagram.com/bongbanviet" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com/@bongbanviet" target="_blank" rel="noopener">TikTok</a><a href="' + ZALO + '" target="_blank" rel="noopener">Zalo</a></div>' +
+          '<div><h3>Theo dõi</h3><a href="https://facebook.com/profile.php?id=61597914847806" target="_blank" rel="noopener">Facebook</a><a href="https://instagram.com/bongbanviet" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com/@bongbanviet" target="_blank" rel="noopener">TikTok</a><a href="' + ZALO + '" target="_blank" rel="noopener">Zalo</a></div>' +
         '</div>' +
         '<div class="foot-word" aria-hidden="true">BÓNG BÀN VIỆT</div>' +
         '<div class="foot-bottom"><span>© ' + new Date().getFullYear() + ' Bóng Bàn Việt · bongbanviet.com</span><span>Hotline ' + PHONE_LABEL + '</span></div>' +
