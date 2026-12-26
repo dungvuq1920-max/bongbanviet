@@ -98,6 +98,7 @@ a.kl-btn { text-decoration: none; }
 .art-date { color: var(--mute); font-size: .92rem; margin: 0 0 1.2rem; }
 .art-body { padding-bottom: 1rem; font-size: 1.06rem; }
 .art-body > :first-child { margin-top: 0; }
+.art-body a { color: var(--table); text-decoration: underline; text-underline-offset: 3px; }
 .art-help { max-width: 46rem; margin: 2rem 0 0; padding: 1rem 1.2rem; background: #E3ECF7; border-radius: 12px; }
 .art-help a { color: var(--table); font-weight: 700; }
 .art-more { max-width: 46rem; margin-top: 3rem; border-top: 2px solid var(--ink); padding-top: 1.6rem; }
