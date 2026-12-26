@@ -67,55 +67,29 @@
   var list = document.getElementById('klList');
   if (list) {
     var q = document.getElementById('klQ'), count = document.getElementById('klCount'), more = document.getElementById('klMore');
-    var PAGE = 20, limit = PAGE, rows = [];
-    function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); }
-    function sentence(t) { t = String(t || '').trim(); if (t === t.toUpperCase()) t = t.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, function (m, p, c) { return p + c.toUpperCase(); }); return t; }
+    var PAGE = 20, limit = PAGE, items = Array.prototype.slice.call(list.querySelectorAll('.kl-item'));
+    function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+    /* Link cũ /kien-thuc.html#slug → trang riêng của bài */
+    function openOldLink() {
+      var old = location.hash && document.getElementById(location.hash.slice(1));
+      if (old && old.classList.contains('kl-item')) location.replace(old.querySelector('a').href);
+    }
+    openOldLink();
+    window.addEventListener('hashchange', openOldLink);
+    /* Danh sách đã có sẵn trong HTML, ở đây chỉ lọc và ẩn bớt */
+    var keys = items.map(function (el) { return norm(el.textContent + ' ' + el.dataset.tags); });
     function render() {
-      var needle = norm(q.value.trim()), shown = 0, total = 0;
-      list.querySelectorAll('.kl-item').forEach(function (el, k) {
-        var r = rows[k], ok = !needle || norm(r.title + ' ' + r.excerpt + ' ' + (r.tags || []).join(' ')).indexOf(needle) > -1;
+      var needle = norm(q.value.trim()), total = 0;
+      items.forEach(function (el, k) {
+        var ok = !needle || keys[k].indexOf(needle) > -1;
         if (ok) total++;
-        el.hidden = !ok || (!needle && total > limit);
-        if (!el.hidden) shown++;
+        el.hidden = !ok || (!needle && k >= limit);
       });
-      count.textContent = needle ? total + ' bài khớp “' + q.value.trim() + '”' : rows.length + ' bài viết';
-      more.hidden = !!needle || limit >= rows.length;
+      count.textContent = needle ? total + ' bài khớp “' + q.value.trim() + '”' : items.length + ' bài viết';
+      more.hidden = !!needle || limit >= items.length;
       B.refresh();
     }
-    function toggle(item, open) {
-      var panel = item.querySelector('.kl-panel');
-      item.classList.toggle('is-open', open);
-      item.querySelector('.kl-btn').setAttribute('aria-expanded', open);
-      if (open && !panel.dataset.filled) { panel.querySelector('.kl-content').insertAdjacentHTML('afterbegin', rows[+item.dataset.k].content || ''); panel.dataset.filled = '1'; }
-      if (R) { panel.style.height = open ? 'auto' : '0'; return; }
-      gsap.to(panel, { height: open ? 'auto' : 0, duration: open ? .75 : .45, ease: open ? 'expo.out' : 'power3.inOut', onComplete: B.refresh });
-    }
-    B.api('/api/articles?limit=200').then(function (data) {
-      rows = data;
-      list.innerHTML = rows.map(function (a, k) {
-        return '<div class="kl-item" id="' + esc(a.slug) + '" data-k="' + k + '"><button class="kl-btn" type="button" aria-expanded="false" aria-controls="p-' + esc(a.slug) + '"><span><b>' + esc(sentence(a.title)) + '</b>' + (a.excerpt ? '<span class="ex">' + esc(a.excerpt) + '</span>' : '') + '</span><span class="qa__ico" aria-hidden="true"></span></button>' +
-          '<div class="kl-panel" id="p-' + esc(a.slug) + '" role="region"><div class="kl-content">' + ((a.tags || []).length ? '<div class="kl-tags">' + a.tags.map(function (t) { return '<span>#' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '</div></div></div>';
-      }).join('');
-      render();
-      list.addEventListener('click', function (e) {
-        var btn = e.target.closest('.kl-btn'); if (!btn) return;
-        var item = btn.parentNode, open = !item.classList.contains('is-open');
-        list.querySelectorAll('.kl-item.is-open').forEach(function (o) { if (o !== item) toggle(o, false); });
-        toggle(item, open);
-        if (open) history.replaceState(null, '', '#' + item.id);
-      });
-      /* deep link #slug */
-      var hash = decodeURIComponent(location.hash.slice(1));
-      if (hash) {
-        var target = document.getElementById(hash);
-        if (target && target.classList.contains('kl-item')) {
-          var k = +target.dataset.k; if (k >= limit) { limit = k + 1; render(); }
-          toggle(target, true);
-          setTimeout(function () { if (B.lenis) B.lenis.scrollTo(target, { offset: -90 }); else target.scrollIntoView(); }, 300);
-        }
-      }
-      if (!R) gsap.from(list.querySelectorAll('.kl-item:not([hidden])'), { opacity: 0, y: 24, duration: .7, stagger: .03, ease: 'expo.out' });
-    }).catch(function () { list.innerHTML = '<p style="padding:2rem 0">Không tải được bài viết. Tải lại trang để thử lại.</p>'; });
+    render();
     var t; q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(render, 180); });
     more.addEventListener('click', function () { limit += PAGE; render(); });
   }

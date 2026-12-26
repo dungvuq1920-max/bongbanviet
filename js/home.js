@@ -605,7 +605,7 @@
     data.articles.then(function (rows) {
       list.innerHTML = rows.slice(0, 5).map(function (a, k) {
         var t = String(a.title || '').toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, function (m, p, c) { return p + c.toUpperCase(); });
-        return '<li><a href="/kien-thuc.html#' + esc(a.slug) + '"><span class="ktl__n">0' + (k + 1) + '</span><span class="ktl__t">' + esc(t) + '</span>' +
+        return '<li><a href="' + esc(a.url) + '"><span class="ktl__n">0' + (k + 1) + '</span><span class="ktl__t">' + esc(t) + '</span>' +
           '<span class="ktl__go" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>';
       }).join('');
       if (R || !G) return;

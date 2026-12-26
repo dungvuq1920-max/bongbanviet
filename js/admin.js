@@ -689,7 +689,7 @@
     const isNew = !a;
     a = a || { title: '', excerpt: '', content: '', cover_image: '', category: 'kien-thuc', tags: [], published_at: new Date().toISOString().slice(0, 10) };
     const body = A.drawer.open({
-      title: isNew ? 'Viết bài mới' : a.title, viewUrl: isNew ? '' : `${location.origin}/kien-thuc.html#${encodeURIComponent(a.slug)}`,
+      title: isNew ? 'Viết bài mới' : a.title, viewUrl: isNew ? '' : location.origin + a.url,
       html: `<div class="sect"><label class="field"><span>Tiêu đề *</span><input class="inp" name="title" value="${esc(a.title)}" autofocus></label>
         <label class="field"><span>Tóm tắt</span><textarea class="inp" name="excerpt" rows="2">${esc(a.excerpt || '')}</textarea></label>
         <div class="grid2"><label class="field"><span>Thẻ (cách nhau bởi dấu phẩy)</span><input class="inp" name="tags" value="${esc((a.tags || []).join(', '))}"></label>

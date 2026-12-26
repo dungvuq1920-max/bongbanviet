@@ -49,7 +49,8 @@ Mọi trang storefront mới có `<html data-bbv-shell>`. Khi thấy thuộc tí
 │                            #   combo xếp chồng, kiến thức, ghé cửa hàng. Section xếp lớp kiểu "sheet" bo góc trên. /demo → 301 về /
 ├── danh-muc.html            # MỘT template cho mọi danh mục: /cot-vot.html, /cot-vot/butterfly.html, /combo-vot.html, /do-cu.html
 ├── san-pham.html            # Chi tiết sản phẩm: /{danh-muc}/{hang}/{slug} hoặc /san-pham.html?id={slug}
-├── kien-thuc.html           # Thư viện bài viết (tìm kiếm, accordion, deep link #slug)
+├── kien-thuc.html           # Thư viện bài viết (tìm kiếm; danh sách link dựng sẵn từ máy chủ; link cũ #slug tự chuyển)
+├── article-pages.js         # Mỗi bài kiến thức một trang /kien-thuc/{tieu-de}.html (mẫu: templates/kien-thuc-bai.html), sitemap, địa chỉ bài
 ├── lien-he.html             # Liên hệ + form soạn sẵn tin nhắn Zalo (không lưu server)
 ├── huong-dan-mua-hang.html  # Các bước mua hàng (rail + bóng chạy theo cuộn), FAQ
 ├── chinh-sach-doi-tra.html  # Chính sách, mục lục dính + scrollspy
@@ -214,7 +215,7 @@ Dùng để lưu URL ảnh banner: key = `banner_{category_slug}`.
 | `do-thi-dau` | Đồ Thi Đấu | Có subcategory: `giay`, `trang-phuc-phu-kien` |
 | `combo-vot` | Combo Vợt | Lưu trong bảng `combos` riêng |
 | `do-cu` | Đồ Cũ | `condition = 'used'` |
-| `kien-thuc` | Kiến Thức | Lưu trong bảng `articles` riêng, accordion UI |
+| `kien-thuc` | Kiến Thức | Lưu trong bảng `articles` riêng, mỗi bài một trang (`article-pages.js`) |
 
 ### Brands (áp dụng cho cot-vot và mat-vot)
 | Slug | Label |

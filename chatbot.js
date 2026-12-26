@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { publicArticlePath } = require('./article-pages');
 
 const STORE = {
   name: 'BÓNG BÀN VIỆT',
@@ -207,7 +208,7 @@ module.exports = function setupChatbot(app, db, opts) {
         const text = stripHtml(a.content || '');
         const parts = chunk((a.excerpt ? a.excerpt + '\n' : '') + text, 1400).slice(0, 8);
         parts.forEach((part, i) => {
-          addKnowledge('article', a.id, parts.length > 1 ? `${a.title} (phần ${i + 1})` : a.title, part, `/kien-thuc.html#${encodeURIComponent(a.slug)}`);
+          addKnowledge('article', a.id, parts.length > 1 ? `${a.title} (phần ${i + 1})` : a.title, part, publicArticlePath(a));
           count++;
         });
       }

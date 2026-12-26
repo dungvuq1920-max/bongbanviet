@@ -5,6 +5,8 @@ const fs = require('fs');
 const multer = require('multer');
 const ExcelJS = require('exceljs');
 const db = require('./db');
+const articlePages = require('./article-pages');
+const { publicArticlePath } = articlePages;
 const crypto = require('crypto');
 
 function loadLocalEnvFile() {
@@ -384,11 +386,11 @@ function metaForProductRequest(req) {
   return null;
 }
 
-function injectSeoMeta(html, req, filePath, metaName) {
+function injectSeoMeta(html, req, filePath, metaName, pageMeta) {
   const fileName = metaName || path.basename(filePath);
   const baseMeta = PUBLIC_PAGE_META[fileName] || {};
   const productMeta = fileName === 'san-pham.html' ? metaForProductRequest(req) : null;
-  const meta = { ...baseMeta, ...productMeta };
+  const meta = { ...baseMeta, ...productMeta, ...pageMeta };
   if (!meta.title && !meta.description) return html;
 
   const catalogMatch = req.path.match(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu)\/([A-Za-z0-9_-]+)(?:\.html)?$/);
@@ -445,11 +447,12 @@ function injectSeoMeta(html, req, filePath, metaName) {
   return html;
 }
 
-function sendThemedHtml(req, res, filePath, metaName) {
+function sendThemedHtml(req, res, filePath, metaName, pageMeta, fill) {
   let html = fs.readFileSync(filePath, 'utf8');
   if (html.includes('data-bbv-shell')) {
     // Giao diện 2026: tự quản CSS/JS, không chèn theme cũ hay giỏ hàng.
-    html = injectSeoMeta(html, req, filePath, metaName);
+    html = injectSeoMeta(html, req, filePath, metaName, pageMeta);
+    if (fill) html = fill(html);
     res.setHeader('Cache-Control', IS_LOCAL_DEV ? 'no-store' : 'public, max-age=60, stale-while-revalidate=600');
     return res.type('html').send(html);
   }
@@ -461,6 +464,17 @@ function sendThemedHtml(req, res, filePath, metaName) {
 function sitemapUrl(pathname, priority = '0.7', changefreq = 'weekly') {
   return `  <url><loc>${escapeHtmlAttr(absolutePublicUrl(pathname))}</loc><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
 }
+
+// ─── Bài kiến thức: mỗi bài một trang ─────────────────────────────────────────
+const articles = articlePages(app, db, {
+  absolutePublicUrl,
+  sendPage: (req, res, filePath, pageMeta, fill) => sendThemedHtml(req, res, filePath, undefined, pageMeta, fill),
+});
+
+app.get(['/kien-thuc', '/kien-thuc.html'], (req, res) => {
+  sendThemedHtml(req, res, path.join(__dirname, 'kien-thuc.html'), undefined, undefined,
+    html => html.replace('<!--KL-LIST-->', () => articles.listHtml()));
+});
 
 app.get('/robots.txt', (_req, res) => {
   res.type('text/plain').send([
@@ -491,6 +505,8 @@ app.get('/sitemap.xml', (_req, res) => {
     ['/lien-he.html', '0.7', 'monthly'],
   ];
   const urls = publicPages.map(([pathname, priority, changefreq]) => sitemapUrl(pathname, priority, changefreq));
+
+  for (const pathname of articles.sitemapPaths()) urls.push(sitemapUrl(pathname, '0.6', 'monthly'));
 
   const catalogBrands = db.prepare(`
     SELECT DISTINCT category_slug, brand_slug
@@ -1014,14 +1030,14 @@ app.get('/api/articles', (req, res) => {
   sql += ' ORDER BY published_at DESC LIMIT ? OFFSET ?';
   params.push(Number(limit), Number(offset));
   const rows = db.prepare(sql).all(...params);
-  res.json(rows.map(r => ({ ...r, tags: parseJSON(r.tags, []) })));
+  res.json(rows.map(r => ({ ...r, tags: parseJSON(r.tags, []), url: publicArticlePath(r) })));
 });
 
 app.get('/api/articles/:slug', (req, res) => {
   const row = db.prepare('SELECT * FROM articles WHERE slug = ? OR id = ?')
     .get(req.params.slug, req.params.slug);
   if (!row) return res.status(404).json({ error: 'Không tìm thấy bài viết' });
-  res.json({ ...row, tags: parseJSON(row.tags, []) });
+  res.json({ ...row, tags: parseJSON(row.tags, []), url: publicArticlePath(row) });
 });
 
 app.post('/api/articles', requireAuth, (req, res) => {
