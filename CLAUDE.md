@@ -51,6 +51,7 @@ Mọi trang storefront mới có `<html data-bbv-shell>`. Khi thấy thuộc tí
 ├── san-pham.html            # Chi tiết sản phẩm: /{danh-muc}/{hang}/{slug} hoặc /san-pham.html?id={slug}
 ├── kien-thuc.html           # Thư viện bài viết (tìm kiếm; danh sách link dựng sẵn từ máy chủ; link cũ #slug tự chuyển)
 ├── article-pages.js         # Mỗi bài kiến thức một trang /kien-thuc/{tieu-de}.html (mẫu: templates/kien-thuc-bai.html), sitemap, địa chỉ bài
+├── scripts/articles-rewrite.js  # Áp dụng bài agent MONEY_HUB viết lại (danh sách scripts/articles/rewrite.json); tự chạy khi deploy, bỏ qua bài đã sửa tay
 ├── lien-he.html             # Liên hệ + form soạn sẵn tin nhắn Zalo (không lưu server)
 ├── huong-dan-mua-hang.html  # Các bước mua hàng (rail + bóng chạy theo cuộn), FAQ
 ├── chinh-sach-doi-tra.html  # Chính sách, mục lục dính + scrollspy

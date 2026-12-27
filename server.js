@@ -1905,6 +1905,8 @@ const BRAND_SYNCS = [
   { key: 'price_sync_2026_12', script: 'price-sync.js', backupEnv: 'PRICE_BACKUP_DIR' },
   { key: 'price_link_sync_2026_12', script: 'price-link-sync.js', backupEnv: 'PRICE_BACKUP_DIR' },
   { key: 'articles_sync_2026_12', script: 'articles-sync.js', backupEnv: 'ARTICLES_BACKUP_DIR' },
+  // Bài agent viết lại: khoá đổi theo rewrite.json nên mỗi lần danh sách đổi thì chạy lại một lần
+  { key: 'articles_rewrite_' + require('crypto').createHash('sha256').update(fs.readFileSync(path.join(__dirname, 'scripts/articles/rewrite.json'), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12), script: 'articles-rewrite.js', backupEnv: 'ARTICLES_BACKUP_DIR' },
 ];
 function runBrandSyncsOnce(i = 0) {
   if (!IS_MANAGED_DEPLOY || i >= BRAND_SYNCS.length) return;
