@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/vendor/lenis.css">
-  <link rel="stylesheet" href="/css/bbv.css?v=2026e">
+  <link rel="stylesheet" href="/css/bbv.css?v=2026f">
   <link rel="stylesheet" href="/css/home.css?v=2026c">
-  <link rel="stylesheet" href="/css/page.css?v=2026e">
+  <link rel="stylesheet" href="/css/page.css?v=2026f">
   {{JSONLD}}
 </head>
 <body>
@@ -22,26 +22,28 @@
   <main id="main">
     <article>
       <header class="phero phero--short phero--article">
-        <div class="phero__bg" style="background-image:url(/images/optimized/chia-se-kien-thuc-card.webp)" data-parallax="0.25"></div>
+        <div class="phero__bg" style="background-image:url({{HERO}})" data-parallax="0.25"></div>
         <div class="wrap">
-          <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href="/kien-thuc.html">Kiến thức</a></nav>
+          <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href="{{SECTIONURL}}">{{SECTION}}</a></nav>
           <h1>{{TITLE}}</h1>
         </div>
       </header>
       <div class="page page--white">
         <div class="wrap">
           {{DATE}}
+          {{COVER}}
           <div class="kl-content art-body">
 {{CONTENT}}
           </div>
           {{TAGS}}
           <p class="art-help">Cần tư vấn chọn cốt vợt, mặt vợt theo lối chơi? <a href="/lien-he.html">Liên hệ BÓNG BÀN VIỆT</a></p>
+          {{PRODUCTS}}
           <nav class="art-more" aria-labelledby="artMore">
             <h2 id="artMore">Bài liên quan</h2>
             <ul>
 {{RELATED}}
             </ul>
-            <a class="btn btn--ghost" href="/kien-thuc.html">Xem tất cả bài viết</a>
+            <a class="btn btn--ghost" href="{{SECTIONURL}}">Xem tất cả bài viết</a>
           </nav>
         </div>
       </div>
@@ -52,6 +54,6 @@
   <script src="/vendor/ScrollTrigger.min.js" defer></script>
   <script src="/vendor/SplitText.min.js" defer></script>
   <script src="/vendor/lenis.min.js" defer></script>
-  <script src="/js/bbv.js?v=2026k" defer></script>
+  <script src="/js/bbv.js?v=2026m" defer></script>
 </body>
 </html>

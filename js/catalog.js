@@ -42,13 +42,14 @@
   /* ---- Hero ---- */
   document.getElementById('crumbCat').textContent = meta.label;
   document.getElementById('catDesc').textContent = meta.desc;
+  var SSR_TITLE = document.title;
   var bannerKey = 'banner_' + cat.replace(/-/g, '_');
   var bg = document.getElementById('catBg');
   bg.style.backgroundImage = 'url(/images/banners/banner-' + cat + '.jpg)';
   B.api('/api/settings').then(function (s) { if (s && s[bannerKey]) bg.style.backgroundImage = 'url(' + JSON.stringify(s[bannerKey]) + ')'; }).catch(function () {});
   if (cat === 'do-cu') bg.style.backgroundImage = 'url(/images/optimized/banner-cot-vot-card.webp)';
 
-  function setTitle() {
+  function setTitle(first) {
     var t = meta.label;
     if (state.chips.length === 1) {
       var one = state.chips[0];
@@ -61,7 +62,8 @@
     var h1 = document.getElementById('catTitle');
     if (h1.getAttribute('data-split-done')) { h1.removeAttribute('data-split-done'); }
     h1.textContent = t;
-    document.title = t + ' | BÓNG BÀN VIỆT';
+    /* Lần đầu giữ tiêu đề máy chủ đã đặt; đổi bộ lọc thì đổi theo */
+    document.title = first ? SSR_TITLE : t + ' | BÓNG BÀN VIỆT';
   }
 
   /* ---- Cards ---- */
@@ -190,11 +192,11 @@
   if (cat === 'combo-vot') { fprice.parentNode.hidden = true; document.getElementById('fstockWrap').hidden = true; }
 
   /* ---- Load ---- */
-  grid.innerHTML = B.cardSkeletons(8);
+  if (!grid.children.length) grid.innerHTML = B.cardSkeletons(8);
   var src = cat === 'combo-vot' ? '/api/combos' : cat === 'do-cu' ? '/api/products?condition=used&limit=500' : '/api/products?category=' + cat + '&limit=500';
   B.api(src).then(function (rows) {
     buildChips(rows);
-    setTitle();
+    setTitle(true);
     syncUrl();
     grid.innerHTML = rows.map(function (p, k) { return cat === 'combo-vot' ? comboCard(p, k) : B.card(p); }).join('');
     items = Array.prototype.map.call(grid.children, function (el, k) { return { el: el, data: rows[k], order: k }; });

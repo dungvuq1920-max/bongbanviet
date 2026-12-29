@@ -13,7 +13,7 @@
     stats: B.api('/api/stats').catch(function () { return {}; }),
     products: B.api('/api/products?limit=1000').catch(function () { return []; }),
     combos: B.api('/api/combos').catch(function () { return []; }),
-    articles: B.api('/api/articles').catch(function () { return []; }),
+    articles: B.api('/api/articles?category=kien-thuc&limit=5').catch(function () { return []; }),
     brands: B.api('/api/brands').catch(function () { return []; }),
   };
 

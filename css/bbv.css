@@ -259,3 +259,33 @@ html.no-checkout [data-commerce] { display: none !important; }
 .bct { display: inline-block; margin-top: 1.1rem; background: #fff; border-radius: 12px; padding: 6px 10px; line-height: 0; transition: transform .3s var(--ease-out); }
 .bct:hover { transform: translateY(-2px); }
 .bct img { width: 150px; height: auto; }
+
+/* Tin tức: thẻ bài (trang tin, trang chủ) */
+.ngrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: clamp(1.2rem, 2.4vw, 2rem); }
+.ncard a { display: block; color: var(--ink); text-decoration: none; }
+.ncard__img { aspect-ratio: 1200 / 630; overflow: hidden; border-radius: 14px; background: var(--paper); }
+.ncard__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+.ncard a:hover .ncard__img img { transform: scale(1.04); }
+.ncard__body { padding: .9rem .2rem 0; }
+.ncard time { color: var(--mute); font-size: .86rem; }
+.ncard h2, .ncard h3 { font-family: var(--f-body); font-variation-settings: normal; font-size: 1.12rem; font-weight: 700; letter-spacing: 0; line-height: 1.4; margin: .25rem 0 .4rem; transition: color .25s; }
+.ncard a:hover h2, .ncard a:hover h3 { color: var(--table); }
+.ncard p { color: var(--mute); font-size: .93rem; line-height: 1.6; margin: 0; }
+.pager { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: 2.6rem; }
+.pager a { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1.5px solid var(--rule); border-radius: 999px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.pager a[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.art-cover { display: block; width: 100%; max-width: 46rem; height: auto; border-radius: 14px; margin: 0 0 1.6rem; }
+.art-prod { margin-top: 3rem; }
+.art-prod h2 { font-size: 1.3rem; margin: 0 0 1rem; }
+/* Phần chữ tư vấn cuối trang danh mục, link bài viết */
+.seo-text p { max-width: 46rem; color: #2E3B52; line-height: 1.75; }
+.seo-text h2, .seo-reads h2 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); margin: 0 0 1rem; }
+.seo-text h3 { font-family: var(--f-body); font-variation-settings: normal; font-size: 1.1rem; font-weight: 700; letter-spacing: 0; margin: 1.8rem 0 .6rem; }
+.seo-brands { display: flex; flex-wrap: wrap; gap: .5rem; }
+.seo-brands a { border: 1.5px solid var(--rule); background: #fff; border-radius: 999px; padding: .55em 1em; font-size: .92rem; font-weight: 600; color: var(--ink); text-decoration: none; }
+.seo-brands a:hover { border-color: var(--ink); }
+.seo-links { list-style: none; margin: 0; padding: 0; max-width: 46rem; border-top: 1px solid var(--rule); }
+.seo-links li { border-bottom: 1px solid var(--rule); }
+.seo-links a { display: block; padding: .85rem 0; font-weight: 600; color: var(--ink); text-decoration: none; }
+.seo-links a:hover { color: var(--table); }
+@media (prefers-reduced-motion: reduce) { .ncard__img img { transition: none; } }

@@ -6,7 +6,9 @@ const multer = require('multer');
 const ExcelJS = require('exceljs');
 const db = require('./db');
 const articlePages = require('./article-pages');
-const { publicArticlePath } = articlePages;
+const { publicArticlePath, slugify } = articlePages;
+const seoPages = require('./seo-pages');
+const newsImport = require('./news-import');
 const crypto = require('crypto');
 
 function loadLocalEnvFile() {
@@ -30,6 +32,7 @@ function loadLocalEnvFile() {
 loadLocalEnvFile();
 
 const app = express();
+app.disable('x-powered-by');
 // Railway injects PORT at runtime; local development uses the dedicated BBV port.
 const PORT = Number(process.env.PORT) || 24680;
 const DATA_DIR = process.env.DATA_DIR
@@ -60,6 +63,10 @@ app.use(cors({
 app.use(express.json({ limit: process.env.JSON_BODY_LIMIT || '5mb' }));
 app.use((req, _res, next) => {
   if (req.body && ['POST', 'PUT'].includes(req.method) && /^\/api\/(products|combos|articles)(\/|$)/.test(req.path)) normalizeImageInput(req.body);
+  next();
+});
+app.use((req, res, next) => {
+  if (/^www\./i.test(req.hostname || '') && req.method === 'GET') return res.redirect(301, PUBLIC_SITE_URL + req.originalUrl);
   next();
 });
 app.use((req, res, next) => {
@@ -304,6 +311,11 @@ const PUBLIC_PAGE_META = {
     description: 'Đồ bóng bàn đã qua sử dụng được kiểm tra tình trạng, mô tả rõ ràng và tư vấn minh bạch trước khi mua.',
     image: '/images/optimized/banner-cot-vot-card.webp',
   },
+  'tin-tuc.html': {
+    title: 'Tin tức bóng bàn trong nước, quốc tế | BÓNG BÀN VIỆT',
+    description: 'Tin tức bóng bàn cập nhật: kết quả giải đấu WTT, ITTF, tay vợt Việt Nam và thế giới, dụng cụ mới ra mắt. Mỗi bài đều ghi rõ nguồn.',
+    image: '/images/optimized/banner-homepage-1600.webp',
+  },
   'kien-thuc.html': {
     title: 'Kiến thức bóng bàn, hướng dẫn chọn vợt | BÓNG BÀN VIỆT',
     description: 'Kiến thức bóng bàn, hướng dẫn chọn cốt vợt, mặt vợt, combo, kỹ thuật tập luyện và kinh nghiệm thi đấu thực tế.',
@@ -450,6 +462,7 @@ function injectSeoMeta(html, req, filePath, metaName, pageMeta) {
 function sendThemedHtml(req, res, filePath, metaName, pageMeta, fill) {
   let html = fs.readFileSync(filePath, 'utf8');
   if (html.includes('data-bbv-shell')) {
+    html = seoPages.shell(html, req.path);
     // Giao diện 2026: tự quản CSS/JS, không chèn theme cũ hay giỏ hàng.
     html = injectSeoMeta(html, req, filePath, metaName, pageMeta);
     if (fill) html = fill(html);
@@ -461,13 +474,26 @@ function sendThemedHtml(req, res, filePath, metaName, pageMeta, fill) {
   res.type('html').send(html);
 }
 
-function sitemapUrl(pathname, priority = '0.7', changefreq = 'weekly') {
-  return `  <url><loc>${escapeHtmlAttr(absolutePublicUrl(pathname))}</loc><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
+function sitemapUrl(pathname, priority = '0.7', changefreq = 'weekly', lastmod = '') {
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(String(lastmod || ''))?.[0];
+  return `  <url><loc>${escapeHtmlAttr(absolutePublicUrl(pathname))}</loc>${day ? `<lastmod>${day}</lastmod>` : ''}<changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
 }
 
 // ─── Bài kiến thức: mỗi bài một trang ─────────────────────────────────────────
+const seo = seoPages(db, { productRow, publicProductPath, absolutePublicUrl, articlesFor: (terms, n) => articles.articlesFor(terms, n) });
+
+// Thẻ sản phẩm cho bài viết: tên sản phẩm xuất hiện nguyên vẹn trong bài. Tên ngắn hoặc trùng từ thường gặp thì bỏ qua.
+function productsFor(text) {
+  const hay = ` ${seoPages.fold(text).replace(/[^a-z0-9]+/g, ' ')} `;
+  return db.prepare('SELECT * FROM products WHERE in_stock=1').all()
+    .map(r => ({ r, key: seoPages.fold(r.name).replace(/[^a-z0-9]+/g, ' ').trim() }))
+    .filter(x => x.key.length >= 7 && hay.includes(` ${x.key} `))
+    .sort((a, b) => b.key.length - a.key.length).slice(0, 4).map(x => seo.card(productRow(x.r)));
+}
+
 const articles = articlePages(app, db, {
   absolutePublicUrl,
+  productsFor,
   sendPage: (req, res, filePath, pageMeta, fill) => sendThemedHtml(req, res, filePath, undefined, pageMeta, fill),
 });
 
@@ -475,6 +501,9 @@ app.get(['/kien-thuc', '/kien-thuc.html'], (req, res) => {
   sendThemedHtml(req, res, path.join(__dirname, 'kien-thuc.html'), undefined, undefined,
     html => html.replace('<!--KL-LIST-->', () => articles.listHtml()));
 });
+
+newsImport.run(db, __dirname);
+newsImport.keyRoute(app);
 
 app.get('/robots.txt', (_req, res) => {
   res.type('text/plain').send([
@@ -485,11 +514,13 @@ app.get('/robots.txt', (_req, res) => {
     'Disallow: /lichtap/',
     'Disallow: /admin-don-hang.html',
     `Sitemap: ${absolutePublicUrl('/sitemap.xml')}`,
+    `Sitemap: ${absolutePublicUrl('/sitemap-tin-tuc.xml')}`,
     '',
   ].join('\n'));
 });
 
-app.get('/sitemap.xml', (_req, res) => {
+// Mọi địa chỉ công khai: [đường dẫn, ngày sửa, độ ưu tiên, nhịp đổi]. Dùng cho sitemap và IndexNow.
+function sitemapEntries() {
   const publicPages = [
     ['/', '1.0', 'daily'],
     ['/cot-vot.html', '0.9', 'daily'],
@@ -499,14 +530,15 @@ app.get('/sitemap.xml', (_req, res) => {
     ['/do-thi-dau.html', '0.8', 'weekly'],
     ['/combo-vot.html', '0.8', 'weekly'],
     ['/do-cu.html', '0.6', 'weekly'],
-    ['/kien-thuc.html', '0.8', 'weekly'],
+    ['/tin-tuc.html', '0.8', 'daily'],
+    ['/kien-thuc.html', '0.8', 'daily'],
     ['/huong-dan-mua-hang.html', '0.6', 'monthly'],
     ['/chinh-sach-doi-tra.html', '0.5', 'monthly'],
     ['/lien-he.html', '0.7', 'monthly'],
   ];
-  const urls = publicPages.map(([pathname, priority, changefreq]) => sitemapUrl(pathname, priority, changefreq));
+  const urls = publicPages.map(([pathname, priority, changefreq]) => [pathname, '', priority, changefreq]);
 
-  for (const pathname of articles.sitemapPaths()) urls.push(sitemapUrl(pathname, '0.6', 'monthly'));
+  for (const [pathname, mod, news] of articles.sitemapPages()) urls.push([pathname, mod, news ? '0.7' : '0.6', 'monthly']);
 
   const catalogBrands = db.prepare(`
     SELECT DISTINCT category_slug, brand_slug
@@ -520,38 +552,86 @@ app.get('/sitemap.xml', (_req, res) => {
     const category = String(row.category_slug || '').trim();
     const brand = String(row.brand_slug || '').trim();
     if (CATALOG_ROUTE_PAGES.has(category) && brand) {
-      urls.push(sitemapUrl(`/${category}/${encodeURIComponent(brand)}.html`, '0.75', 'weekly'));
+      urls.push([`/${category}/${encodeURIComponent(brand)}.html`, '', '0.75', 'weekly']);
     }
   }
 
   const products = db.prepare(`SELECT slug, category_slug, brand_slug, updated_at FROM products WHERE in_stock=1 ORDER BY updated_at DESC LIMIT 1000`).all();
   for (const product of products) {
-    urls.push(sitemapUrl(publicProductPath(product), '0.7', 'weekly'));
+    urls.push([publicProductPath(product), product.updated_at, '0.7', 'weekly']);
   }
 
   const combos = db.prepare(`SELECT slug FROM combos WHERE in_stock=1 ORDER BY sort_order ASC LIMIT 100`).all();
   for (const combo of combos) {
-    urls.push(sitemapUrl(`/san-pham.html?id=${encodeURIComponent(combo.slug)}`, '0.6', 'weekly'));
+    urls.push([`/san-pham.html?id=${encodeURIComponent(combo.slug)}`, '', '0.6', 'weekly']);
   }
+  return urls;
+}
+
+app.get('/sitemap.xml', (_req, res) => {
+  const urls = sitemapEntries().map(([pathname, mod, priority, changefreq]) => sitemapUrl(pathname, priority, changefreq, mod));
 
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 });
 
-app.get(['/', '/index.html'], (req, res) => {
-  sendThemedHtml(req, res, path.join(__dirname, 'index.html'));
+// Địa chỉ của web đời cũ vẫn còn trên công cụ tìm kiếm
+app.get('/index.aspx', (req, res) => {
+  const page = String(req.query.page || '');
+  res.redirect(301, String(req.query.cid) === '4' ? '/cot-vot.html' : page === 'xem-tin' ? '/tin-tuc.html' : '/');
+});
+app.get('/index.html', (_req, res) => res.redirect(301, '/'));
+app.get(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu)(\/[A-Za-z0-9_-]+)?\/index\.html$/, (req, res) => res.redirect(301, `/${req.params[0]}${req.params[1] || ''}.html`));
+
+app.get('/', (req, res) => {
+  sendThemedHtml(req, res, path.join(__dirname, 'index.html'), undefined, undefined, html => {
+    const news = articles.latestNews(3);
+    return html.replace('</head>', () => `  ${seo.homeLd()}\n</head>`)
+      .replace('<!--HOME-NEWS-->', () => (news.length ? `<section class="dm-sheet dm-sheet--white dm-news" aria-labelledby="news-title"><div class="wrap"><div class="dm-head dm-head--split"><div><p class="dm-label">Tin tức</p><h2 id="news-title">Bóng bàn tuần này</h2></div><a class="btn btn--ghost" href="/tin-tuc.html">Xem tất cả tin</a></div><div class="ngrid">${news.map(a => articles.newsCard(a).replace(/h2>/g, 'h3>')).join('')}</div></div></section>` : ''))
+      .replace('<!--KT-LIST-->', () => articles.homeList(5));
+  });
+});
+app.get(['/lien-he', '/lien-he.html'], (req, res) => {
+  sendThemedHtml(req, res, path.join(__dirname, 'lien-he.html'), undefined, undefined, html => html.replace('</head>', () => `  ${seo.contactLd()}\n</head>`));
+});
+
+function notFoundPage(req, res) {
+  res.status(404);
+  sendThemedHtml(req, res, path.join(__dirname, 'templates', '404.html'), undefined, { title: 'Không tìm thấy trang | BÓNG BÀN VIỆT', canonicalPath: req.path });
+}
+
+function sendProduct(req, res, slug) {
+  const row = db.prepare('SELECT * FROM products WHERE slug = ? OR id = ?').get(slug, slug);
+  if (!row) return notFoundPage(req, res);
+  const p = productRow(row), url = publicProductPath(p);
+  // Một sản phẩm chỉ có một địa chỉ; giữ lại tham số quảng cáo (utm…) nếu có
+  if (req.path !== url && url.startsWith('/san-pham') === false) {
+    const q = new URLSearchParams(req.query); q.delete('id'); q.delete('slug');
+    return res.redirect(301, url + (q.size ? `?${q}` : ''));
+  }
+  sendThemedHtml(req, res, path.join(__dirname, 'san-pham.html'), undefined, seo.productMeta(p), html => seo.fillProduct(html, p));
+}
+app.get(['/san-pham', '/san-pham.html'], (req, res) => {
+  const slug = String(req.query.id || req.query.slug || '').trim();
+  if (!slug) return res.redirect(301, '/');
+  if (db.prepare('SELECT 1 FROM combos WHERE slug = ? OR id = ?').get(slug, slug)) {
+    const combo = comboRowAsProduct(db.prepare('SELECT * FROM combos WHERE slug = ? OR id = ?').get(slug, slug));
+    return sendThemedHtml(req, res, path.join(__dirname, 'san-pham.html'), undefined, undefined, html => seo.fillProduct(html, combo));
+  }
+  sendProduct(req, res, slug);
 });
 
 // Bản thử trang chủ cũ đã thành trang chủ chính thức
 app.get(['/demo', '/demo.html'], (_req, res) => res.redirect(301, '/'));
 
 // Trang chi tiết sản phẩm: /{danh-muc}/{hang}/{slug}
-app.get(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu)\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)(?:\.html)?$/, (req, res) => {
-  sendThemedHtml(req, res, path.join(__dirname, 'san-pham.html'));
-});
+app.get(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu)\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)(?:\.html)?$/, (req, res) => sendProduct(req, res, req.params[2]));
 
 // Trang danh mục (một template cho mọi danh mục): /cot-vot.html, /cot-vot/butterfly.html
 app.get(/^\/(cot-vot|mat-vot|bong|ban|do-thi-dau|do-cu|combo-vot)(?:\/([A-Za-z0-9_-]+))?(?:\.html)?$/, (req, res) => {
-  sendThemedHtml(req, res, path.join(__dirname, 'danh-muc.html'), `${req.params[0]}.html`);
+  const view = seo.category(req.params[0], req.params[1]);
+  if (!view) return notFoundPage(req, res);
+  const url = `/${req.params[0]}${req.params[1] ? '/' + req.params[1] : ''}.html`;
+  sendThemedHtml(req, res, path.join(__dirname, 'danh-muc.html'), `${req.params[0]}.html`, { ...view.meta, canonicalPath: url }, html => seo.fillCategory(html, view));
 });
 
 app.get(/^\/[A-Za-z0-9_-]+(?:\.html)?$/, (req, res, next) => {
@@ -1023,11 +1103,12 @@ app.delete('/api/combos/:id', requireAuth, (req, res) => {
 // ─── Articles ────────────────────────────────────────────────────────────────
 
 app.get('/api/articles', (req, res) => {
-  const { q, limit = 50, offset = 0 } = req.query;
-  let sql = 'SELECT * FROM articles';
+  const { q, category, limit = 50, offset = 0 } = req.query;
+  let sql = 'SELECT * FROM articles WHERE 1=1';
   const params = [];
-  if (q) { sql += ' WHERE title LIKE ? OR excerpt LIKE ?'; params.push(`%${q}%`, `%${q}%`); }
-  sql += ' ORDER BY published_at DESC LIMIT ? OFFSET ?';
+  if (q) { sql += ' AND (title LIKE ? OR excerpt LIKE ?)'; params.push(`%${q}%`, `%${q}%`); }
+  if (category) { sql += ' AND category = ?'; params.push(String(category)); }
+  sql += ' ORDER BY published_at DESC, created_at DESC LIMIT ? OFFSET ?';
   params.push(Number(limit), Number(offset));
   const rows = db.prepare(sql).all(...params);
   res.json(rows.map(r => ({ ...r, tags: parseJSON(r.tags, []), url: publicArticlePath(r) })));
@@ -1045,9 +1126,7 @@ app.post('/api/articles', requireAuth, (req, res) => {
   if (!title) return res.status(400).json({ error: 'Thiếu tiêu đề' });
 
   const id = generateId();
-  const finalSlug = uniqueSlug(slug || title.toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), 'articles');
+  const finalSlug = uniqueSlug(slug || slugify(title).slice(0, 90).replace(/-+$/, ''), 'articles');
 
   db.prepare(`INSERT INTO articles (id, slug, title, excerpt, content, cover_image, category, tags, published_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
@@ -1065,7 +1144,7 @@ app.put('/api/articles/:id', requireAuth, (req, res) => {
 
   const { title, excerpt, content, cover_image, category, tags, published_at } = req.body;
   db.prepare(`UPDATE articles SET title=?, excerpt=?, content=?, cover_image=?,
-    category=?, tags=?, published_at=? WHERE id=?`)
+    category=?, tags=?, published_at=?, updated_at=datetime('now') WHERE id=?`)
     .run(title ?? existing.title, excerpt ?? existing.excerpt,
       content ?? existing.content, cover_image ?? existing.cover_image,
       category ?? existing.category,
@@ -1839,6 +1918,12 @@ app.post('/api/import-excel', requireAuth, xlsxUpload.single('file'), async (req
   }
 });
 
+// ─── Không khớp địa chỉ nào ─────────────────────────────────────────────────
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api/') || !/^\/[^.]*$|\.html$/.test(req.path)) return next();
+  notFoundPage(req, res);
+});
+
 // ─── Global Error Handler cho API ───────────────────────────────────────────
 app.use((err, req, res, next) => {
   if (req.path.startsWith('/api/')) {
@@ -1928,6 +2013,7 @@ function startServer() {
     console.log(`   Admin panel:  http://localhost:${PORT}/admin.html`);
     console.log(`   Website:      http://localhost:${PORT}/index.html\n`);
     runBrandSyncsOnce();
+    newsImport.pingIndexNow({ db, enabled: IS_MANAGED_DEPLOY, absolutePublicUrl, urls: sitemapEntries });
   });
   server.on('error', err => {
     if (err.code === 'EADDRINUSE') {

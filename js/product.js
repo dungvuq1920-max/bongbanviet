@@ -18,36 +18,17 @@
     document.title = 'Không tìm thấy sản phẩm | BÓNG BÀN VIỆT';
   }
 
-  /* ---- Description: plain text with emoji headings + bullets → semantic HTML ---- */
-  function formatDesc(text) {
-    var t = String(text || '');
-    if (/<\s*(p|ul|ol|h\d|br)\b/i.test(t)) t = t.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, '');
-    var lines = t.split(/\r?\n/).map(function (l) { return l.trim(); });
-    var out = [], list = null;
-    function close() { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } }
-    lines.forEach(function (l) {
-      if (!l) { close(); return; }
-      var bullet = l.match(/^(?:[•*\-–]|\d+[.)])\s+(.*)$/);
-      if (bullet) { (list = list || []).push('<li>' + esc(bullet[1]) + '</li>'); return; }
-      close();
-      var letters = l.replace(/[^\p{L}]/gu, '');
-      var isHead = /:$/.test(l) && l.length < 90 || (letters.length > 6 && letters === letters.toUpperCase() && l.length < 90);
-      if (isHead) {
-        var h = l.replace(/:$/, '');
-        if (letters === letters.toUpperCase()) h = h.toLowerCase().replace(/(^|\s)(\p{L})/u, function (m, s, c) { return s + c.toUpperCase(); });
-        out.push('<h3>' + esc(h) + '</h3>');
-      } else out.push('<p>' + esc(l) + '</p>');
-    });
-    close();
-    return out.join('');
-  }
+  /* Mô tả → HTML: dùng chung với máy chủ (js/desc.js) */
+  var formatDesc = window.BBV_DESC;
+  /* Máy chủ đã dựng sẵn nội dung: giữ tiêu đề trang, không chạy hiệu ứng ẩn-hiện trên phần khách đã nhìn thấy */
+  var SSR = document.getElementById('pd').hasAttribute('data-ssr');
 
   function render(p) {
     brandSlug = p.brand_slug || ''; catSlug = p.category_slug || '';
     var cat = p.category_slug || (p.level ? 'combo-vot' : '');
     var catLabel = CAT_LABEL[cat] || 'Sản phẩm';
     var brand = B.brandLabel(p.brand_slug);
-    document.title = p.name + ' | BÓNG BÀN VIỆT';
+    if (!SSR) document.title = p.name + ' | BÓNG BÀN VIỆT';
 
     /* crumbs */
     var cr = '<a href="/">Trang chủ</a><span aria-hidden="true">/</span>';
@@ -71,8 +52,8 @@
     var imgs = B.firstImage(p);
     (p.variants || []).forEach(function (v) { if (v && v.image && imgs.indexOf(v.image) < 0) imgs.push(v.image); });
     var main = $('mainImg');
-    main.alt = p.name;
-    if (imgs[0]) main.src = imgs[0]; else main.replaceWith(Object.assign(document.createElement('div'), { className: 'pd-noimg', textContent: 'Ảnh đang cập nhật' }));
+    main.alt = main.alt || p.name;
+    if (imgs[0]) { if (main.getAttribute('src') !== imgs[0]) main.src = imgs[0]; } else main.replaceWith(Object.assign(document.createElement('div'), { className: 'pd-noimg', textContent: 'Ảnh đang cập nhật' }));
     var thumbs = $('thumbs');
     if (imgs.length > 1) {
       thumbs.innerHTML = imgs.map(function (src, k) { return '<button type="button" role="listitem" aria-label="Ảnh ' + (k + 1) + '" aria-current="' + (k === 0) + '" data-src="' + esc(src) + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>'; }).join('');
@@ -112,7 +93,7 @@
     $('addCart').addEventListener('click', function () { window.dispatchEvent(new CustomEvent('bbv:add-to-cart', { detail: p })); });
 
     $('pd').setAttribute('aria-busy', 'false');
-    jsonLd(p, imgs);
+    if (!document.querySelector('script[data-ld]')) jsonLd(p, imgs);
     intro();
     B.initSplits();
     loadRelated(p, cat);
@@ -195,13 +176,13 @@
   function intro() {
     if (R) return;
     var tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.from('.pd__brand, .pd__price-row, .pd__variants, .pd__meters, .pd__cta, .pd__note', { y: 26, opacity: 0, duration: .9, stagger: .07 }, .15);
-    if (window.SplitText && document.fonts) document.fonts.ready.then(function () {
+    tl.from(SSR ? '.pd__variants, .pd__meters' : '.pd__brand, .pd__price-row, .pd__variants, .pd__meters, .pd__cta, .pd__note', { y: 26, opacity: 0, duration: .9, stagger: .07 }, .15);
+    if (!SSR && window.SplitText && document.fonts) document.fonts.ready.then(function () {
       var s = SplitText.create('#name', { type: 'words', mask: 'words' });
       gsap.from(s.words, { yPercent: 110, duration: 1, ease: 'expo.out', stagger: .04 });
     });
     gsap.from('.pd__thumbs button', { y: 16, opacity: 0, duration: .6, stagger: .05, delay: .3, ease: 'power3.out' });
-    gsap.from('.pd__specs .row', { opacity: 0, x: -12, duration: .5, stagger: .04, ease: 'power2.out', scrollTrigger: { trigger: '#specsWrap', start: 'top 90%', once: true } });
+    if (!SSR) gsap.from('.pd__specs .row', { opacity: 0, x: -12, duration: .5, stagger: .04, ease: 'power2.out', scrollTrigger: { trigger: '#specsWrap', start: 'top 90%', once: true } });
   }
 
   function loadRelated(p, cat) {

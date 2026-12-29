@@ -149,7 +149,7 @@
     var overlay = mount.hasAttribute('data-overlay');
     var links = CATS.map(function (c) {
       return '<a href="' + catUrl(c.slug) + '"' + (sec === c.slug ? ' aria-current="page"' : '') + '>' + c.label + '</a>';
-    }).join('') + '<a href="/kien-thuc.html"' + (sec === 'kien-thuc' ? ' aria-current="page"' : '') + '>Kiến thức</a>';
+    }).join('') + '<a href="/tin-tuc.html"' + (sec === 'tin-tuc' ? ' aria-current="page"' : '') + '>Tin tức</a><a href="/kien-thuc.html"' + (sec === 'kien-thuc' ? ' aria-current="page"' : '') + '>Kiến thức</a>';
 
     var header = document.createElement('header');
     header.className = 'bbv-header' + (overlay ? ' is-overlay' : '');
@@ -172,7 +172,7 @@
     mnav.innerHTML = '<button class="icon-btn mnav__close" type="button" data-close-menu aria-label="Đóng menu">' + I.close + '</button>' +
       '<a class="mnav__link" href="/">Trang chủ</a>' +
       CATS.map(function (c) { return '<a class="mnav__link" href="' + catUrl(c.slug) + '">' + c.label + '</a>'; }).join('') +
-      '<a class="mnav__link" href="/kien-thuc.html">Kiến thức</a><a class="mnav__link" href="/lien-he.html">Liên hệ</a>' +
+      '<a class="mnav__link" href="/tin-tuc.html">Tin tức</a><a class="mnav__link" href="/kien-thuc.html">Kiến thức</a><a class="mnav__link" href="/lien-he.html">Liên hệ</a>' +
       '<div class="mnav__foot"><a class="btn btn--red" href="' + ZALO + '" target="_blank" rel="noopener">' + I.chat + 'Zalo ' + PHONE_LABEL + '</a><a class="btn btn--ghost" href="tel:' + PHONE + '">' + I.phone + 'Gọi ngay</a></div>';
     document.body.appendChild(mnav);
     mnav.querySelectorAll('.mnav__link').forEach(function (a, i) { a.style.transitionDelay = (0.18 + i * 0.045) + 's'; });
@@ -265,7 +265,7 @@
           '<div><a class="brand" href="/" style="color:#fff;margin-bottom:1rem"><img src="/images/optimized/logo-bongbanviet-160.webp" alt="" width="42" height="42"><span><b>BÓNG BÀN VIỆT</b><small>Tư vấn chuẩn, hàng chính hãng</small></span></a><p>286 Nguyễn Xiển, Thanh Liệt, Hà Nội<br>Mở cửa 8:00 – 20:00, thứ 2 – chủ nhật</p>' +
           '<a class="bct" href="https://online.gov.vn/nen-tang/aa1ca302-39da-4df3-81b6-beb960a26930" target="_blank" rel="noopener nofollow" title="Đã thông báo với Bộ Công Thương"><img src="/images/brand/da-thong-bao-bct.webp" alt="Đã thông báo Bộ Công Thương" width="216" height="70" loading="lazy"></a></div>' +
           '<div><h3>Sản phẩm</h3>' + CATS.map(function (c) { return '<a href="' + catUrl(c.slug) + '">' + c.label + '</a>'; }).join('') + '<a href="/do-cu.html">Đồ đã qua sử dụng</a></div>' +
-          '<div><h3>Hỗ trợ</h3><a href="/huong-dan-mua-hang.html">Hướng dẫn mua hàng</a><a href="/chinh-sach-doi-tra.html">Chính sách đổi trả</a><a href="/kien-thuc.html">Kiến thức bóng bàn</a><a href="/lien-he.html">Liên hệ</a></div>' +
+          '<div><h3>Hỗ trợ</h3><a href="/huong-dan-mua-hang.html">Hướng dẫn mua hàng</a><a href="/chinh-sach-doi-tra.html">Chính sách đổi trả</a><a href="/tin-tuc.html">Tin tức bóng bàn</a><a href="/kien-thuc.html">Kiến thức bóng bàn</a><a href="/lien-he.html">Liên hệ</a></div>' +
           '<div><h3>Theo dõi</h3><a href="https://facebook.com/profile.php?id=61597914847806" target="_blank" rel="noopener">Facebook</a><a href="https://instagram.com/bongbanviet" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com/@bongbanviet" target="_blank" rel="noopener">TikTok</a><a href="' + ZALO + '" target="_blank" rel="noopener">Zalo</a></div>' +
         '</div>' +
         '<div class="foot-word" aria-hidden="true">BÓNG BÀN VIỆT</div>' +

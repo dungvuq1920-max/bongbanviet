@@ -272,7 +272,7 @@
   /* ───────── Router ───────── */
   const NAV = [
     [null, [['dashboard', 'Tổng quan', 'home']]],
-    ['Cửa hàng', [['products', 'Sản phẩm & bảng giá', 'box', () => A.data.products?.length], ['combos', 'Combo vợt', 'combo', () => A.data.combos?.length], ['articles', 'Kiến thức', 'book', () => A.data.articles?.length], ['banners', 'Banner & ảnh bìa', 'image']]],
+    ['Cửa hàng', [['products', 'Sản phẩm & bảng giá', 'box', () => A.data.products?.length], ['combos', 'Combo vợt', 'combo', () => A.data.combos?.length], ['articles', 'Tin tức, kiến thức', 'book', () => A.data.articles?.length], ['banners', 'Banner & ảnh bìa', 'image']]],
     ['Bán hàng', [['orders', 'Đơn hàng & kho', 'truck']]],
     ['Trợ lý tư vấn', [['chatbot', 'Chatbot', 'chat', () => A.data.chatOpen ? { dot: A.data.chatOpen } : null]]],
     ['Công cụ', [['images', 'Chuẩn hoá ảnh', 'wand'], ['import', 'Nhập & xuất dữ liệu', 'upload'], ['account', 'Tài khoản', 'key']]],
@@ -667,8 +667,8 @@
 
   /* ═════════ Kiến thức ═════════ */
   A.views.articles = {
-    title: 'Kiến thức',
-    subtitle: 'Bài viết hiện ở trang Kiến thức và là nguồn trả lời của chatbot',
+    title: 'Tin tức, kiến thức',
+    subtitle: 'Bài viết hiện ở trang Tin tức hoặc Kiến thức và là nguồn trả lời của chatbot',
     async render(view) {
       A.setActions(`<button class="btn btn--primary" id="addArt">${icon('plus')}Viết bài</button>`).querySelector('#addArt').onclick = () => editArticle(null);
       view.innerHTML = `<div class="toolbar"><label class="search">${icon('search')}<span class="sr-only">Tìm bài</span><input class="inp" id="aq" type="search" placeholder="Tìm theo tiêu đề, thẻ…"></label><span class="spacer"></span><span class="muted small" id="acount"></span></div>
@@ -677,7 +677,7 @@
         const q = norm($('#aq', view).value.trim());
         const rows = A.data.articles.filter(a => !q || norm(a.title + ' ' + (a.tags || []).join(' ') + ' ' + a.excerpt).includes(q));
         $('#acount', view).textContent = rows.length + ' bài';
-        $('#atbody', view).innerHTML = rows.map(a => `<tr data-id="${esc(a.id)}"><td><div class="cell-title">${esc(a.title)}</div>${a.excerpt ? `<div class="cell-sub">${esc(String(a.excerpt).slice(0, 120))}</div>` : ''}</td>
+        $('#atbody', view).innerHTML = rows.map(a => `<tr data-id="${esc(a.id)}"><td><div class="cell-title">${a.category === 'tin-tuc' ? '<span class="tag">Tin tức</span> ' : ''}${esc(a.title)}</div>${a.excerpt ? `<div class="cell-sub">${esc(String(a.excerpt).slice(0, 120))}</div>` : ''}</td>
           <td class="hide-sm">${(a.tags || []).slice(0, 3).map(t => `<span class="tag">#${esc(t)}</span>`).join(' ')}</td><td class="nowrap muted small">${fmtDate(a.published_at)}</td></tr>`).join('') || '<tr><td colspan="3"><div class="empty"><b>Không có bài khớp</b></div></td></tr>';
       };
       $('#aq', view).addEventListener('input', draw);
@@ -691,6 +691,7 @@
     const body = A.drawer.open({
       title: isNew ? 'Viết bài mới' : a.title, viewUrl: isNew ? '' : location.origin + a.url,
       html: `<div class="sect"><label class="field"><span>Tiêu đề *</span><input class="inp" name="title" value="${esc(a.title)}" autofocus></label>
+        <label class="field"><span>Mục</span><select class="inp" name="category"><option value="tin-tuc"${a.category === 'tin-tuc' ? ' selected' : ''}>Tin tức</option><option value="kien-thuc"${a.category === 'tin-tuc' ? '' : ' selected'}>Kiến thức</option></select></label>
         <label class="field"><span>Tóm tắt</span><textarea class="inp" name="excerpt" rows="2">${esc(a.excerpt || '')}</textarea></label>
         <div class="grid2"><label class="field"><span>Thẻ (cách nhau bởi dấu phẩy)</span><input class="inp" name="tags" value="${esc((a.tags || []).join(', '))}"></label>
         <label class="field"><span>Ngày đăng</span><input class="inp" type="date" name="published_at" value="${esc(String(a.published_at || '').slice(0, 10))}"></label></div>
@@ -712,7 +713,7 @@
     $('#cancelA').onclick = () => A.drawer.close();
     $('#saveA').onclick = async (e) => {
       if (!f('title').value.trim()) { toast('Nhập tiêu đề', true); return; }
-      const data = { title: f('title').value.trim(), excerpt: f('excerpt').value.trim(), content: f('content').value, cover_image: cover, category: a.category || 'kien-thuc',
+      const data = { title: f('title').value.trim(), excerpt: f('excerpt').value.trim(), content: f('content').value, cover_image: cover, category: f('category').value,
         tags: f('tags').value.split(',').map(s => s.trim()).filter(Boolean), published_at: f('published_at').value || undefined };
       A.busy(e.currentTarget, true);
       try { await A.api(isNew ? '/api/articles' : '/api/articles/' + a.id, { method: isNew ? 'POST' : 'PUT', body: data }); await A.reload('articles'); A.drawer.clean(); await A.drawer.close(true); toast('Đã lưu bài viết'); route(); }
